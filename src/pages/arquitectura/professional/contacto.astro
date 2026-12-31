@@ -1,0 +1,63 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import Faq from '@/demos/arquitectura/professional/Faq.astro';
+import { company } from '@/data/arquitectura/company';
+import { services } from '@/data/arquitectura/services';
+const extra: Record<string, { label: string; options: string[] }> = {
+  'obra-nueva': { label: '¿Tienes ya el terreno?', options: ['Sí, es mío', 'Lo estoy comprando', 'Todavía busco'] },
+  reforma: { label: '¿Vivirás en la casa durante la obra?', options: ['Sí', 'No', 'Aún no lo sé'] },
+  interiorismo: { label: '¿Qué necesitas?', options: ['Toda la vivienda', 'Una estancia', 'Solo iluminación'] },
+  'espacios-de-trabajo': { label: '¿El local está en funcionamiento?', options: ['Sí, no puede cerrar', 'Puede cerrar unas semanas', 'Está vacío'] },
+  'direccion-de-obra': { label: '¿Tienes proyecto redactado?', options: ['Sí, completo', 'Solo planos', 'Todavía no'] },
+};
+---
+<Layout title="Pide tu primera visita" description="Cuéntanos qué quieres construir o reformar. Formulario de demostración de Valdecal: se adapta al servicio elegido y no envía datos." cta={false} crumbs={[{ label: 'Contacto' }]}>
+  <div class="page-head"><div class="p-wrap"><h1>Cuéntanos qué tienes en mente</h1><p class="lead">Con estas respuestas preparamos la primera visita y elegimos quién irá a verte.</p></div></div>
+  <div class="sec"><div class="p-wrap contact-grid">
+    <form class="p-form" data-demo-form>
+      <fieldset data-field><legend>¿Qué necesitas?</legend>
+        <div class="choices">{services.map((s) => <label><input type="radio" id={`s-${s.slug}`} name="servicio" value={s.slug} required data-required="Elige un servicio." />{s.title}</label>)}</div>
+      </fieldset>
+      {Object.entries(extra).map(([id, x]) => (
+        <fieldset hidden data-extra={id}><legend>{x.label}</legend>
+          <div class="choices">{x.options.map((o, i) => <label><input type="radio" id={`${id}-${i}`} name={`detalle-${id}`} value={o} />{o}</label>)}</div>
+        </fieldset>
+      ))}
+      <fieldset><legend>El proyecto</legend>
+        <div class="row">
+          <div data-field><label for="superficie">Superficie aproximada, en m²</label><input id="superficie" name="superficie" type="number" inputmode="numeric" min="5" max="20000" /></div>
+          <div data-field><label for="plazo">¿Cuándo te gustaría empezar?</label><select id="plazo" name="plazo"><option>Lo antes posible</option><option>En tres o seis meses</option><option>Más adelante</option></select></div>
+        </div>
+        <div data-field><label for="mensaje">Cuéntanos cómo lo imaginas</label><textarea id="mensaje" name="mensaje" required minlength="15" data-required="Escribe un par de frases sobre tu proyecto."></textarea></div>
+      </fieldset>
+      <fieldset><legend>Tus datos</legend>
+        <div class="row">
+          <div data-field><label for="nombre">Nombre</label><input id="nombre" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div>
+          <div data-field><label for="telefono">Teléfono (opcional)</label><input id="telefono" name="telefono" type="tel" autocomplete="tel" /></div>
+        </div>
+        <div class="row" style="grid-template-columns:1fr"><div data-field><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo para poder responderte." /></div></div>
+      </fieldset>
+      <div data-field><label class="check" for="acepto"><input type="checkbox" id="acepto" name="acepto" required data-required="Marca la casilla para continuar." /><span>Entiendo que esto es una demostración y que mis datos no se envían.</span></label></div>
+      <button class="p-btn" type="submit" style="justify-self:start">Pedir la primera visita</button>
+      <p class="result" data-form-result role="status" tabindex="-1" hidden></p>
+    </form>
+    <aside class="aside-card" aria-labelledby="dat-t"><h2 id="dat-t" style="font-size:1.8rem">También en el estudio</h2>
+      <dl><div><dt>Dirección</dt><dd>{company.contact.address}</dd></div><div><dt>Teléfono</dt><dd>{company.contact.phone}</dd></div><div><dt>Correo</dt><dd>{company.contact.email}</dd></div><div><dt>Horario</dt><dd>{company.contact.hours}</dd></div></dl>
+    </aside>
+  </div></div>
+  <Faq title="Antes de escribirnos" />
+</Layout>
+<script>
+  import '@/scripts/demo-form';
+  const form = document.querySelector<HTMLFormElement>('[data-demo-form]')!;
+  const show = () => {
+    const value = form.querySelector<HTMLInputElement>('[name=servicio]:checked')?.value;
+    form.querySelectorAll<HTMLElement>('[data-extra]').forEach((f) => (f.hidden = f.dataset.extra !== value));
+  };
+  form.addEventListener('change', show);
+  form.addEventListener('reset', () => setTimeout(show));
+  const wanted = new URLSearchParams(location.search).get('servicio');
+  const radio = wanted && form.querySelector<HTMLInputElement>(`[name=servicio][value="${CSS.escape(wanted)}"]`);
+  if (radio) radio.checked = true;
+  show();
+</script>

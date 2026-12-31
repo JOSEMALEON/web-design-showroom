@@ -1,0 +1,34 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import Img from '@/components/demo/Img.astro';
+import { projects, categoryLabel, type Project } from '@/data/arquitectura/projects';
+import { to } from '@/demos/arquitectura/professional/nav';
+
+export const getStaticPaths = () => projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, next: projects[(i + 1) % projects.length]! } }));
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+const facts = [['Tipo', categoryLabel(p.category)], ['Lugar', p.place], ['Superficie', `${p.area.toLocaleString('es-ES')} m²`], ['Obra', `${p.duration}, ${p.year}`]];
+---
+<Layout title={`${p.title}, ${p.place.toLowerCase()}`} description={`${p.summary} Proyecto ficticio de Valdecal.`} active="proyectos/" cta={false} crumbs={[{ label: 'Proyectos', path: 'proyectos/' }, { label: p.title }]}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: p.summary, dateCreated: String(p.year), genre: categoryLabel(p.category) }]}>
+  <div class="page-head"><div class="p-wrap"><h1>{p.title}</h1><p class="lead">{p.summary}</p></div></div>
+  <Img name={p.images[0]!} sizes="100vw" widths={[720, 1080, 1600, 2200]} eager imgStyle="width:100%;max-height:82svh;object-fit:cover" />
+  <div class="p-wrap">
+    <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </div>
+  <section class="sec" aria-label="El proyecto paso a paso"><div class="p-wrap story">
+    <div data-reveal><h2>El problema</h2><p class="soft">{p.challenge}</p></div>
+    <div data-reveal><h2>La idea</h2><p class="soft">{p.solution}</p></div>
+    <div data-reveal><h2>El resultado</h2><p class="soft">{p.result}</p></div>
+  </div></section>
+  <section class="p-wrap" style="padding-bottom:clamp(4.5rem,9vw,9rem)" aria-label="Materiales y detalle"><div class="pair">
+    <Img name={p.images[1]!} sizes="(max-width: 40rem) 92vw, 60vw" />
+    <div><h2 style="font-size:1.8rem;margin-bottom:1.25rem">Materiales</h2>
+      <ul class="swatches" role="list">{p.materials.map((m) => <li><i style={`background:${m.color}`}></i>{m.name}</li>)}</ul>
+      <a class="p-btn" style="margin-top:2rem" href={to('contacto/')}>Quiero algo parecido</a>
+    </div>
+  </div></section>
+  <nav class="next" aria-label="Siguiente proyecto"><div class="p-wrap" style="padding-block:clamp(2.5rem,5vw,5rem)">
+    <a href={to(`proyectos/${next.slug}/`)}><span>Siguiente proyecto<strong>{next.title}</strong></span><Img name={next.images[0]!} sizes="(max-width: 40rem) 92vw, 45vw" widths={[420, 720, 1080]} alt="" /></a>
+  </div></nav>
+</Layout>

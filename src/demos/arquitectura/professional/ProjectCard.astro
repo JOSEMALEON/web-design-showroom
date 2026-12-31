@@ -1,0 +1,13 @@
+---
+import Img from '@/components/demo/Img.astro';
+import { categoryLabel, type Project } from '@/data/arquitectura/projects';
+import { to } from './nav';
+interface Props { project: Project; sizes?: string; reveal?: boolean }
+const { project: p, sizes = '(max-width: 40rem) 92vw, 55vw', reveal = true } = Astro.props;
+---
+<article class="card" data-category={p.category} data-reveal={reveal ? '' : undefined}>
+  <div class="shot"><Img name={p.images[0]!} {sizes} alt="" /></div>
+  <h3><a href={to(`proyectos/${p.slug}/`)}>{p.title}</a></h3>
+  <p class="tag">{categoryLabel(p.category)}</p>
+  <p class="soft">{p.summary}</p>
+</article>

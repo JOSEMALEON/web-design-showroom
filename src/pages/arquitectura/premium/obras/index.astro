@@ -1,0 +1,14 @@
+---
+import Layout from '@/demos/arquitectura/premium/Layout.astro';
+import Img from '@/components/demo/Img.astro';
+import { works, to } from '@/demos/arquitectura/premium/day';
+---
+<Layout title="Seis obras, seis horas" active="obras/" light="noche" hour={works[0]!.hour} description="Seis obras ficticias de Valdecal ordenadas por la hora a la que mejor se entienden, del amanecer en Casa Albariza a la noche en Librería Entrelíneas.">
+  <h1 class="sr-only">Seis obras, seis horas</h1>
+  <div class="index" data-index data-top-ink="#ffffff">
+    <div class="index-bg" aria-hidden="true">{works.map((w, i) => <Img name={w.images[0]!} sizes="100vw" widths={[720, 1080, 1600, 2048]} alt="" eager={i === 0} class={i === 0 ? 'on' : ''} />)}</div>
+    <ol class="index-list" role="list">
+      {works.map((w, i) => <li data-hour={w.hour} class={i === 0 ? 'on' : ''}><a href={to(`obras/${w.slug}/`)}><time datetime={w.hour}>{w.hour}</time><span class="d">{w.title}</span><span>{w.verse}.</span></a></li>)}
+    </ol>
+  </div>
+</Layout>

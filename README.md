@@ -1,0 +1,76 @@
+# Tríptico, showroom de diseño y desarrollo web
+
+Una empresa ficticia, Valdecal, resuelta en tres niveles de web para que un cliente pueda recorrerlos, compararlos y decidir.
+
+| Página | Ruta |
+| --- | --- |
+| Catálogo | `/` |
+| Essential | `/arquitectura/essential/` |
+| Professional | `/arquitectura/professional/` |
+| Premium | `/arquitectura/premium/` |
+
+Añade `?dispositivo=movil`, `tablet` u `ordenador` para abrir una demostración en el simulador, o `?presentacion=1` para abrirla sin controles.
+
+## Cambios habituales desde el iPad
+
+Todo se edita en la web de GitHub: abre el archivo, pulsa el lápiz, cambia el texto entre comillas y pulsa **Commit changes**. La web se vuelve a publicar sola en un par de minutos.
+
+| Quiero cambiar | Archivo |
+| --- | --- |
+| Nombre, logotipo, colores, contacto y formulario | `src/config/site.ts` |
+| Textos de los niveles y tabla comparativa | `src/config/levels.ts` |
+| Servicios, método y preguntas del catálogo | `src/pages/index.astro` |
+| Contenido de la empresa ficticia | `src/data/arquitectura/` |
+
+### Activar el formulario de presupuesto
+
+Mientras no se configure, el formulario valida los datos y ofrece copiarlos, pero **no los envía** y así lo dice.
+
+1. Crea una cuenta en un servicio de formularios compatible, por ejemplo Web3Forms o Formspree, y revisa sus condiciones y límites actuales.
+2. En `src/config/site.ts`, dentro de `forms`:
+   - Web3Forms: `provider: 'web3forms'` y `accessKey: 'tu-clave-pública'`.
+   - Formspree: `provider: 'formspree'` y `endpoint: 'https://formspree.io/f/tu-código'`.
+   - Otro: `provider: 'custom'` y `endpoint` con una URL que acepte JSON por POST.
+3. Completa `legal` y revisa la página de privacidad con tu asesor antes de recoger datos reales.
+
+La política de seguridad de la página permite automáticamente solo el dominio que configures.
+
+## Tecnología
+
+- **Astro**: genera HTML estático, encaja con GitHub Pages y no envía JavaScript salvo donde hay interacción.
+- **TypeScript** sin frameworks de interfaz. La maqueta 3D es WebGL 2 propio (sin Three.js) y se dibuja en un *worker*.
+- **Tipografías** Archivo, Albert Sans, Young Serif e Imbue, alojadas en el propio sitio con licencia SIL OFL.
+- **Playwright, axe y Lighthouse** para las pruebas.
+
+## Estructura
+
+```
+src/
+  config/       identidad, niveles y registro de sectores
+  data/         empresas ficticias, una carpeta por sector
+  demos/        diseño propio de cada demostración (no se comparte entre niveles)
+  components/   showroom/ (barra, tabla, formulario) y demo/ (piezas neutras)
+  layouts/      estructura del catálogo y de las demostraciones
+  pages/        rutas públicas
+tests/          pruebas funcionales y de accesibilidad
+docs/           guías y procedencia de recursos
+```
+
+Más información: [DESIGN.md](DESIGN.md), [nuevos sectores](docs/NUEVOS-SECTORES.md), [recursos y licencias](docs/RECURSOS.md) y [pruebas](docs/PRUEBAS.md).
+
+## Desarrollo
+
+```
+npm install
+npm run dev         # servidor de desarrollo
+npm run build       # compila en dist/
+npm run preview     # sirve dist/
+npm test            # pruebas Playwright
+npm run test:links  # enlaces, anclas y recursos
+npm run lighthouse  # auditoría (requiere Chrome)
+npm run previews    # regenera las capturas del catálogo
+```
+
+## Publicación
+
+Cada cambio en `main` ejecuta `.github/workflows/deploy.yml`. Requiere, una sola vez, **Settings > Pages > Source: GitHub Actions**. La ruta base y el dominio se leen de la configuración de Pages, así que el repositorio se puede renombrar o conectar a un dominio propio sin tocar código.

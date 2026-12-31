@@ -1,0 +1,37 @@
+---
+import { comparison, levels } from '@/config/levels';
+import { featuredSector, demoPath } from '@/config/sectors';
+import { url } from '@/lib/url';
+---
+<div data-compare-table>
+  <div class="cmpr-head">
+    <h2 id="cmp-t">Qué cambia de un nivel a otro</h2>
+    <label class="toggle"><input type="checkbox" role="switch" data-only-diff />Ver solo las diferencias</label>
+  </div>
+  <table class="tbl" role="table" aria-labelledby="cmp-t">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Característica</th>{levels.map((l) => <th role="columnheader" scope="col" class={`w-${l.id}`}><a href={url(demoPath(featuredSector.id, l.id))}>{l.name}</a></th>)}</tr></thead>
+    {comparison.map((g) => (
+      <tbody role="rowgroup" class:list={{ shared: g.shared }}>
+        <tr class="group" role="row"><th role="rowheader" scope="rowgroup" colspan="4">{g.title}{g.note && <span>{g.note}</span>}</th></tr>
+        {g.rows.map((r) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{r.name}</th>
+            {g.shared
+              ? <td role="cell" colspan="3" class="all"><span class="yes"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.500 4 4 8-9" /></svg>{r.values.essential === true ? 'Incluido en los tres' : r.values.essential}</span></td>
+              : levels.map((l) => { const v = r.values[l.id]; return (
+                <td role="cell" data-level={l.name}>{v === false ? <span class="no">No incluido</span> : <span class="yes">{v === true ? 'Incluido' : v}</span>}</td>
+              ); })}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare-table]').forEach((t) => {
+    const input = t.querySelector<HTMLInputElement>('[data-only-diff]')!;
+    const sync = () => t.classList.toggle('only-diff', input.checked);
+    input.addEventListener('change', sync);
+    sync();
+  });
+</script>

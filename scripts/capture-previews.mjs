@@ -1,0 +1,37 @@
+/**
+ * Captura las demostraciones para el catálogo y las imágenes de Open Graph.
+ * Uso: npm run build && npm run preview (en otra terminal) && npm run previews
+ */
+import { chromium } from '@playwright/test';
+import sharp from "sharp";
+import { mkdir } from 'node:fs/promises';
+
+const base = process.env.PREVIEW_URL || 'http://localhost:4321/web-design-showroom';
+const sector = process.argv[2] || 'arquitectura';
+const views = {
+  hoja: { width: 900, height: 1160, scale: 1 },
+  escritorio: { width: 1440, height: 900, scale: 1 },
+  movil: { width: 390, height: 800, scale: 2 },
+  og: { width: 1200, height: 630, scale: 1 },
+};
+await mkdir('src/assets/previews', { recursive: true });
+await mkdir('public/og', { recursive: true });
+const browser = await chromium.launch();
+const shoot = async (path, view, out) => {
+  const v = views[view];
+  const page = await browser.newPage({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: v.scale });
+  await page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.documentElement.classList.add('is-framed'));
+  await page.waitForTimeout(1800);
+  const png = await page.screenshot();
+  await page.close();
+  if (out.endsWith('.jpg')) await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toFile(out);
+  else await sharp(png).webp({ quality: 88 }).toFile(out);
+  console.log(out);
+};
+for (const level of ['essential', 'professional', 'premium']) {
+  await Promise.all(['hoja', 'escritorio', 'movil'].map((v) => shoot(`/${sector}/${level}/`, v, `src/assets/previews/${sector}-${level}-${v}.webp`)));
+  await shoot(`/${sector}/${level}/`, 'og', `public/og/${sector}-${level}.jpg`);
+}
+if (!process.argv.includes('--solo-demos')) await shoot('/', 'og', 'public/og/showroom.jpg');
+await browser.close();

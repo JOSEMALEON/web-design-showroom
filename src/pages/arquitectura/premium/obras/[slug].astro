@@ -1,0 +1,47 @@
+---
+import Layout from '@/demos/arquitectura/premium/Layout.astro';
+import Compare from '@/demos/arquitectura/premium/Compare.astro';
+import Spots from '@/demos/arquitectura/premium/Spots.astro';
+import Img from '@/components/demo/Img.astro';
+import { works, to } from '@/demos/arquitectura/premium/day';
+
+export const getStaticPaths = () => works.map((work, i) => ({ params: { slug: work.slug }, props: { work, next: works[(i + 1) % works.length]! } }));
+type Work = (typeof works)[number];
+interface Props { work: Work; next: Work }
+const { work: w, next } = Astro.props;
+const pic = (i: number) => w.images[i % w.images.length]!;
+const chapters = [
+  { title: 'Lo que encontramos', text: w.challenge, image: w.before ?? pic(1) },
+  { title: 'Lo que hicimos', text: w.solution, image: pic(0) },
+  { title: 'Cómo se vive', text: w.result, image: pic(1) },
+];
+const gallery = [...w.images, ...(w.before ? [w.before] : [])];
+const dark = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return (r! * 299 + g! * 587 + b! * 114) / 1000 < 135; };
+---
+<Layout title={w.title} active="obras/" hour={w.hour} tone={w.tone} ending={false} description={`${w.verse}. ${w.summary} Obra ficticia de Valdecal.`}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: w.title, description: w.summary, dateCreated: String(w.year) }}>
+  <section class="o-hero" data-top-ink="#ffffff" style="view-transition-name:obra">
+    <Img name={pic(0)} sizes="(max-aspect-ratio: 16/9) 178svh, 100vw" widths={[900, 1440, 2048]} eager />
+    <div><p>{w.verse}</p><h1>{w.title}</h1></div>
+  </section>
+  <dl class="o-facts pad"><div><dt>Lugar</dt><dd>{w.place}</dd></div><div><dt>Superficie</dt><dd>{w.area.toLocaleString('es-ES')} m²</dd></div><div><dt>Obra</dt><dd>{w.duration}, {w.year}</dd></div><div><dt>Su mejor hora</dt><dd>{w.hour}</dd></div></dl>
+
+  <section class="chapters pad" data-chapters aria-label="La obra en tres capítulos">
+    <div class="chapters-pic">{chapters.map((c, i) => <Img name={c.image} sizes="(max-width: 60rem) 100vw, 58vw" class={i === 0 ? 'on' : ''} />)}</div>
+    <div>{chapters.map((c) => <div class="chapter"><h2 style="font-size:clamp(3rem,1.6rem + 4.4vw,6rem)">{c.title}</h2><p class="text">{c.text}</p></div>)}</div>
+  </section>
+
+  {w.before && <section aria-label="Antes y después"><Compare before={w.before} after={pic(0)} /></section>}
+
+  <section class="spots-wrap" aria-label="Detalles de la obra"><Spots image={pic(1)} spots={w.spots} id="detalle" /></section>
+
+  <section class="mats" aria-label="Materiales">{w.materials.map((m, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} style={`background:${m.color};color:${dark(m.color) ? '#fff' : '#101a3c'}`}>{m.name}</button>)}</section>
+
+  <div class="o-gallery-btn"><button class="v-btn" type="button" data-open="galeria" aria-haspopup="dialog">Ver las fotografías a pantalla completa</button></div>
+  <dialog class="viewer" id="galeria" aria-label={`Fotografías de ${w.title}`}>
+    <button type="button" data-close>Cerrar</button>
+    <div class="viewer-track" tabindex="0" role="region" aria-label="Desliza para cambiar de fotografía">{gallery.map((g) => <figure><Img name={g} sizes="100vw" widths={[1080, 1600, 2200]} /></figure>)}</div>
+  </dialog>
+
+  <a class="o-next" href={to(`obras/${next.slug}/`)} data-top-ink="#ffffff"><Img name={next.images[0]!} sizes="100vw" alt="" /><span>A las {next.hour}<b class="d">{next.title}</b></span></a>
+</Layout>

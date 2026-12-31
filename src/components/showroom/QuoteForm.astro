@@ -1,0 +1,77 @@
+---
+import { site, formTarget } from '@/config/site';
+import { levels } from '@/config/levels';
+import { url } from '@/lib/url';
+const target = formTarget();
+const kinds = ['Web nueva', 'Renovar mi web actual', 'Tienda online', 'Página para una campaña', 'Todavía no lo sé'];
+const needs = ['Logotipo e identidad', 'Textos', 'Fotografía', 'Reservas o citas', 'Varios idiomas', 'Blog', 'Mantenimiento'];
+---
+<form data-quote data-target={target ?? ''} data-provider={site.forms.provider} data-key={site.forms.accessKey} data-email={site.contact.email}>
+  <div data-field><label for="q-nombre">Nombre</label><input id="q-nombre" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div>
+  <div data-field><label for="q-empresa">Empresa</label><input id="q-empresa" name="empresa" autocomplete="organization" /></div>
+  <div data-field><label for="q-sector">Sector</label><input id="q-sector" name="sector" placeholder="Por ejemplo, restauración" /></div>
+  <div data-field><label for="q-correo">Correo electrónico</label><input id="q-correo" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo para poder responderte." /></div>
+  <div data-field><label for="q-nivel">Nivel que te interesa</label><select id="q-nivel" name="nivel"><option>Aún no lo sé</option>{levels.map((l) => <option>{l.name}</option>)}</select></div>
+  <div data-field><label for="q-tipo">Tipo de proyecto</label><select id="q-tipo" name="tipo">{kinds.map((k) => <option>{k}</option>)}</select></div>
+  <fieldset class="full"><legend>¿Necesitas algo más?</legend><div class="chips">{needs.map((n, i) => <label><input type="checkbox" id={`q-n${i}`} name="necesidades" value={n} />{n}</label>)}</div></fieldset>
+  <div class="full" data-field><label for="q-mensaje">Cuéntanos tu proyecto</label><textarea id="q-mensaje" name="mensaje" required data-required="Escribe un par de frases sobre tu proyecto."></textarea></div>
+  <div class="trap" aria-hidden="true"><label for="q-web">No rellenar</label><input id="q-web" name="botcheck" tabindex="-1" autocomplete="off" /></div>
+  {target
+    ? <p class="full">Usaremos tus datos solo para responderte. <a href={url('/privacidad/')}>Más sobre privacidad</a>.</p>
+    : <p class="full status">El envío automático todavía no está activado. Al terminar verás tu solicitud lista para copiar y nada saldrá de tu navegador.</p>}
+  <button class="btn big" type="submit">{target ? 'Enviar solicitud' : 'Preparar solicitud'}</button>
+  <div class="full" data-quote-result tabindex="-1" role="status" hidden></div>
+</form>
+<script>
+  import { firstInvalid, wireValidation } from '@/scripts/demo-form';
+  const form = document.querySelector<HTMLFormElement>('[data-quote]')!;
+  const out = form.querySelector<HTMLElement>('[data-quote-result]')!;
+  const button = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const { target, provider, key, email } = form.dataset;
+  wireValidation(form);
+
+  // Los botones «Pedir presupuesto» de cada nivel dejan el nivel ya elegido.
+  const pick = (name?: string | null) => { const s = form.querySelector<HTMLSelectElement>('[name=nivel]')!; const o = [...s.options].find((x) => x.value.toLowerCase() === name?.toLowerCase()); if (o) s.value = o.value; };
+  document.querySelectorAll<HTMLElement>('[data-pick-level]').forEach((a) => a.addEventListener('click', () => pick(a.dataset.pickLevel)));
+  pick(new URLSearchParams(location.search).get('nivel'));
+
+  const show = (title: string, text: string, summary?: string) => {
+    const h = document.createElement('h3'), p = document.createElement('p');
+    h.textContent = title; p.textContent = text;
+    out.replaceChildren(h, p);
+    if (summary) {
+      const pre = document.createElement('pre'); pre.textContent = summary;
+      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn'; copy.textContent = 'Copiar solicitud';
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(summary); copy.textContent = 'Solicitud copiada'; }
+        catch { getSelection()?.selectAllChildren(pre); copy.textContent = 'Texto seleccionado: usa Copiar'; }
+      });
+      out.append(pre, copy);
+      if (email) { const a = document.createElement('a'); a.className = 'btn'; a.style.marginLeft = '.75rem'; a.textContent = 'Enviar por correo'; a.href = `mailto:${email}?subject=${encodeURIComponent('Solicitud de presupuesto')}&body=${encodeURIComponent(summary)}`; out.append(a); }
+    }
+    out.hidden = false; out.focus();
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const bad = firstInvalid(form);
+    if (bad) { bad.focus(); return; }
+    const d = new FormData(form);
+    if (d.get('botcheck')) return;
+    const labels: Record<string, string> = { nombre: 'Nombre', empresa: 'Empresa', sector: 'Sector', correo: 'Correo', nivel: 'Nivel de interés', tipo: 'Tipo de proyecto', necesidades: 'Necesidades', mensaje: 'Mensaje' };
+    const values = Object.fromEntries(Object.keys(labels).map((k) => [k, d.getAll(k).join(', ')]));
+    const summary = Object.entries(labels).filter(([k]) => values[k]).map(([k, l]) => `${l}: ${values[k]}`).join('\n');
+    if (!target) { show('Tu solicitud está lista', 'No se ha enviado a nadie. Cópiala y háznosla llegar por el canal que prefieras.', summary); return; }
+    const label = button.textContent;
+    button.disabled = true; button.textContent = 'Enviando…';
+    try {
+      const payload = provider === 'web3forms' ? { access_key: key, subject: 'Solicitud de presupuesto', email: values.correo, name: values.nombre, ...values } : { email: values.correo, ...values };
+      const r = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      if (!r.ok) throw new Error(String(r.status));
+      form.reset();
+      show('Solicitud enviada', 'La hemos recibido. Te responderemos al correo que nos has dejado.');
+    } catch {
+      show('No se ha podido enviar', 'El servicio de formularios no responde. Tus datos siguen aquí: inténtalo de nuevo o copia la solicitud.', summary);
+    } finally { button.disabled = false; button.textContent = label; }
+  });
+</script>

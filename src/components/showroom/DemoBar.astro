@@ -1,0 +1,73 @@
+---
+/**
+ * Barra de control del showroom sobre cada demostración.
+ * Se oculta sola dentro del simulador (iframe) y en modo presentación.
+ */
+import { site } from '@/config/site';
+import { levels, type LevelId } from '@/config/levels';
+import { sectors, demoPath } from '@/config/sectors';
+import { url } from '@/lib/url';
+import '@/styles/fonts-showroom.css';
+import '@/styles/demo-bar.css';
+
+interface Props { sector: string; level: LevelId }
+const { sector, level } = Astro.props;
+const current = sectors.find((s) => s.id === sector)!;
+const devices = [
+  { id: 'ordenador', label: 'Ordenador', icon: 'M3 4h18v12H3zM9 20h6M12 16v4' },
+  { id: 'tablet', label: 'Tablet', icon: 'M5 3h14v18H5zM11 18h2' },
+  { id: 'movil', label: 'Móvil', icon: 'M7 3h10v18H7zM11 18h2' },
+];
+---
+<aside class="sr-bar" data-demo-bar aria-label={`Controles de ${site.brand.name}`}>
+  <a class="sr-home" href={url('/')} aria-label="Volver al catálogo">
+    <svg viewBox="0 0 48 40" width="28" height="24" fill="currentColor" aria-hidden="true">{site.brand.logoPaths.map((d) => <path d={d} />)}</svg>
+    <span class="sr-home-text">Catálogo</span>
+  </a>
+
+  <nav class="sr-levels" aria-label="Nivel de la demostración">
+    {levels.filter((l) => current.available.includes(l.id)).map((l) => (
+      <a href={url(demoPath(sector, l.id))} data-level-link aria-current={l.id === level ? 'page' : undefined}>{l.name}</a>
+    ))}
+  </nav>
+
+  <button class="sr-more" type="button" data-more aria-expanded="false" aria-controls="sr-tools">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.5" /><circle cx="8" cy="17" r="2.5" /></svg>
+    <span class="sr-only">Opciones de visualización</span>
+  </button>
+
+  <div class="sr-tools" id="sr-tools">
+    <div class="sr-devices" role="group" aria-label="Simular dispositivo">
+      {devices.map((d) => (
+        <button type="button" data-device={d.id} aria-pressed="false" title={`Ver como ${d.label.toLowerCase()}`}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d.icon} /></svg>
+          <span>{d.label}</span>
+        </button>
+      ))}
+    </div>
+    <button type="button" data-share><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8" /></svg><span>Compartir</span></button>
+    <button type="button" class="sr-present" data-present><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg><span>Presentar</span></button>
+  </div>
+  <p class="sr-only" role="status" data-bar-status></p>
+</aside>
+
+<section class="sr-sim" data-sim hidden aria-label="Simulador de dispositivos">
+  <div class="sr-sim-head">
+    <p data-sim-label></p>
+    <button type="button" data-rotate><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4h-4" /></svg><span>Girar</span></button>
+    <button type="button" data-sim-close aria-label="Cerrar simulador"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg><span>Cerrar</span></button>
+  </div>
+  <div class="sr-stage" data-stage>
+    <div class="sr-device" data-frame></div>
+  </div>
+</section>
+
+<button class="sr-exit" type="button" data-exit>
+  <svg viewBox="0 0 48 40" width="24" height="20" fill="currentColor" aria-hidden="true">{site.brand.logoPaths.map((d) => <path d={d} />)}</svg>
+  <span>Salir de la presentación</span>
+</button>
+<div class="sr-toast" data-toast hidden></div>
+
+<script>
+  import '@/scripts/demo-bar';
+</script>

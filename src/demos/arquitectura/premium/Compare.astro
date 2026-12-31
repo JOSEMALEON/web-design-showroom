@@ -1,0 +1,14 @@
+---
+/** Comparador de antes y después: se arrastra con el dedo y se maneja con las flechas. */
+import Img from '@/components/demo/Img.astro';
+import type { ImageKey } from '@/data/arquitectura/images';
+interface Props { before: ImageKey; after: ImageKey }
+const { before, after } = Astro.props;
+---
+<div class="cmp" data-compare style="--x:50%">
+  <Img name={after} sizes="100vw" widths={[720, 1080, 1600, 2200]} />
+  <Img name={before} sizes="100vw" widths={[720, 1080, 1600, 2048]} class="cmp-before" />
+  <span class="cmp-tag l" aria-hidden="true">Antes</span><span class="cmp-tag r" aria-hidden="true">Después</span>
+  <div class="cmp-line" aria-hidden="true"><i></i></div>
+  <input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después" aria-valuetext="Mitad antes, mitad después" />
+</div>

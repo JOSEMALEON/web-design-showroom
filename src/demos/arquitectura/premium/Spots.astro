@@ -1,0 +1,14 @@
+---
+/** Imagen con detalles explorables. El texto aparece junto a la imagen, nunca solo al pasar el cursor. */
+import Img from '@/components/demo/Img.astro';
+import type { ImageKey } from '@/data/arquitectura/images';
+interface Props { image: ImageKey; spots: { x: number; y: number; title: string; text: string }[]; id: string }
+const { image, spots, id } = Astro.props;
+---
+<div class="spots" data-spots>
+  <div class="spots-pic">
+    <Img name={image} sizes="(max-width: 60rem) 100vw, 66vw" widths={[720, 1080, 1600, 2200]} />
+    {spots.map((s, i) => <button type="button" style={`left:${s.x}%;top:${s.y}%`} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={id} aria-label={s.title}><i></i></button>)}
+  </div>
+  <div class="spots-text" id={id} aria-live="polite">{spots.map((s, i) => <div hidden={i !== 0}><h3>{s.title}</h3><p>{s.text}</p></div>)}</div>
+</div>

@@ -1,0 +1,33 @@
+---
+/** Estructura mínima compartida por las demostraciones: cabecera SEO, barra del showroom y aviso. */
+import BaseHead from './BaseHead.astro';
+import DemoBar from '@/components/showroom/DemoBar.astro';
+import type { LevelId } from '@/config/levels';
+import '@/styles/base.css';
+
+interface Props {
+  sector: string;
+  level: LevelId;
+  title: string;
+  description: string;
+  siteName: string;
+  themeColor?: string;
+  ogType?: 'website' | 'article';
+  preloadFonts?: string[];
+  jsonLd?: object | object[];
+  bodyClass?: string;
+}
+const { sector, level, bodyClass, ...head } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <BaseHead {...head} ogImage={`/og/${sector}-${level}.jpg`} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass} data-demo={level}>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <DemoBar sector={sector} level={level} />
+    <slot />
+  </body>
+</html>

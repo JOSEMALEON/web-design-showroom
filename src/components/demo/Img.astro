@@ -1,0 +1,32 @@
+---
+/** Imagen adaptable en AVIF y WebP a partir de una clave del catálogo. */
+import { Picture } from 'astro:assets';
+import { image, type ImageKey } from '@/data/arquitectura/images';
+interface Props {
+  name: ImageKey;
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+  alt?: string;
+  class?: string;
+  style?: string;
+  imgStyle?: string;
+}
+const { name, sizes, widths = [420, 720, 1080, 1600], eager = false, alt, class: cls, style, imgStyle } = Astro.props;
+const { src, alt: defaultAlt } = image(name);
+const usable = widths.filter((w) => w <= src.width);
+---
+<Picture
+  src={src}
+  alt={alt ?? defaultAlt}
+  formats={['avif']}
+  fallbackFormat="webp"
+  quality={62}
+  widths={usable.length ? usable : [src.width]}
+  sizes={sizes}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+  pictureAttributes={{ class: cls, style }}
+  style={imgStyle}
+/>

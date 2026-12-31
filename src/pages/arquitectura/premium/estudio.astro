@@ -1,0 +1,20 @@
+---
+import Layout from '@/demos/arquitectura/premium/Layout.astro';
+import Spots from '@/demos/arquitectura/premium/Spots.astro';
+import Img from '@/components/demo/Img.astro';
+import { company } from '@/data/arquitectura/company';
+const samples = [
+  { x: 14, y: 35, title: 'Cal', text: 'Respira, refleja y se repara sola. Es el blanco de todas nuestras casas.' },
+  { x: 36, y: 21, title: 'Añil', text: 'El pigmento con que se pintaban zócalos y puertas. Lo usamos una vez por obra, donde importa.' },
+  { x: 36, y: 49, title: 'Esparto', text: 'Trenzado a mano. Filtra el sol de poniente mejor que cualquier vidrio.' },
+  { x: 10, y: 74, title: 'Roble', text: 'Para lo que se toca: barandillas, bancos, tiradores.' },
+  { x: 76, y: 48, title: 'Terrazo', text: 'Suelo continuo, fresco en verano, hecho con restos de otras piedras.' },
+  { x: 60, y: 82, title: 'Maqueta', text: 'La primera se hace en cartón. Si no funciona a esta escala, no funcionará construida.' },
+];
+---
+<Layout title="El estudio" active="estudio/" hour="09:00" description="Once personas, un antiguo almacén de grano y una silla para esperar la luz. El estudio ficticio Valdecal contado con sus materiales.">
+  <header class="e-head" data-light="alba" data-hour="09:00"><h1>Once personas y una silla para esperar la luz</h1><p class="text">{company.about.join(' ')}</p></header>
+  <div class="e-pic depth" data-light="alba" data-hour="10:30"><Img name="estudio" sizes="100vw" eager /></div>
+  <ul class="e-values" role="list" data-light="cenit" data-hour="13:30">{company.values.map((v) => <li><h2>{v.title}</h2><p class="text">{v.text}</p></li>)}</ul>
+  <section class="spots-wrap" data-light="tarde" data-hour="18:30" aria-labelledby="ma-t"><h2 id="ma-t" class="pad" style="margin-bottom:clamp(2rem,4vw,4rem)">Sobre la mesa</h2><Spots image="materiales" spots={samples} id="muestra" /></section>
+</Layout>

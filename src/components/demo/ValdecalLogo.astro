@@ -1,0 +1,16 @@
+---
+import { company } from '@/data/arquitectura/company';
+interface Props { size?: number; markOnly?: boolean }
+const { size = 30, markOnly = false } = Astro.props;
+---
+<span class="vlogo" style={`font-size:${size / 30}rem`}>
+  <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
+    <path d={company.logoPaths.door} fill="currentColor" />
+    <path d={company.logoPaths.light} fill="var(--logo-light, #c79a4b)" />
+  </svg>
+  {!markOnly && <span>{company.name}</span>}
+</span>
+<style>
+  .vlogo { display: inline-flex; align-items: center; gap: .5em; }
+  .vlogo span { font: 600 1.35em/1 'Albert Sans', 'Albert Fallback', sans-serif; letter-spacing: -.035em; }
+</style>

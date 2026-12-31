@@ -1,0 +1,9 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import PostCard from '@/demos/arquitectura/professional/PostCard.astro';
+import { posts } from '@/data/arquitectura/content';
+---
+<Layout title="Diario: luz, materiales y reforma" description="Artículos prácticos sobre orientación, revocos de cal y reformas, escritos para la demostración del estudio ficticio Valdecal." active="diario/" crumbs={[{ label: 'Diario' }]}>
+  <div class="page-head"><div class="p-wrap"><h1>Cuaderno de obra, en limpio</h1><p class="lead">Lo que explicamos a menudo, por escrito y sin tecnicismos.</p></div></div>
+  <section class="sec" aria-labelledby="art-t"><h2 class="sr-only" id="art-t">Artículos</h2><div class="p-wrap posts flat">{posts.map((p) => <PostCard post={p} sizes="(max-width: 60rem) 92vw, 30vw" />)}</div></section>
+</Layout>

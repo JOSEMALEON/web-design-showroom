@@ -1,0 +1,59 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import ValdecalLogo from '@/components/demo/ValdecalLogo.astro';
+import Img from '@/components/demo/Img.astro';
+import { company, demoNotice } from '@/data/arquitectura/company';
+import { to, lights } from './day';
+import '@/styles/fonts-albert.css';
+import '@/styles/fonts-imbue.css';
+import './premium.css';
+import albert from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
+import imbue from '@fontsource-variable/imbue/files/imbue-latin-standard-normal.woff2?url';
+
+interface Props { title: string; description: string; active?: string; hour?: string; light?: 'alba' | 'cenit' | 'tarde' | 'noche'; jsonLd?: object; ending?: boolean; tone?: string }
+const { title, description, active = '', hour = '07:10', light = 'alba', jsonLd, ending = true, tone } = Astro.props;
+const menu = [
+  { path: '', label: 'Un día en casa' },
+  { path: 'obras/', label: 'Seis obras' },
+  { path: 'estudio/', label: 'El estudio' },
+  { path: 'encargo/', label: 'Diseña la tuya' },
+];
+---
+<DemoLayout sector="arquitectura" level="premium" siteName={company.name} title={`${title} | Valdecal, demostración Premium`} {description} themeColor="#dfe5f2" preloadFonts={[imbue, albert]} {jsonLd} bodyClass={`luz-${light}${tone ? ' con-tono' : ''}`}>
+  {tone && <style is:inline set:html={`body{--bg:${tone}!important}`}></style>}
+  <header class="v-top" data-top>
+    <a href={to()} class="v-brand" aria-label="Valdecal, inicio"><ValdecalLogo size={34} /></a>
+    <p class="v-clock" aria-hidden="true"><i data-clock-hand></i><span data-clock>{hour}</span></p>
+    <button type="button" class="v-menu-btn" data-open="v-menu" aria-haspopup="dialog">Menú</button>
+  </header>
+
+  <dialog class="v-menu" id="v-menu" aria-label="Menú">
+    <div class="v-menu-pics" aria-hidden="true">{lights.map((l, i) => <Img name={l.image} sizes="50vw" widths={[720, 1080]} alt="" class={i === 0 ? 'on' : ''} />)}</div>
+    <div class="v-menu-body">
+      <button type="button" data-close class="v-menu-btn">Cerrar</button>
+      <nav aria-label="Principal">{menu.map((m, i) => <a href={to(m.path)} data-pic={i} aria-current={active === m.path ? 'page' : undefined}>{m.label}</a>)}</nav>
+      <p>{company.contact.address}<br />{company.contact.email}</p>
+    </div>
+  </dialog>
+
+  <main id="contenido"><slot /></main>
+
+  {ending && (
+    <section class="v-end" data-light="noche" data-hour="22:00" aria-labelledby="fin-t">
+      <Img name="albariza-noche" sizes="100vw" widths={[720, 1080, 1600, 2048]} alt="" />
+      <div>
+        <h2 id="fin-t">¿A qué hora quieres llegar a casa?</h2>
+        <a class="v-btn" href={to('encargo/')}>Diseñar mi casa</a>
+      </div>
+    </section>
+  )}
+  <footer class="v-foot" data-light="noche" data-hour="22:00">
+    <ValdecalLogo size={34} />
+    <nav aria-label="Pie">{menu.map((m) => <a href={to(m.path)}>{m.label}</a>)}</nav>
+    <p>{demoNotice}</p>
+  </footer>
+</DemoLayout>
+<script>
+  import '@/scripts/dialogs';
+  import '@/demos/arquitectura/premium/premium';
+</script>

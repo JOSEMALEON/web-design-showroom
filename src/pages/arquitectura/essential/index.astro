@@ -1,0 +1,154 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Img from '@/components/demo/Img.astro';
+import ValdecalLogo from '@/components/demo/ValdecalLogo.astro';
+import { company, demoNotice } from '@/data/arquitectura/company';
+import { services } from '@/data/arquitectura/services';
+import { projects } from '@/data/arquitectura/projects';
+import '@/styles/fonts-albert.css';
+import '@/demos/arquitectura/essential/essential.css';
+import font from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
+
+const links = [
+  { href: '#estudio', label: 'Estudio' },
+  { href: '#servicios', label: 'Servicios' },
+  { href: '#proyectos', label: 'Proyectos' },
+];
+const c = company.contact;
+---
+<DemoLayout
+  sector="arquitectura"
+  level="essential"
+  siteName={company.name}
+  title="Valdecal, arquitectura e interiorismo. Demostración Essential"
+  description="Demostración Essential: la web de una sola página de Valdecal, un estudio ficticio de arquitectura e interiorismo que proyecta con la luz."
+  themeColor="#fbfcfb"
+  preloadFonts={[font]}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Valdecal, demostración Essential', inLanguage: 'es', about: 'Demostración de diseño web para una empresa ficticia de arquitectura e interiorismo' }}
+>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#contenido" aria-label="Valdecal, inicio"><ValdecalLogo /></a>
+      <nav class="links" aria-label="Principal">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a class="btn" href="#contacto">Contactar</a>
+      </nav>
+    </div>
+    <nav class="quick" aria-label="Secciones">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" aria-labelledby="titular">
+      <div class="wrap">
+        <div class="hero-text">
+          <h1 id="titular">{company.claim}</h1>
+          <p>Estudio de arquitectura e interiorismo. Proyectamos viviendas, reformas y espacios de trabajo a partir de la luz de cada lugar.</p>
+          <div class="actions">
+            <a class="btn" href="#contacto">Cuéntanos tu proyecto</a>
+            <a class="btn ghost" href="#proyectos">Ver proyectos</a>
+          </div>
+        </div>
+        <Img name="albariza-mediodia" sizes="(max-width: 56rem) 100vw, 60vw" eager />
+      </div>
+    </section>
+
+    <section class="studio" id="estudio" aria-labelledby="t-estudio">
+      <div class="wrap">
+        <h2 id="t-estudio">Dibujamos la casa alrededor de la luz</h2>
+        <div>
+          <p class="lead">{company.about[0]}</p>
+          <p class="muted">{company.about[1]}</p>
+        </div>
+        <div class="values">
+          {company.values.map((v) => <div><h3>{v.title}</h3><p>{v.text}</p></div>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="servicios" aria-labelledby="t-servicios">
+      <div class="wrap">
+        <div class="side">
+          <h2 id="t-servicios">Servicios</h2>
+          <p>Puedes encargarnos el proyecto completo o solo la parte que necesites.</p>
+        </div>
+        <ul role="list">
+          {services.map((s) => <li><h3>{s.title}</h3><p>{s.short}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="works" id="proyectos" aria-labelledby="t-proyectos">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="t-proyectos">Proyectos</h2>
+          <p>Seis obras recientes. Pulsa cualquiera para ampliarla.</p>
+        </div>
+        <div class="grid">
+          {projects.map((p) => (
+            <button class="work" type="button" data-open={`obra-${p.slug}`} aria-haspopup="dialog">
+              <Img name={p.images[0]!} sizes="(max-width: 40rem) 90vw, 45vw" widths={[420, 720, 1080]} />
+              <strong>{p.title}</strong>
+              <span class="muted">{p.place}, {p.year}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {projects.map((p) => (
+        <dialog class="sheet" id={`obra-${p.slug}`} aria-labelledby={`t-${p.slug}`}>
+          <Img name={p.images[0]!} sizes="(max-width: 64rem) 95vw, 64rem" widths={[720, 1080, 1600]} />
+          <div class="body">
+            <h3 id={`t-${p.slug}`}>{p.title}</h3>
+            <p>{p.summary}</p>
+            <p class="muted">{p.place}, {p.year}. {p.area.toLocaleString('es-ES')} m².</p>
+            <button class="btn" type="button" data-close>Cerrar</button>
+          </div>
+        </dialog>
+      ))}
+    </section>
+
+    <section class="contact" id="contacto" aria-labelledby="t-contacto">
+      <div class="wrap">
+        <div>
+          <h2 id="t-contacto">Hablemos de tu proyecto</h2>
+          <dl>
+            <div><dt>Correo</dt><dd>{c.email}</dd></div>
+            <div><dt>Teléfono</dt><dd>{c.phone}</dd></div>
+            <div><dt>Dirección</dt><dd>{c.address}</dd></div>
+            <div><dt>Horario</dt><dd>{c.hours}</dd></div>
+          </dl>
+        </div>
+        <form data-demo-form>
+          <div data-field><label for="nombre">Nombre</label><input id="nombre" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div>
+          <div data-field><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo para poder responderte." /></div>
+          <div data-field><label for="mensaje">¿Qué quieres construir o reformar?</label><textarea id="mensaje" name="mensaje" required data-required="Cuéntanos algo sobre tu proyecto."></textarea></div>
+          <p class="notice">Formulario de demostración: comprueba los datos, pero no los envía a nadie.</p>
+          <button class="btn" type="submit">Enviar mensaje</button>
+          <p class="result" data-form-result role="status" tabindex="-1" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span class="brand"><ValdecalLogo size={26} /></span>
+      <p>{demoNotice}</p>
+    </div>
+  </footer>
+
+  <button class="wa" type="button" data-open="whatsapp" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1Z" /><path d="M9 9c0 3.5 2.500 6 6 6l1-1.800-2.200-1-1 .9c-1-.5-1.700-1.200-2.200-2.200l.9-1-1-2.200Z" /></svg>
+    <span>WhatsApp</span>
+  </button>
+  <dialog class="sheet" id="whatsapp" aria-labelledby="t-wa" style="width:min(30rem, calc(100vw - 2rem))">
+    <div class="body">
+      <h3 id="t-wa">Aquí se abriría WhatsApp</h3>
+      <p>En una web real, este botón inicia una conversación con el negocio y un mensaje ya escrito. Valdecal es una empresa ficticia y no tiene número.</p>
+      <button class="btn" type="button" data-close>Entendido</button>
+    </div>
+  </dialog>
+</DemoLayout>
+<script>
+  import '@/scripts/demo-form';
+  import '@/scripts/dialogs';
+</script>

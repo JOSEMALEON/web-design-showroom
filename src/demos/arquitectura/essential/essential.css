@@ -1,0 +1,111 @@
+/* ESSENTIAL: una familia tipográfica, mucho blanco de cal y un único acento añil. */
+:root { --cal: #fbfcfb; --niebla: #eef1f3; --tinta: #1a2238; --gris: #535c72; --anil: #26409a; --linea: #cdd4dc; --header-h: 4.5rem; --pad: clamp(1.25rem, 5vw, 5rem); }
+body { font: 400 1.0625rem/1.65 'Albert Sans', 'Albert Fallback', sans-serif; color: var(--tinta); background: var(--cal); }
+:focus-visible { outline: 3px solid var(--anil); outline-offset: 3px; }
+.wrap { max-width: 80rem; margin-inline: auto; padding-inline: var(--pad); }
+h2 { font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; }
+h3 { font-size: 1.3rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
+.muted { color: var(--gris); }
+section { padding-block: clamp(4rem, 9vw, 8rem); }
+
+.top { position: sticky; top: var(--bar-h); z-index: 20; background: var(--cal); border-bottom: 1px solid var(--linea); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: 1rem; }
+.top a { text-decoration: none; }
+.top .brand { color: var(--anil); display: inline-flex; align-items: center; min-height: 2.75rem; }
+.top .links { display: flex; align-items: center; gap: clamp(.25rem, 1.5vw, 1.25rem); }
+.top .links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .6rem; }
+.top nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .6rem 1.4rem; background: var(--anil); color: #fff; border: 2px solid var(--anil); border-radius: 2px; font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
+.btn:hover { background: #1a2e78; }
+.btn.ghost { background: transparent; color: var(--anil); }
+.btn.ghost:hover { background: var(--anil); color: #fff; }
+.top .links .btn { min-height: 2.75rem; padding-inline: 1.1rem; }
+
+.hero { padding: 0; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; padding-right: 0; max-width: none; padding-left: max(var(--pad), calc((100vw - 80rem) / 2 + var(--pad))); }
+.hero-text { display: flex; flex-direction: column; justify-content: center; padding-block: clamp(3rem, 7vw, 6rem); padding-right: clamp(1.5rem, 4vw, 4rem); }
+.hero h1 { font-size: clamp(2.7rem, 1.5rem + 4.1vw, 5rem); font-weight: 500; line-height: 1.02; letter-spacing: -.045em; }
+.hero p { margin-top: 1.5rem; max-width: 34ch; font-size: 1.2rem; line-height: 1.5; color: var(--gris); }
+.hero .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
+.hero picture { overflow: hidden; }
+.hero img { width: 100%; height: 100%; min-height: min(38rem, calc(100svh - var(--bar-h) - var(--header-h))); object-fit: cover; object-position: 42% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero img { animation: asoma 1.1s var(--ease) both; }
+  @keyframes asoma { from { transform: scale(1.05); } }
+}
+
+.studio .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+.studio .lead { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); line-height: 1.45; letter-spacing: -.01em; }
+.studio .lead + p { margin-top: 1.25rem; }
+.values { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-top: 2rem; }
+.values p { margin-top: .5rem; color: var(--gris); }
+
+.services { background: var(--niebla); }
+.services .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(1.5rem, 4vw, 4rem); }
+.services .side p { margin-top: 1rem; max-width: 32ch; color: var(--gris); }
+.services li { display: grid; grid-template-columns: 1fr 1.4fr; gap: .5rem 2rem; padding-block: 1.6rem; border-top: 1px solid #b9c2cc; }
+.services li:last-child { border-bottom: 1px solid #b9c2cc; }
+.services li p { color: var(--gris); }
+
+.works .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.works .head p { max-width: 38ch; color: var(--gris); }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 2.5vw, 2rem); }
+.work { display: block; width: 100%; text-align: left; }
+.work picture { overflow: hidden; }
+.work img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .6s var(--ease); }
+.work strong { display: block; margin-top: 1rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -.015em; }
+@media (hover: hover) { .work:hover img { transform: scale(1.025); } .work:hover strong { color: var(--anil); } }
+
+.sheet { width: min(64rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 0; background: var(--cal); color: var(--tinta); }
+.sheet::backdrop { background: rgb(20 28 52 / .72); }
+.sheet img { width: 100%; max-height: 62dvh; object-fit: cover; }
+.sheet .body { padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem) 2rem; display: grid; gap: .6rem; }
+.sheet .btn { justify-self: start; margin-top: .75rem; }
+
+.contact { background: var(--anil); color: #fff; --logo-light: #e6c27e; }
+.contact :focus-visible { outline-color: #fff; }
+.contact .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 3rem clamp(1.5rem, 4vw, 4rem); }
+.contact dl { margin-top: 2rem; display: grid; gap: 1.1rem; }
+.contact dt { font-weight: 600; }
+.contact dd { margin: 0; color: #dfe5f7; }
+form { display: grid; gap: 1.25rem; }
+form label { display: block; font-weight: 600; margin-bottom: .4rem; }
+form input, form textarea { width: 100%; min-height: 3.1rem; padding: .7rem .9rem; background: #fff; color: var(--tinta); border: 2px solid #fff; border-radius: 2px; }
+form textarea { min-height: 8rem; resize: vertical; }
+form [aria-invalid='true'] { border-color: #ffb3a6; box-shadow: 0 0 0 2px #7d1a10; }
+.field-error { margin-top: .4rem; font-weight: 600; color: #ffd9d2; }
+.contact .btn { background: #fff; color: var(--anil); border-color: #fff; justify-self: start; }
+.contact .btn:hover { background: #dfe5f7; }
+.notice { font-size: .95rem; color: #dfe5f7; }
+.result { padding: 1rem; background: #fff; color: var(--tinta); }
+
+footer { padding-block: 2.5rem calc(5.5rem + env(safe-area-inset-bottom)); font-size: .95rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 3rem; }
+footer .brand { color: var(--anil); }
+footer p { max-width: 60ch; color: var(--gris); }
+.wa { position: fixed; z-index: 30; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: .6rem; min-height: 3.25rem; padding-inline: 1.1rem; background: #0b6b41; color: #fff; font-weight: 600; border-radius: 2rem; box-shadow: 0 .5rem 1.5rem rgb(10 40 30 / .28); }
+.wa:hover { background: #085433; }
+
+@media (max-width: 56rem) {
+  .hero .wrap { grid-template-columns: 1fr; padding-inline: 0; }
+  .hero-text { padding: clamp(2.5rem, 8vw, 4rem) var(--pad); }
+  .hero img { min-height: 0; aspect-ratio: 4 / 3; height: auto; }
+  .studio .wrap, .services .wrap, .contact .wrap { grid-template-columns: 1fr; }
+  .values { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .top .brand { flex-shrink: 0; }
+  .top .links a:not(.btn) { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .services li { grid-template-columns: 1fr; }
+  .wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wa { padding: 0; width: 3.5rem; height: 3.5rem; justify-content: center; }
+}
+/* En móvil la navegación pasa a una fila desplazable bajo el logotipo: sin menús ocultos. */
+.quick { display: none; }
+@media (max-width: 40rem) {
+  .quick { display: flex; justify-content: space-between; padding-inline: calc(var(--pad) - .5rem); border-top: 1px solid var(--linea); }
+  .quick a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .5rem; text-decoration: none; font-size: 1rem; }
+  :root { --header-h: 4.5rem; }
+  html { scroll-padding-top: calc(var(--bar-h) + 8rem); }
+}

@@ -1,0 +1,80 @@
+---
+import { getImage } from 'astro:assets';
+import Layout from '@/demos/arquitectura/premium/Layout.astro';
+import Compare from '@/demos/arquitectura/premium/Compare.astro';
+import Img from '@/components/demo/Img.astro';
+import { image } from '@/data/arquitectura/images';
+import { company } from '@/data/arquitectura/company';
+import { lights, works, to } from '@/demos/arquitectura/premium/day';
+
+const widths = [900, 1440, 2048];
+const layers = await Promise.all(lights.map(async (l) => {
+  const { src, alt } = image(l.image);
+  const make = (format: 'avif' | 'webp') => getImage({ src, format, widths, quality: 58 });
+  const [avif, webp] = await Promise.all([make('avif'), make('webp')]);
+  return { ...l, alt, avif: avif.srcSet.attribute, webp: webp.src };
+}));
+// En vertical la foto se recorta por los lados: se pide un ancho mayor que la pantalla.
+const sizes = '(max-aspect-ratio: 16/9) 178svh, 100vw';
+---
+<Layout title="Casas que saben qué hora es" active="" description="Demostración Premium: un día entero dentro de una casa. Portada cinematográfica, maqueta solar interactiva y obras inmersivas de Valdecal, estudio ficticio."
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Valdecal, demostración Premium', inLanguage: 'es', about: 'Demostración de diseño web para una empresa ficticia de arquitectura e interiorismo' }}>
+  <section class="day" data-day aria-label="Un día en Casa Albariza">
+    <div class="day-stage">
+      <div class="day-cam">
+        {layers.map((l, i) => (
+          <picture class="day-pic">
+            {i === 0 ? <source type="image/avif" srcset={l.avif} sizes={sizes} /> : <source type="image/avif" data-srcset={l.avif} sizes={sizes} />}
+            {i === 0
+              ? <img src={l.webp} alt={l.alt} width="2048" height="1152" fetchpriority="high" />
+              : <img data-src={l.webp} src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt={l.alt} width="2048" height="1152" />}
+          </picture>
+        ))}
+      </div>
+      {layers.map((l, i) => {
+        const Tag = i === 0 ? 'h1' : 'h2';
+        return <div class:list={['day-line', { on: i === 0 }]} data-id={l.id} data-hour={l.hour}><Tag>{l.line}</Tag><p>{l.note}</p></div>;
+      })}
+      <nav class="day-ticks" aria-label="Horas del día">{layers.map((l) => <a href="#contenido" aria-label={`Ir a las ${l.hour}`}>{l.hour}</a>)}</nav>
+    </div>
+  </section>
+
+  <section class="origin pad" data-light="alba" data-hour="08:00" aria-labelledby="or-t">
+    <h2 id="or-t">Antes de dibujar, esperamos a que amanezca</h2>
+    <figure class="depth"><Img name="escalera" sizes="(max-width: 60rem) 66vw, 33vw" widths={[420, 720, 1080]} /></figure>
+    <p class="text">{company.philosophy} Por eso el primer día no llevamos planos. Llevamos una silla, una libreta y un reloj.</p>
+  </section>
+
+  <section class="sun pad" data-sun data-light="cenit" aria-labelledby="sol-t">
+    <div class="sun-grid">
+      <div class="sun-text">
+        <h2 id="sol-t">Mueve el sol</h2>
+        <p class="text" data-hour-text aria-live="polite">La fachada sur se ilumina. El vuelo empieza a dar sombra al salón.</p>
+        <div class="sun-ctl">
+          <label for="hora"><span>Hora del día</span><output data-hour-out>10:30</output></label>
+          <input class="range" id="hora" type="range" min="6.5" max="22.5" step="0.25" value="10.5" data-hour-range aria-valuetext="10:30" />
+        </div>
+        <div class="pills"><button class="pill" type="button" data-open-house aria-pressed="false">Levantar las plantas</button><button class="pill" type="button" data-turn>Girar la maqueta</button></div>
+      </div>
+      <div class="house"><canvas role="img" aria-label="Maqueta tridimensional de una casa de dos plantas. Las sombras cambian con la hora elegida."></canvas><noscript><div class="fallback"><Img name="materiales" sizes="60vw" /></div></noscript></div>
+    </div>
+  </section>
+
+  <section class="walk" data-light="tarde" data-hour="16:20" aria-labelledby="ob-t">
+    <div class="walk-head pad"><h2 id="ob-t">Seis obras, seis horas</h2>
+      <div class="pills"><button class="pill" type="button" data-prev>Anterior</button><button class="pill" type="button" data-next>Siguiente</button></div></div>
+    <div class="walk-track" data-walk role="region" aria-label="Obras ordenadas por hora" tabindex="0">
+      {works.map((w) => (
+        <a class="walk-item" href={to(`obras/${w.slug}/`)}>
+          <div class="frame"><Img name={w.images[0]!} sizes="(max-width: 60rem) 96vw, 72rem" widths={[720, 1080, 1600]} alt="" /></div>
+          <div class="cap"><span class="d">{w.title}</span><time datetime={w.hour}>{w.hour}</time></div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section data-light="tarde" data-hour="19:00" aria-labelledby="gi-t">
+    <div class="turn-head pad"><h2 id="gi-t">Veinte años cerrado, nueve meses de obra</h2><p class="text">Ático Levante. Arrastra para ver el mismo rincón antes y después de abrirle la cocina al mar.</p></div>
+    <Compare before="atico-antes" after="atico-1" />
+  </section>
+</Layout>

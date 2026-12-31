@@ -1,0 +1,42 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import ProjectCard from '@/demos/arquitectura/professional/ProjectCard.astro';
+import { projects, categories } from '@/data/arquitectura/projects';
+---
+<Layout title="Proyectos de vivienda, reforma y espacios de trabajo" description="Seis obras ficticias de Valdecal: viviendas, reformas, una bodega, una librería y una nave textil rehabilitada. Fíltralas por tipo." active="proyectos/" crumbs={[{ label: 'Proyectos' }]}>
+  <div class="page-head"><div class="p-wrap"><h1>Seis lugares y la luz que tienen dentro</h1><p class="lead">Viviendas, reformas y espacios de trabajo terminados entre 2022 y 2025.</p></div></div>
+  <section class="sec" style="padding-top:3rem" aria-labelledby="lista-t"><div class="p-wrap">
+    <h2 class="sr-only" id="lista-t">Listado de proyectos</h2>
+    <div class="filters" role="group" aria-label="Filtrar por tipo" data-filters>
+      <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+      {categories.map((c) => <button type="button" data-filter={c.id} aria-pressed="false">{c.label}</button>)}
+      <p role="status" class="soft" data-count>{projects.length} proyectos</p>
+    </div>
+    <div class="mosaic" data-list>{projects.map((p) => <ProjectCard project={p} reveal={false} />)}</div>
+  </div></section>
+</Layout>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const list = document.querySelector<HTMLElement>('[data-list]')!;
+  const cards = [...list.querySelectorAll<HTMLElement>('[data-category]')];
+  const count = document.querySelector('[data-count]')!;
+  cards.forEach((c, i) => c.style.setProperty('view-transition-name', `ficha-${i}`));
+
+  const apply = (id: string) => {
+    const valid = [...buttons].some((b) => b.dataset.filter === id) ? id : 'todos';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === valid)));
+    const visible = cards.filter((c) => valid === 'todos' || c.dataset.category === valid);
+    list.replaceChildren(...visible);
+    count.textContent = visible.length === 1 ? '1 proyecto' : `${visible.length} proyectos`;
+  };
+  const select = (id: string) => {
+    const u = new URL(location.href);
+    if (id === 'todos') u.searchParams.delete('tipo'); else u.searchParams.set('tipo', id);
+    history.replaceState(null, '', u);
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => apply(id));
+    else apply(id);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.filter!)));
+  const initial = new URLSearchParams(location.search).get('tipo');
+  if (initial) apply(initial);
+</script>

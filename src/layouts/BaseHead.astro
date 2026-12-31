@@ -1,0 +1,53 @@
+---
+import { createHash } from 'node:crypto';
+import { site, formTarget } from '@/config/site';
+import { url } from '@/lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  themeColor?: string;
+  preloadFonts?: string[];
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  siteName?: string;
+}
+const { title, description, ogImage = '/og/showroom.jpg', ogType = 'website', themeColor = site.theme.ink, preloadFonts = [], jsonLd, noindex, siteName = site.brand.name } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(url(ogImage), Astro.site).href;
+
+/** Se ejecuta antes de pintar: evita que la barra parpadee en el simulador o al presentar. */
+const boot = `(function(d,w){var c=d.documentElement.classList;c.add('js');if(w.self!==w.top){c.add('is-framed');return}var p=/[?&]presentacion=1/.test(w.location.search);try{if(p)w.sessionStorage.setItem('presentacion','1');else p=w.sessionStorage.getItem('presentacion')==='1'}catch(e){}if(p)c.add('is-presenting')})(document,window)`;
+const hash = createHash('sha256').update(boot).digest('base64');
+const target = formTarget();
+const connect = ["'self'", target ? new URL(target).origin : ''].filter(Boolean).join(' ');
+const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+{!noindex && <link rel="canonical" href={canonical} />}
+<meta name="theme-color" content={themeColor} />
+<meta name="format-detection" content="telephone=no" />
+<meta property="og:type" content={ogType} />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={og} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+<link rel="sitemap" href={url('/sitemap-index.xml')} />
+{preloadFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
+<script is:inline set:html={boot} />
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}

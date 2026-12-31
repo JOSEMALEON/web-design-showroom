@@ -1,0 +1,127 @@
+---
+import Layout from '@/demos/arquitectura/premium/Layout.astro';
+import { materials } from '@/demos/arquitectura/premium/day';
+const types = [
+  { v: 'dos', t: 'Dos volúmenes', d: 'Uno gira sobre otro y le da sombra' },
+  { v: 'planta', t: 'Una sola planta', d: 'Todo a pie de jardín, sin escaleras' },
+  { v: 'patio', t: 'Alrededor de un patio', d: 'Cerrada a la calle, abierta al cielo' },
+];
+const lightsOpt = [
+  { v: '9', t: 'La primera de la mañana', d: 'Dormitorios y cocina al este' },
+  { v: '14', t: 'La del mediodía, a cubierto', d: 'Salón al sur con vuelo' },
+  { v: '19.5', t: 'La última de la tarde', d: 'Terraza a poniente, con árboles' },
+  { v: '22', t: 'La que se enciende dentro', d: 'Una casa para las noches' },
+];
+const life = ['Cocinar con gente', 'Trabajar en casa', 'Recibir invitados', 'Leer en silencio', 'Cultivar un huerto', 'Vivir con animales'];
+---
+<Layout title="Diseña la tuya" active="encargo/" light="cenit" hour="10:30" ending={false} description="Configurador interactivo de demostración: elige volumen, material y luz, y mira cómo cambia la maqueta de tu casa en tiempo real.">
+  <div class="order" data-order>
+    <div class="order-view">
+      <div class="house"><canvas role="img" aria-label="Maqueta de la casa que estás configurando"></canvas></div>
+      <p class="sun-ctl" style="max-width:30ch">Arrastra la maqueta para girarla.</p>
+    </div>
+    <form class="order-side" novalidate>
+      <h1>Diseña la tuya</h1>
+      <div><p data-step-text role="status">Paso 1 de 5</p><div class="steps-bar" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <i class={i === 1 ? 'on' : ''}></i>)}</div></div>
+
+      <fieldset data-step><legend tabindex="-1">¿Qué forma tiene?</legend>
+        <div class="opts">{types.map((o, i) => <label><input type="radio" name="forma" value={o.v} data-label={o.t} checked={i === 0} /><b>{o.t}</b><span>{o.d}</span></label>)}</div>
+        <div class="opts"><label><input type="checkbox" name="agua" value="si" checked data-label="Con lámina de agua" /><b>Con lámina de agua</b><span>Refresca el aire antes de que entre</span></label></div>
+      </fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">¿De qué está hecha?</legend>
+        <div class="opts two">{Object.entries(materials).map(([v, m], i) => <label><input type="radio" name="muro" value={v} data-label={m.name} checked={i === 0} /><b>{m.name}</b><i style={`background:${m.color}`}></i></label>)}</div>
+      </fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">¿Qué luz es la tuya?</legend>
+        <div class="opts">{lightsOpt.map((o, i) => <label><input type="radio" name="luz" value={o.v} data-label={o.t} checked={i === 0} /><b>{o.t}</b><span>{o.d}</span></label>)}</div>
+      </fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">¿Qué pasará dentro?</legend>
+        <div class="opts two">{life.map((l) => <label><input type="checkbox" name="vida" value={l} data-label={l} /><b>{l}</b></label>)}</div>
+      </fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">¿Con quién hablamos?</legend>
+        <div data-field><label for="nombre">Nombre</label><input id="nombre" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div>
+        <div data-field><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo para poder responderte." /></div>
+        <div data-field><label for="nota">Algo que debamos saber (opcional)</label><textarea id="nota" name="nota"></textarea></div>
+        <p>Demostración: el resumen se genera en tu pantalla y tus datos no se envían a nadie.</p>
+      </fieldset>
+      <div class="order-nav"><button type="button" class="back" data-back hidden>Volver</button><button type="submit" class="v-btn" data-forward style="margin-left:auto">Continuar</button></div>
+
+      <section class="sheet-out" data-summary hidden tabindex="-1" aria-labelledby="re-t">
+        <h2 id="re-t">Tu casa, en una hoja</h2><dl></dl>
+        <p>En una web real, esta ficha llegaría al estudio junto con la maqueta. Aquí se queda en tu navegador.</p>
+        <button type="button" class="v-btn" data-restart>Diseñar otra</button>
+      </section>
+    </form>
+  </div>
+</Layout>
+<script>
+  import { mountHouse, setHour } from '@/demos/arquitectura/premium/premium';
+  import type { House, HouseType, Wall } from '@/demos/arquitectura/premium/house';
+  import { firstInvalid, wireValidation } from '@/scripts/demo-form';
+
+  const order = document.querySelector<HTMLElement>('[data-order]')!;
+  const form = order.querySelector('form')!;
+  const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+  const bars = form.querySelectorAll('.steps-bar i');
+  const text = form.querySelector('[data-step-text]')!;
+  const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+  const forward = form.querySelector<HTMLButtonElement>('[data-forward]')!;
+  const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+  let step = 0;
+  let house: House | null = null;
+  let format = (n: number) => String(n);
+  wireValidation(form);
+
+  const sync = () => {
+    const d = new FormData(form);
+    const hour = Number(d.get('luz'));
+    house?.set({ type: d.get('forma') as HouseType, wall: d.get('muro') as Wall, water: d.has('agua'), hour: step >= 2 ? hour : 10.5 });
+    if (house) setHour(format(step >= 2 ? hour : 10.5));
+  };
+  const go = (n: number, focus = true) => {
+    step = n;
+    steps.forEach((s, i) => (s.hidden = i !== n));
+    bars.forEach((b, i) => b.classList.toggle('on', i <= n));
+    text.textContent = `Paso ${n + 1} de ${steps.length}`;
+    back.hidden = n === 0;
+    forward.textContent = n === steps.length - 1 ? 'Ver mi casa' : 'Continuar';
+    sync();
+    if (n === 1) house?.set({ yaw: -48 }); else if (n === 2) house?.set({ yaw: -20 });
+    if (focus) {
+      steps[n]!.querySelector('legend')!.focus({ preventScroll: true });
+      if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
+    }
+  };
+  const label = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`[name=${name}]:checked`)].map((i) => i.dataset.label!);
+  form.addEventListener('change', sync);
+  back.addEventListener('click', () => go(step - 1));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = firstInvalid(steps[step]!);
+    if (bad) { bad.focus(); return; }
+    if (step < steps.length - 1) { go(step + 1); return; }
+    const rows: [string, string][] = [
+      ['Para', (form.elements.namedItem('nombre') as HTMLInputElement).value],
+      ['Forma', [...label('forma'), ...label('agua')].join('. ')],
+      ['Muros', label('muro').join('')],
+      ['Luz', label('luz').join('')],
+      ['Dentro', label('vida').join(', ') || 'Por decidir en la primera visita'],
+    ];
+    // textContent evita interpretar como HTML lo que escribe el visitante.
+    summary.querySelector('dl')!.replaceChildren(...rows.map(([k, v]) => {
+      const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = k; dd.textContent = v; row.append(dt, dd); return row;
+    }));
+    steps.forEach((s) => (s.hidden = true));
+    form.querySelector<HTMLElement>('.order-nav')!.hidden = true;
+    text.textContent = 'Listo';
+    summary.hidden = false;
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: 'nearest' });
+    house?.set({ yaw: house.state.yaw + 360 });
+  });
+  form.querySelector('[data-restart]')!.addEventListener('click', () => {
+    form.reset(); summary.hidden = true; form.querySelector<HTMLElement>('.order-nav')!.hidden = false; go(0);
+  });
+  mountHouse(order.querySelector<HTMLElement>('.house')!, (h, clock) => { house = h; format = clock; sync(); }, { hour: 10.5 });
+  go(0, false);
+</script>

@@ -1,0 +1,23 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import PostCard from '@/demos/arquitectura/professional/PostCard.astro';
+import Img from '@/components/demo/Img.astro';
+import { posts, type Post } from '@/data/arquitectura/content';
+export const getStaticPaths = () => posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+interface Props { post: Post }
+const { post: p } = Astro.props;
+const date = new Date(p.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Layout title={p.title} description={p.excerpt} active="diario/" ogType="article" crumbs={[{ label: 'Diario', path: 'diario/' }, { label: p.title }]}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.excerpt, datePublished: p.date, inLanguage: 'es', author: { '@type': 'Organization', name: 'Valdecal (empresa ficticia)' } }]}>
+  <article>
+    <div class="page-head"><div class="p-wrap"><h1>{p.title}</h1><p class="lead">{p.excerpt}</p></div></div>
+    <Img name={p.image} sizes="100vw" eager imgStyle="width:100%;max-height:70svh;object-fit:cover" />
+    <div class="sec p-wrap"><div class="prose">
+      <p class="meta" style="margin:0 0 2rem"><time datetime={p.date}>{date}</time>. Lectura de {p.minutes} minutos.</p>
+      {p.sections.map((s) => <>{s.heading && <h2>{s.heading}</h2>}{s.paragraphs.map((x) => <p>{x}</p>)}</>)}
+    </div></div>
+  </article>
+  <section class="p-wrap" style="padding-bottom:clamp(4rem,8vw,8rem)" aria-labelledby="mas-t"><h2 id="mas-t" style="margin-bottom:2rem">Sigue leyendo</h2>
+    <div class="split" style="align-items:start">{posts.filter((x) => x.slug !== p.slug).map((x) => <PostCard post={x} />)}</div></section>
+</Layout>

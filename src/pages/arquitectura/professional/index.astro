@@ -1,0 +1,111 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import ProjectCard from '@/demos/arquitectura/professional/ProjectCard.astro';
+import PostCard from '@/demos/arquitectura/professional/PostCard.astro';
+import Faq from '@/demos/arquitectura/professional/Faq.astro';
+import Img from '@/components/demo/Img.astro';
+import { company } from '@/data/arquitectura/company';
+import { services } from '@/data/arquitectura/services';
+import { projects } from '@/data/arquitectura/projects';
+import { posts, process, testimonials } from '@/data/arquitectura/content';
+import { to } from '@/demos/arquitectura/professional/nav';
+import { faqs } from '@/data/arquitectura/content';
+
+const asks = [
+  { label: 'Una casa nueva', q: 'obra-nueva' },
+  { label: 'Una reforma', q: 'reforma' },
+  { label: 'Un local o bodega', q: 'espacios-de-trabajo' },
+  { label: 'Una oficina', q: 'espacios-de-trabajo' },
+];
+---
+<Layout
+  title="Arquitectura e interiorismo que empieza por la luz"
+  description="Demostración Professional: web multipágina de Valdecal, estudio ficticio de arquitectura, reforma e interiorismo, con proyectos, servicios y diario."
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]}
+>
+  <section class="p-hero" aria-labelledby="titular">
+    <div class="p-wrap">
+      <div class="p-hero-text">
+        <h1 id="titular">{company.claim}</h1>
+        <p class="lead">Arquitectura, reforma e interiorismo con un solo equipo, desde la primera visita hasta que cuelgas el último cuadro.</p>
+        <div class="ask">
+          <p id="ask">¿Qué tienes en mente?</p>
+          <ul role="list" aria-labelledby="ask">{asks.map((a) => <li><a href={`${to('contacto/')}?servicio=${a.q}`}>{a.label}</a></li>)}</ul>
+        </div>
+      </div>
+      <figure>
+        <Img name="albariza-tarde" sizes="(max-width: 60rem) 100vw, 52vw" eager />
+        <figcaption><a href={to('proyectos/casa-albariza/')}>Casa Albariza, 2024</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="intro" aria-labelledby="intro-t">
+    <div class="p-wrap">
+      <h2 id="intro-t">Pasamos un día entero en tu terreno antes de dibujar nada</h2>
+      <div>
+        <p class="lead">{company.philosophy}</p>
+        <p class="soft" style="margin-top:1rem">{company.about[1]}</p>
+        <a class="link" href={to('estudio/')}>Conocer el estudio</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="obras-t">
+    <div class="p-wrap">
+      <div class="sec-head"><h2 id="obras-t">Obras recientes</h2><a class="link" href={to('proyectos/')}>Ver los seis proyectos</a></div>
+      <div class="mosaic">{projects.slice(0, 4).map((p) => <ProjectCard project={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="sec serv" aria-labelledby="serv-t" data-services>
+    <div class="p-wrap">
+      <div>
+        <h2 id="serv-t" style="margin-bottom:2rem">Qué hacemos</h2>
+        {services.map((s, i) => (
+          <details name="servicios" open={i === 0} data-index={i}>
+            <summary>{s.title}</summary>
+            <div><p>{s.short}</p><a class="link" href={to(`servicios/${s.slug}/`)}>Más sobre {s.title.toLowerCase()}</a></div>
+          </details>
+        ))}
+      </div>
+      <div class="serv-view" aria-hidden="true">{services.map((s, i) => <Img name={s.image} sizes="45vw" widths={[720, 1080]} alt="" class={i === 0 ? 'on' : ''} />)}</div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="met-t">
+    <div class="p-wrap">
+      <div class="sec-head"><h2 id="met-t">Cinco momentos, un solo equipo</h2></div>
+      <ol class="steps" role="list">{process.map((s) => <li><h3>{s.title}</h3><p class="when">{s.time}</p><p class="soft">{s.text}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec quotes" aria-labelledby="op-t" data-carousel>
+    <div class="p-wrap" style="overflow:clip">
+      <div class="sec-head"><h2 id="op-t">Lo que cuentan después</h2><p class="note">Opiniones de demostración, escritas para esta web. No corresponden a personas reales.</p></div>
+      <div data-track tabindex="0" role="region" aria-label="Opiniones de demostración">
+        {testimonials.map((t) => <blockquote><p>{t.quote}</p><footer><strong>{t.author}</strong>{t.project}</footer></blockquote>)}
+      </div>
+      <div class="arrows">
+        <button type="button" data-prev aria-label="Opinión anterior"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg></button>
+        <button type="button" data-next aria-label="Opinión siguiente"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m10 5 7 7-7 7" /></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="dia-t">
+    <div class="p-wrap">
+      <div class="sec-head"><h2 id="dia-t">Del diario</h2><a class="link" href={to('diario/')}>Leer todos los artículos</a></div>
+      <div class="posts">{posts.map((p) => <PostCard post={p} />)}</div>
+    </div>
+  </section>
+
+  <Faq />
+</Layout>
+<script>
+  const box = document.querySelector('[data-services]')!;
+  const pics = box.querySelectorAll('.serv-view picture');
+  box.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', () => {
+    if (d.open) pics.forEach((p, i) => p.classList.toggle('on', i === Number(d.dataset.index)));
+  }));
+</script>

@@ -1,0 +1,36 @@
+{
+  "name": "web-design-showroom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "previews": "node scripts/capture-previews.mjs",
+    "test": "playwright test",
+    "test:links": "node scripts/check-links.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/albert-sans": "6.0.0",
+    "@fontsource-variable/archivo": "6.0.2",
+    "@fontsource-variable/imbue": "6.0.2",
+    "@fontsource/young-serif": "6.0.2",
+    "astro": "7.5.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3"
+  }
+}

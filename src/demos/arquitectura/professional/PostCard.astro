@@ -1,0 +1,16 @@
+---
+import Img from '@/components/demo/Img.astro';
+import type { Post } from '@/data/arquitectura/content';
+import { to } from './nav';
+interface Props { post: Post; sizes?: string }
+const { post: p, sizes = '(max-width: 60rem) 92vw, 50vw' } = Astro.props;
+const fecha = (d: string) => new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<article class="card" data-reveal>
+  <div class="shot"><Img name={p.image} {sizes} widths={[420, 720, 1080]} alt="" /></div>
+  <div>
+    <h3><a href={to(`diario/${p.slug}/`)}>{p.title}</a></h3>
+    <p class="soft">{p.excerpt}</p>
+    <p class="meta"><time datetime={p.date}>{fecha(p.date)}</time></p>
+  </div>
+</article>

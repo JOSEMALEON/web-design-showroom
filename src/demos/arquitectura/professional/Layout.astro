@@ -1,0 +1,107 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import ValdecalLogo from '@/components/demo/ValdecalLogo.astro';
+import { company, demoNotice } from '@/data/arquitectura/company';
+import { services } from '@/data/arquitectura/services';
+import { projects } from '@/data/arquitectura/projects';
+import { nav, to } from './nav';
+import '@/styles/fonts-albert.css';
+import '@/styles/fonts-young.css';
+import './professional.css';
+import albert from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
+import young from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  active?: string;
+  crumbs?: { label: string; path?: string }[];
+  jsonLd?: object[];
+  ogType?: 'website' | 'article';
+  cta?: boolean;
+}
+const { title, description, active, crumbs, jsonLd = [], ogType, cta = true } = Astro.props;
+const abs = (path: string) => new URL(to(path), Astro.site).href;
+const ld: object[] = [...jsonLd];
+if (crumbs) {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ label: 'Inicio', path: '' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.label, item: c.path === undefined ? Astro.url.href : abs(c.path),
+    })),
+  });
+}
+---
+<DemoLayout sector="arquitectura" level="professional" siteName={company.name} title={`${title} | Valdecal, demostración Professional`} description={description} themeColor="#1c2f7a" preloadFonts={[albert, young]} jsonLd={ld.length ? ld : undefined} ogType={ogType}>
+  <header class="p-top" data-header>
+    <div class="p-wrap">
+      <a class="p-brand" href={to()} aria-label="Valdecal, inicio"><ValdecalLogo size={32} /></a>
+      <nav class="p-nav" aria-label="Principal">
+        <ul role="list">
+          {nav.map((n) => (
+            <li class:list={{ 'has-menu': n.menu }}>
+              <a href={to(n.path)} aria-current={active === n.path ? 'page' : undefined}>{n.label}</a>
+              {n.menu && (
+                <>
+                  <button type="button" data-menu aria-expanded="false" aria-controls="menu-servicios" aria-label="Mostrar los servicios">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+                  </button>
+                  <ul class="p-menu" id="menu-servicios" role="list">
+                    {services.map((s) => <li><a href={to(`servicios/${s.slug}/`)}><strong>{s.title}</strong><span>{s.short}</span></a></li>)}
+                  </ul>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a class="p-btn p-top-cta" href={to('contacto/')}>Pedir cita</a>
+      <button class="p-burger" type="button" data-open="menu-movil" aria-haspopup="dialog"><span></span><span></span><b class="sr-only">Abrir menú</b></button>
+    </div>
+  </header>
+
+  <dialog class="p-drawer" id="menu-movil" aria-label="Menú">
+    <button type="button" data-close class="p-drawer-close"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg><span class="sr-only">Cerrar menú</span></button>
+    <nav aria-label="Menú móvil">
+      <a href={to()}>Inicio</a>
+      {nav.map((n) => <a href={to(n.path)} aria-current={active === n.path ? 'page' : undefined}>{n.label}</a>)}
+      <a class="p-btn sand" href={to('contacto/')}>Pedir cita</a>
+    </nav>
+  </dialog>
+
+  {crumbs && (
+    <nav class="p-crumbs" aria-label="Ruta de navegación">
+      <ol class="p-wrap" role="list">
+        <li><a href={to()}>Inicio</a></li>
+        {crumbs.map((c) => <li>{c.path !== undefined ? <a href={to(c.path)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+      </ol>
+    </nav>
+  )}
+
+  <main id="contenido"><slot /></main>
+
+  {cta && (
+    <section class="p-cta" aria-labelledby="cta-t">
+      <div class="p-wrap">
+        <h2 id="cta-t">La primera visita es para escuchar</h2>
+        <p>Una hora en tu casa, tu local o tu terreno. Sin compromiso y con la libreta abierta.</p>
+        <a class="p-btn" href={to('contacto/')}>Reservar la primera visita</a>
+      </div>
+    </section>
+  )}
+
+  <footer class="p-foot">
+    <div class="p-wrap">
+      <div class="p-foot-brand"><ValdecalLogo size={40} /><p>{company.philosophy}</p></div>
+      <nav aria-label="Servicios"><h2>Servicios</h2>{services.map((s) => <a href={to(`servicios/${s.slug}/`)}>{s.title}</a>)}</nav>
+      <nav aria-label="Proyectos"><h2>Proyectos</h2>{projects.map((p) => <a href={to(`proyectos/${p.slug}/`)}>{p.title}</a>)}</nav>
+      <div><h2>Estudio</h2><p>{company.contact.address}</p><p>{company.contact.phone}</p><p>{company.contact.email}</p><p>{company.contact.hours}</p></div>
+      <p class="p-foot-note">{demoNotice}</p>
+    </div>
+  </footer>
+</DemoLayout>
+<script>
+  import '@/scripts/dialogs';
+  import '@/demos/arquitectura/professional/professional';
+</script>

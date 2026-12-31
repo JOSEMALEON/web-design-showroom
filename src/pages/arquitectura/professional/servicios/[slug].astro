@@ -1,0 +1,33 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import ProjectCard from '@/demos/arquitectura/professional/ProjectCard.astro';
+import Img from '@/components/demo/Img.astro';
+import { services, type Service } from '@/data/arquitectura/services';
+import { projects, type CategoryId } from '@/data/arquitectura/projects';
+import { to } from '@/demos/arquitectura/professional/nav';
+
+export const getStaticPaths = () => services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+interface Props { service: Service }
+const { service: s } = Astro.props;
+const related: Record<string, CategoryId[]> = {
+  'obra-nueva': ['vivienda'], reforma: ['reforma', 'trabajo'], interiorismo: ['reforma', 'comercial'], 'espacios-de-trabajo': ['comercial', 'trabajo'], 'direccion-de-obra': ['vivienda', 'comercial'],
+};
+const examples = projects.filter((p) => related[s.slug]!.includes(p.category)).slice(0, 2);
+---
+<Layout title={s.title} description={`${s.short} Servicio de Valdecal, estudio ficticio de arquitectura e interiorismo.`} active="servicios/" crumbs={[{ label: 'Servicios', path: 'servicios/' }, { label: s.title }]}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'Service', name: s.title, description: s.short, serviceType: s.title }]}>
+  <div class="page-head"><div class="p-wrap"><h1>{s.title}</h1><p class="lead">{s.short}</p></div></div>
+  <section class="sec"><div class="p-wrap split">
+    <Img name={s.image} sizes="(max-width: 60rem) 92vw, 46vw" eager />
+    <div>
+      <p class="lead">{s.text}</p>
+      <h2 style="font-size:1.8rem;margin:2rem 0 .5rem">Qué incluye</h2>
+      <ul class="checks" role="list">{s.includes.map((x) => <li>{x}</li>)}</ul>
+      <a class="p-btn" style="margin-top:2rem" href={`${to('contacto/')}?servicio=${s.slug}`}>Consultar este servicio</a>
+    </div>
+  </div></section>
+  <section class="sec" style="padding-top:0" aria-labelledby="ej-t"><div class="p-wrap">
+    <div class="sec-head"><h2 id="ej-t">Ejemplos construidos</h2><a class="link" href={to('proyectos/')}>Ver todos los proyectos</a></div>
+    <div class="split" style="align-items:start">{examples.map((p) => <ProjectCard project={p} sizes="(max-width: 60rem) 92vw, 46vw" />)}</div>
+  </div></section>
+</Layout>

@@ -1,0 +1,11 @@
+---
+import { faqs } from '@/data/arquitectura/content';
+interface Props { title?: string }
+const { title = 'Preguntas que nos hacen siempre' } = Astro.props;
+---
+<section class="sec faq" aria-labelledby="faq-t">
+  <div class="p-wrap split" style="align-items:start">
+    <h2 id="faq-t">{title}</h2>
+    <div>{faqs.map((f) => <details name="faq"><summary>{f.q}</summary><div><p class="soft">{f.a}</p></div></details>)}</div>
+  </div>
+</section>

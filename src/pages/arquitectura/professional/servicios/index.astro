@@ -1,0 +1,19 @@
+---
+import Layout from '@/demos/arquitectura/professional/Layout.astro';
+import Faq from '@/demos/arquitectura/professional/Faq.astro';
+import Img from '@/components/demo/Img.astro';
+import { services } from '@/data/arquitectura/services';
+import { to } from '@/demos/arquitectura/professional/nav';
+---
+<Layout title="Servicios de arquitectura, reforma e interiorismo" description="Obra nueva, reforma integral, interiorismo, comercios, oficinas y dirección de obra. Todo lo que hace Valdecal, estudio ficticio de demostración." active="servicios/" crumbs={[{ label: 'Servicios' }]}>
+  <div class="page-head"><div class="p-wrap"><h1>Del solar al último interruptor</h1><p class="lead">Puedes encargarnos el recorrido completo o solo el tramo que necesites.</p></div></div>
+  <div class="sec"><div class="p-wrap">
+    {services.map((s, i) => (
+      <article class="split servrow">
+        <Img name={s.image} sizes="(max-width: 60rem) 92vw, 46vw" alt="" eager={i === 0} />
+        <div data-reveal><h2>{s.title}</h2><p class="soft">{s.text}</p><a class="link" href={to(`servicios/${s.slug}/`)}>Ver {s.title.toLowerCase()}</a></div>
+      </article>
+    ))}
+  </div></div>
+  <Faq />
+</Layout>
