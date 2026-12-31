@@ -27,7 +27,7 @@ Orden: rendimiento, accesibilidad, buenas prácticas, SEO.
 ## Sin comprobar
 
 - **Safari real.** Las pruebas emulan el tamaño y el tacto de iPad y iPhone con Chromium, no con el motor de Safari. Conviene recorrer la web en un iPad.
-- **Envío del formulario de presupuesto**, porque no hay ningún servicio configurado.
+- **Entrega real de una solicitud.** Las pruebas comprueban que se abre el enlace correcto de WhatsApp o correo con el texto completo, no que el mensaje llegue.
 - **Lector de pantalla** con una persona usuaria.
 
 ## Avisos conocidos

@@ -22,9 +22,11 @@ Todo se edita en la web de GitHub: abre el archivo, pulsa el lápiz, cambia el t
 | Servicios, método y preguntas del catálogo | `src/pages/index.astro` |
 | Contenido de la empresa ficticia | `src/data/arquitectura/` |
 
-### Activar el formulario de presupuesto
+### Formulario de presupuesto
 
-Mientras no se configure, el formulario valida los datos y ofrece copiarlos, pero **no los envía** y así lo dice.
+El visitante elige si envía su solicitud por **WhatsApp** o por **correo**: se abre la aplicación con el texto redactado y él la manda. El número y el correo están en `contact`, dentro de `src/config/site.ts`; si vacías uno, su botón desaparece.
+
+Si prefieres que se envíe sola desde la web, activa un servicio de formularios:
 
 1. Crea una cuenta en un servicio de formularios compatible, por ejemplo Web3Forms o Formspree, y revisa sus condiciones y límites actuales.
 2. En `src/config/site.ts`, dentro de `forms`:

@@ -75,25 +75,41 @@ test('comparador: solo diferencias', async ({ page }) => {
   await expect(page.locator('tbody.shared')).toBeHidden();
 });
 
-test('presupuesto: valida, no finge el envío y no hace peticiones', async ({ page }) => {
+test('presupuesto: valida y abre WhatsApp o el correo con la solicitud redactada', async ({ page, context }) => {
+  const posts: string[] = [];
+  let wa = '';
+  page.on('request', (r) => { if (r.method() === 'POST') posts.push(r.url()); });
+  await context.route('https://wa.me/**', (r) => { wa = r.request().url(); return r.fulfill({ body: 'ok' }); });
   await page.goto('./');
-  const envios: string[] = [];
-  page.on('request', (r) => { if (r.method() === 'POST') envios.push(r.url()); });
-  await page.getByRole('button', { name: 'Preparar solicitud' }).click();
+  const porWhatsapp = page.getByRole('button', { name: 'Enviar por WhatsApp' });
+  await porWhatsapp.click();
   await expect(page.locator('#q-nombre-error')).toHaveText('Escribe tu nombre.');
   await expect(page.locator('#q-nombre')).toBeFocused();
   await page.fill('#q-nombre', 'Ana <b>x</b>');
   await page.fill('#q-correo', 'mal');
-  await page.fill('#q-mensaje', 'Necesito una web para mi taller');
-  await page.getByRole('button', { name: 'Preparar solicitud' }).click();
+  await page.fill('#q-mensaje', 'Una web & tienda para mi taller\nGracias');
+  await porWhatsapp.click();
   await expect(page.locator('#q-correo-error')).toContainText('nombre@dominio.com');
-  await page.fill('#q-correo', 'ana@example.com');
+  expect(wa).toBe('');
+  await page.fill('#q-correo', '');
   await page.selectOption('#q-nivel', 'Premium');
-  await page.getByRole('button', { name: 'Preparar solicitud' }).click();
-  await expect(page.locator('[data-quote-result]')).toContainText('No se ha enviado a nadie');
-  await expect(page.locator('[data-quote-result] pre')).toContainText('Nivel de interés: Premium');
-  await expect(page.locator('[data-quote-result] pre')).toContainText('Ana <b>x</b>');
-  expect(envios).toEqual([]);
+  const popup = context.waitForEvent('page');
+  await porWhatsapp.click();
+  await popup;
+  await expect.poll(() => wa).toMatch(/^https:\/\/wa\.me\/\d{11}\?text=/);
+  const text = new URL(wa).searchParams.get('text')!;
+  expect(text).toContain('Nivel de interés: Premium');
+  expect(text).toContain('Una web & tienda para mi taller\nGracias');
+  const out = page.locator('[data-quote-result]');
+  await expect(out).toContainText('aún no se ha enviado');
+  await expect(out.locator('pre')).toContainText('Ana <b>x</b>');
+  await page.getByRole('button', { name: 'Enviar por correo' }).click();
+  await expect(out).toContainText('Termina el envío en tu correo');
+  const mail = new URL((await out.getByRole('link', { name: 'Abrir tu correo' }).getAttribute('href'))!);
+  expect(mail.protocol).toBe('mailto:');
+  expect(mail.pathname).toContain('@');
+  expect(mail.searchParams.get('body')).toContain('Mensaje: Una web & tienda');
+  expect(posts).toEqual([]);
 });
 
 test('Essential: galería, WhatsApp y formulario', async ({ page }) => {

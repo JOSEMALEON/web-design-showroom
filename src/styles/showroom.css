@@ -134,6 +134,7 @@ h3 { font-size: 1.3rem; font-weight: 620; line-height: 1.25; letter-spacing: -.0
 .quote .status { background: #4a2b50; padding: 1rem 1.2rem; border-radius: .4rem; }
 .quote .btn { background: var(--sky); color: var(--ink); justify-self: start; }
 .quote .btn:hover { background: #fff; }
+.quote .send { display: flex; flex-wrap: wrap; gap: .75rem; }
 .quote .btn[disabled] { opacity: .6; }
 .quote pre { white-space: pre-wrap; font: inherit; background: #fff; color: var(--ink); padding: 1.2rem; border-radius: .4rem; margin-block: 1rem; }
 .trap { position: absolute; left: -9999px; }

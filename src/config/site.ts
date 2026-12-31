@@ -32,17 +32,18 @@ export const site = {
 
   /** Rellena lo que quieras mostrar. Vacío = no aparece. */
   contact: {
-    email: '',
+    email: 'josem.leon.99@gmail.com',
     phone: '',
     /** Número con prefijo internacional, solo cifras. */
-    whatsapp: '',
+    whatsapp: '34674744656',
     location: '',
     social: [] as { label: string; url: string }[],
   },
 
   /**
    * FORMULARIO DE PRESUPUESTO
-   * provider: 'none'      → no envía nada; el visitante puede copiar su solicitud.
+   * provider: 'none'      → el visitante la envía por WhatsApp o correo (contact), ya redactada.
+   *                           Sin contacto configurado, solo puede copiarla.
    *           'web3forms' → rellena accessKey (es una clave pública, pensada para el navegador).
    *           'formspree' → rellena endpoint: https://formspree.io/f/XXXXXXXX
    *           'custom'    → rellena endpoint: cualquier URL que acepte JSON por POST.

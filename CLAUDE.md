@@ -5,5 +5,5 @@
 - Los enlaces internos pasan siempre por `url()` de `src/lib/url.ts`: el sitio vive en una subruta.
 - Sin precios ni referencias a costes en textos públicos.
 - Los formularios de las demostraciones nunca envían datos.
-- El repositorio es público: ningún dato personal ni credencial.
+- El repositorio es público: ninguna credencial ni más datos personales que el contacto que el titular ha decidido mostrar en `site.ts`.
 - Antes de publicar: `npm run check && npm run build && npm run test:links && npm test`.

@@ -2,6 +2,7 @@
 import Layout from '@/layouts/ShowroomLayout.astro';
 import { site, formTarget } from '@/config/site';
 const active = formTarget();
+const { email, whatsapp } = site.contact;
 ---
 <Layout title={`Privacidad | ${site.brand.name}`} description="Qué datos se tratan en este showroom y cuáles no.">
   <div class="wrap sec plain">
@@ -10,6 +11,8 @@ const active = formTarget();
     <h2>Formulario de presupuesto</h2>
     {active
       ? <p>Los datos que envías se transmiten a nuestro proveedor de formularios y se usan solo para responder a tu solicitud. No se ceden ni se usan para publicidad.{site.contact.email && ` Puedes pedir su consulta o eliminación en ${site.contact.email}.`}</p>
+      : email || whatsapp
+      ? <p>Esta web no guarda ni recibe lo que escribes. Al terminar se abre WhatsApp o tu correo con la solicitud redactada, y solo nos llega si tú la envías. Entonces usamos tus datos únicamente para responderte. WhatsApp y tu proveedor de correo aplican sus propias condiciones.{email && ` Puedes pedir la consulta o eliminación de tus datos en ${email}.`}</p>
       : <p>El envío no está activado. Lo que escribes se queda en tu navegador y desaparece al cerrar la página.</p>}
     <h2>Formularios de las demostraciones</h2><p>Pertenecen a una empresa ficticia. Comprueban los datos, pero nunca los envían ni los guardan.</p>
     <h2>Memoria del navegador</h2><p>Guardamos una única preferencia temporal: si el modo presentación está activo. Se borra al cerrar la pestaña.</p>
