@@ -18,12 +18,12 @@ const { title, description, ogImage = '/og/showroom.jpg', ogType = 'website', th
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = new URL(url(ogImage), Astro.site).href;
 
-/** Se ejecuta antes de pintar: evita que la barra parpadee en el simulador o al presentar. */
-const boot = `(function(d,w){var c=d.documentElement.classList;c.add('js');if(w.self!==w.top){c.add('is-framed');return}var p=/[?&]presentacion=1/.test(w.location.search);try{if(p)w.sessionStorage.setItem('presentacion','1');else p=w.sessionStorage.getItem('presentacion')==='1'}catch(e){}if(p)c.add('is-presenting')})(document,window)`;
+/** Se ejecuta antes de pintar: evita que la barra parpadee al presentar. */
+const boot = `(function(d,w){var c=d.documentElement.classList;c.add('js');var p=/[?&]presentacion=1/.test(w.location.search);try{if(p)w.sessionStorage.setItem('presentacion','1');else p=w.sessionStorage.getItem('presentacion')==='1'}catch(e){}if(p)c.add('is-presenting')})(document,window)`;
 const hash = createHash('sha256').update(boot).digest('base64');
 const target = formTarget();
 const connect = ["'self'", target ? new URL(target).origin : ''].filter(Boolean).join(' ');
-const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`;
+const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`;
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

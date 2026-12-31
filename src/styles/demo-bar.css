@@ -1,29 +1,26 @@
 /* Barra del showroom: prefijo sr- para no mezclarse nunca con los estilos de las demos. */
 :root { --bar-h: calc(3.25rem + env(safe-area-inset-top)); }
-.is-framed, .is-presenting { --bar-h: 0px; }
-.sr-bar, .sr-sim, .sr-exit, .sr-toast {
+.is-presenting { --bar-h: 0px; }
+.sr-bar, .sr-exit, .sr-toast {
   --sr-ink: #2b1230; --sr-sky: #c3dcec; --sr-line: #573d5c;
   font: 500 .875rem/1.2 'Archivo', 'Archivo Fallback', sans-serif; font-stretch: 100%; letter-spacing: 0; color: #fff;
 }
 .sr-bar { position: fixed; z-index: 900; inset: 0 0 auto; height: var(--bar-h); padding: env(safe-area-inset-top) max(.75rem, env(safe-area-inset-right)) 0 max(.75rem, env(safe-area-inset-left)); display: flex; align-items: center; gap: .75rem; background: var(--sr-ink); view-transition-name: sr-bar; }
-.sr-bar :focus-visible, .sr-sim :focus-visible, .sr-exit:focus-visible { outline: 3px solid var(--sr-sky); outline-offset: 2px; }
-.is-framed :is(.sr-bar, .sr-sim, .sr-exit, .sr-toast), .is-presenting :is(.sr-bar, .sr-sim) { display: none; }
+.sr-bar :focus-visible, .sr-exit:focus-visible { outline: 3px solid var(--sr-sky); outline-offset: 2px; }
+.is-presenting .sr-bar { display: none; }
 body { padding-top: var(--bar-h); }
 
 .sr-home { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; min-width: 2.75rem; padding-inline: .4rem; text-decoration: none; color: var(--sr-sky); }
 .sr-levels { display: flex; height: 100%; margin-right: auto; }
 .sr-levels a { position: relative; display: flex; align-items: center; padding-inline: 1rem; text-decoration: none; color: #e6dbe8; }
 .sr-levels a[aria-current] { background: var(--sr-sky); color: var(--sr-ink); font-weight: 650; }
-.sr-tools, .sr-devices { display: flex; align-items: center; gap: .25rem; }
-.sr-bar button, .sr-sim-head button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; min-width: 2.75rem; padding-inline: .7rem; border-radius: .4rem; color: #f3ecf4; }
-.sr-devices { padding-right: .5rem; margin-right: .25rem; border-right: 1px solid var(--sr-line); }
-.sr-devices button[aria-pressed='true'] { background: #fff; color: var(--sr-ink); }
+.sr-tools { display: flex; align-items: center; gap: .25rem; }
+.sr-bar button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; min-width: 2.75rem; padding-inline: .7rem; border-radius: .4rem; color: #f3ecf4; }
 .sr-bar .sr-more { display: none; }
 .sr-bar .sr-present { background: var(--sr-line); }
 @media (hover: hover) {
-  .sr-levels a:not([aria-current]):hover, .sr-bar button:not([aria-pressed='true']):hover, .sr-sim-head button:hover { background: #6b4e71; color: #fff; }
+  .sr-levels a:not([aria-current]):hover, .sr-bar button:hover { background: #6b4e71; color: #fff; }
 }
-@media (max-width: 68rem) { .sr-devices button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 54rem) {
   .sr-home-text { display: none; }
   .sr-bar { gap: .25rem; padding-inline: max(.25rem, env(safe-area-inset-left)) max(.25rem, env(safe-area-inset-right)); }
@@ -32,22 +29,10 @@ body { padding-top: var(--bar-h); }
   .sr-levels { flex: 1; justify-content: center; }
   .sr-tools { display: none; position: absolute; top: 100%; right: 0; left: 0; flex-direction: column; align-items: stretch; gap: .5rem; padding: .75rem max(.75rem, env(safe-area-inset-left)) 1rem; background: var(--sr-ink); border-top: 1px solid var(--sr-line); box-shadow: 0 1.5rem 2rem -1rem rgb(20 5 24 / .5); }
   .sr-more[aria-expanded='true'] + .sr-tools { display: flex; }
-  .sr-devices { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; margin: 0; border: 0; }
-  .sr-devices button { background: var(--sr-line); flex-direction: column; padding-block: .6rem; }
-  .sr-devices button span { position: static; width: auto; height: auto; clip-path: none; }
   .sr-tools > button { background: var(--sr-line); }
 }
 @media (max-width: 26rem) { .sr-levels a { padding-inline: .6rem; font-size: .8125rem; } }
 
-.sr-sim { position: fixed; z-index: 890; inset: var(--bar-h) 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #dfe5ea; color: var(--sr-ink); overflow: hidden; }
-.sr-sim-head { display: flex; align-items: center; gap: .25rem; padding: .35rem .75rem; background: #fff; }
-.sr-sim-head p { margin-right: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 30rem) { .sr-sim-head p span { display: none; } }
-.sr-sim-head button { color: var(--sr-ink); }
-.sr-stage { position: relative; overflow: hidden; display: grid; place-items: center; }
-.sr-device { position: relative; flex: none; background: #fff; box-shadow: 0 0 0 .6rem var(--sr-ink), 0 2.5rem 4rem -1rem rgb(43 18 48 / .45); border-radius: var(--radius, 0); }
-.sr-device iframe { display: block; border: 0; width: 100%; height: 100%; border-radius: inherit; background: #fff; }
-.is-simulating body { overflow: hidden; }
 
 .sr-exit { position: fixed; z-index: 910; left: max(.75rem, env(safe-area-inset-left)); bottom: max(.75rem, env(safe-area-inset-bottom)); display: none; align-items: center; gap: .6rem; min-height: 2.75rem; min-width: 2.75rem; padding-inline: .6rem; justify-content: center; background: #2b1230; color: #fff; border-radius: .4rem; transition: opacity .4s; }
 .is-presenting .sr-exit { display: inline-flex; }
@@ -55,4 +40,4 @@ body { padding-top: var(--bar-h); }
 .sr-exit.is-quiet:not(:hover, :focus-visible) { opacity: .55; }
 .sr-exit.is-quiet:not(:hover, :focus-visible) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sr-toast { position: fixed; z-index: 920; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem); padding: .85rem 1.1rem; background: #2b1230; border-radius: .4rem; line-height: 1.4; }
-@media print { .sr-bar, .sr-sim, .sr-exit, .sr-toast { display: none !important; } body { padding-top: 0; } }
+@media print { .sr-bar, .sr-exit, .sr-toast { display: none !important; } body { padding-top: 0; } }

@@ -25,34 +25,6 @@ test('cambio directo de nivel y recarga', async ({ page }) => {
   await expect(page.locator('.sr-levels [aria-current=page]')).toHaveText('Premium');
 });
 
-test('simulador: ancho real, interacción, URL sincronizada y cierre', async ({ page }) => {
-  await page.goto(demo('professional'));
-  await herramienta(page, '[data-device=movil]');
-  await expect(page).toHaveURL(/dispositivo=movil/);
-  const marco = page.frameLocator('.sr-device iframe');
-  await expect(marco.locator('.p-burger')).toBeVisible();
-  await expect(marco.locator('.sr-bar')).toBeHidden();
-  const ancho = await page.locator('.sr-device iframe').evaluate((f: HTMLIFrameElement) => f.contentWindow!.innerWidth);
-  expect(ancho).toBe(390);
-  const caja = (await page.locator('.sr-device').boundingBox())!;
-  const vista = page.viewportSize()!;
-  expect(caja.x).toBeGreaterThanOrEqual(0);
-  expect(caja.x + caja.width).toBeLessThanOrEqual(vista.width);
-  expect(caja.y + caja.height).toBeLessThanOrEqual(vista.height);
-  await marco.locator('.p-burger').click();
-  await marco.locator('.p-drawer').getByRole('link', { name: 'Proyectos' }).click();
-  await expect(page).toHaveURL(/proyectos\/\?dispositivo=movil/);
-  await page.reload();
-  await expect(marco.locator('h1')).toContainText('Seis lugares');
-  await page.locator('[data-rotate]').click();
-  await expect(page.locator('[data-sim-label]')).toContainText('844 × 390');
-  await herramienta(page, '[data-device=tablet]');
-  await expect(page.locator('[data-sim-label]')).toContainText('Tablet');
-  await page.locator('[data-sim-close]').click();
-  await expect(page.locator('.sr-sim')).toBeHidden();
-  await expect(page).toHaveURL(/proyectos\/$/);
-});
-
 test('modo presentación: persiste al navegar y se sale tocando o con Escape', async ({ page }) => {
   await page.goto(demo('professional'));
   await herramienta(page, '[data-present]');

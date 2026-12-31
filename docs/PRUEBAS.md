@@ -6,8 +6,8 @@ Resultados del 31 de diciembre de 2026. Las pruebas de Playwright y Lighthouse s
 | --- | --- |
 | `astro check` | 0 errores, 0 avisos |
 | Compilación | 34 páginas |
-| Enlaces, anclas y recursos internos | 2944 referencias, 0 errores |
-| Playwright en escritorio, tableta y móvil | 166 superadas, 2 omitidas (prueba de teclado, solo se ejecuta en escritorio) |
+| Enlaces, anclas y recursos internos | 2948 referencias, 0 errores |
+| Playwright en escritorio, tableta y móvil | 163 superadas, 2 omitidas (prueba de teclado, solo se ejecuta en escritorio) |
 
 Las pruebas de página comprueban, en las 34 páginas y los tres tamaños, carga correcta, consola sin errores, ausencia de desbordamiento horizontal y metadatos. En diez páginas representativas se pasa axe con las reglas WCAG 2.2 AA. Las automáticas no cubren todos los criterios WCAG, así que no equivalen a una certificación.
 
