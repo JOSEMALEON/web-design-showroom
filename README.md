@@ -4,10 +4,10 @@ Una empresa ficticia, Valdecal, resuelta en tres niveles de web para que un clie
 
 | Página | Ruta |
 | --- | --- |
-| Catálogo | `/` |
-| Essential | `/arquitectura/essential/` |
-| Professional | `/arquitectura/professional/` |
-| Premium | `/arquitectura/premium/` |
+| Catálogo | [https://josemaleon.github.io/web-design-showroom/](https://josemaleon.github.io/web-design-showroom/) |
+| Essential | [/arquitectura/essential/](https://josemaleon.github.io/web-design-showroom/arquitectura/essential/) |
+| Professional | [/arquitectura/professional/](https://josemaleon.github.io/web-design-showroom/arquitectura/professional/) |
+| Premium | [/arquitectura/premium/](https://josemaleon.github.io/web-design-showroom/arquitectura/premium/) |
 
 Añade `?dispositivo=movil`, `tablet` u `ordenador` para abrir una demostración en el simulador, o `?presentacion=1` para abrirla sin controles.
 

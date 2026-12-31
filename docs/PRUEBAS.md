@@ -1,6 +1,6 @@
 # Pruebas
 
-Resultados de la compilación de producción servida en local, antes de la primera publicación.
+Resultados del 31 de diciembre de 2026. Las pruebas de Playwright y Lighthouse se ejecutaron sobre la web publicada en GitHub Pages; las demás, sobre la misma compilación.
 
 | Prueba | Resultado |
 | --- | --- |
@@ -19,7 +19,7 @@ Orden: rendimiento, accesibilidad, buenas prácticas, SEO.
 | --- | --- | --- |
 | Catálogo | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Essential | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| Professional | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Professional | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Premium | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Premium, obra | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Premium, configurador | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
