@@ -21,7 +21,7 @@ const shoot = async (path, view, out) => {
   const v = views[view];
   const page = await browser.newPage({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: v.scale });
   await page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => { document.documentElement.classList.add('is-presenting'); document.querySelector('[data-exit]')?.remove(); });
+  await page.evaluate(() => document.querySelector('[data-dock]')?.remove());
   await page.waitForTimeout(1800);
   const png = await page.screenshot();
   await page.close();

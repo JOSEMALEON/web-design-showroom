@@ -1,16 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
 const demo = (n: string) => `arquitectura/${n}/`;
-const herramienta = async (page: Page, selector: string) => {
-  const mas = page.locator('[data-more]');
-  if (await mas.isVisible() && (await mas.getAttribute('aria-expanded')) !== 'true') await mas.click();
-  await page.locator(selector).click();
-};
+const abrir = (page: Page) => page.locator('[data-dock] summary').click();
 
 test('del catálogo a cada demostración y vuelta', async ({ page }) => {
   for (const n of ['Essential', 'Professional', 'Premium']) {
     await page.goto('./');
     await page.getByRole('link', { name: `Explorar ${n}` }).click();
     await expect(page).toHaveURL(new RegExp(`/${n.toLowerCase()}/$`));
+    await expect(page.locator('.sr-panel')).toBeHidden();
+    await page.waitForTimeout(900);
+    await abrir(page);
     await expect(page.locator('.sr-levels [aria-current=page]')).toHaveText(n);
     await page.getByRole('link', { name: 'Volver al catálogo' }).click();
     await expect(page.locator('#niveles')).toHaveCount(1);
@@ -19,25 +18,26 @@ test('del catálogo a cada demostración y vuelta', async ({ page }) => {
 
 test('cambio directo de nivel y recarga', async ({ page }) => {
   await page.goto(demo('essential'));
+  await abrir(page);
   await page.locator('.sr-levels').getByText('Premium').click();
   await expect(page).toHaveURL(/premium\/$/);
   await page.reload();
   await expect(page.locator('.sr-levels [aria-current=page]')).toHaveText('Premium');
 });
 
-test('modo presentación: persiste al navegar y se sale tocando o con Escape', async ({ page }) => {
+test('botón flotante: se cierra tocando fuera y con Escape', async ({ page }) => {
   await page.goto(demo('professional'));
-  await herramienta(page, '[data-present]');
-  await expect(page.locator('.sr-bar')).toBeHidden();
-  await page.goto(demo('professional') + 'estudio/');
-  await expect(page.locator('.sr-bar')).toBeHidden();
-  await page.locator('[data-exit]').click();
-  await expect(page.locator('.sr-bar')).toBeVisible();
-  await page.goto(demo('premium') + '?presentacion=1');
-  await expect(page.locator('.sr-bar')).toBeHidden();
+  const panel = page.locator('.sr-panel');
+  await abrir(page);
+  await expect(panel).toBeVisible();
+  const caja = (await panel.boundingBox())!;
+  expect(caja.y).toBeGreaterThanOrEqual(0);
+  await page.mouse.click(page.viewportSize()!.width - 5, 300);
+  await expect(panel).toBeHidden();
+  await abrir(page);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.sr-bar')).toBeVisible();
-  await expect(page).not.toHaveURL(/presentacion/);
+  await expect(panel).toBeHidden();
+  await expect(page.locator('[data-dock] summary')).toBeFocused();
 });
 
 test('comparador: solo diferencias', async ({ page }) => {

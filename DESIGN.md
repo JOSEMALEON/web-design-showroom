@@ -4,7 +4,7 @@
 
 - **Idea.** Un retablo de tres hojas que se abre. La anchura de la letra crece con el nivel: Essential 78 %, Professional 100 %, Premium 125 %.
 - **Tono.** Preciso, cercano, seguro. No es una agencia grandilocuente ni una plantilla.
-- **Color.** Berenjena `#2b1230` (texto y barra), celeste `#c3dcec` (portada, estado activo), porcelana `#f1f4f6`, blanco. Definidos en `src/config/site.ts`.
+- **Color.** Berenjena `#2b1230` (texto y botón flotante), celeste `#c3dcec` (portada, estado activo), porcelana `#f1f4f6`, blanco. Definidos en `src/config/site.ts`.
 - **Tipografía.** Archivo variable, ejes de peso y anchura.
 - **Movimiento.** Un solo gesto automático: el tríptico se abre al cargar.
 
@@ -22,6 +22,7 @@ Símbolo (una puerta y la luz que proyecta), nombre, frase «Casas que saben qu�
 
 ## Reglas
 
+- La demostración se ve como la web real: del showroom solo asoma el botón de la esquina inferior izquierda. Lo que quede fijo ahí reserva `--dock`.
 - Contraste mínimo WCAG AA, foco visible y zonas táctiles de unos 44 px.
 - Nada esencial depende del cursor. Todo arrastre tiene alternativa con teclado o botón.
 - Con «reducir movimiento» no hay animaciones automáticas ni paralaje.

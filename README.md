@@ -9,7 +9,7 @@ Una empresa ficticia, Valdecal, resuelta en tres niveles de web para que un clie
 | Professional | [/arquitectura/professional/](https://josemaleon.github.io/web-design-showroom/arquitectura/professional/) |
 | Premium | [/arquitectura/premium/](https://josemaleon.github.io/web-design-showroom/arquitectura/premium/) |
 
-Añade `?presentacion=1` a una demostración para abrirla sin controles.
+Cada demostración se ve completa, como la web real. El botón de la esquina inferior izquierda cambia de nivel, vuelve al catálogo y comparte el enlace.
 
 ## Cambios habituales desde el iPad
 
@@ -51,7 +51,7 @@ src/
   config/       identidad, niveles y registro de sectores
   data/         empresas ficticias, una carpeta por sector
   demos/        diseño propio de cada demostración (no se comparte entre niveles)
-  components/   showroom/ (barra, tabla, formulario) y demo/ (piezas neutras)
+  components/   showroom/ (botón flotante, tabla, formulario) y demo/ (piezas neutras)
   layouts/      estructura del catálogo y de las demostraciones
   pages/        rutas públicas
 tests/          pruebas funcionales y de accesibilidad

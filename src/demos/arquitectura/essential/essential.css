@@ -8,7 +8,7 @@ h3 { font-size: 1.3rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01
 .muted { color: var(--gris); }
 section { padding-block: clamp(4rem, 9vw, 8rem); }
 
-.top { position: sticky; top: var(--bar-h); z-index: 20; background: var(--cal); border-bottom: 1px solid var(--linea); }
+.top { position: sticky; top: var(--safe-top); z-index: 20; background: var(--cal); border-bottom: 1px solid var(--linea); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: 1rem; }
 .top a { text-decoration: none; }
 .top .brand { color: var(--anil); display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -28,7 +28,7 @@ section { padding-block: clamp(4rem, 9vw, 8rem); }
 .hero p { margin-top: 1.5rem; max-width: 34ch; font-size: 1.2rem; line-height: 1.5; color: var(--gris); }
 .hero .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
 .hero picture { overflow: hidden; }
-.hero img { width: 100%; height: 100%; min-height: min(38rem, calc(100svh - var(--bar-h) - var(--header-h))); object-fit: cover; object-position: 42% 50%; }
+.hero img { width: 100%; height: 100%; min-height: min(38rem, calc(100svh - var(--safe-top) - var(--header-h))); object-fit: cover; object-position: 42% 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .hero img { animation: asoma 1.1s var(--ease) both; }
   @keyframes asoma { from { transform: scale(1.05); } }
@@ -107,5 +107,5 @@ footer p { max-width: 60ch; color: var(--gris); }
   .quick { display: flex; justify-content: space-between; padding-inline: calc(var(--pad) - .5rem); border-top: 1px solid var(--linea); }
   .quick a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .5rem; text-decoration: none; font-size: 1rem; }
   :root { --header-h: 4.5rem; }
-  html { scroll-padding-top: calc(var(--bar-h) + 8rem); }
+  html { scroll-padding-top: calc(var(--safe-top) + 8rem); }
 }

@@ -1,0 +1,37 @@
+---
+/**
+ * Botón flotante del showroom sobre cada demostración.
+ * La web se ve siempre completa; los controles solo aparecen al pedirlos.
+ */
+import { site } from '@/config/site';
+import { levels, type LevelId } from '@/config/levels';
+import { sectors, demoPath } from '@/config/sectors';
+import { url } from '@/lib/url';
+import '@/styles/fonts-showroom.css';
+import '@/styles/demo-dock.css';
+
+interface Props { sector: string; level: LevelId }
+const { sector, level } = Astro.props;
+const current = sectors.find((s) => s.id === sector)!;
+---
+<aside class="sr-dock" data-dock aria-label={`Controles de ${site.brand.name}`}>
+  <details>
+    <summary aria-label="Cambiar de nivel o volver al catálogo">
+      <svg viewBox="0 0 48 40" width="26" height="22" fill="currentColor" aria-hidden="true">{site.brand.logoPaths.map((d) => <path d={d} />)}</svg>
+    </summary>
+    <div class="sr-panel">
+      <nav class="sr-levels" aria-label="Nivel de la demostración">
+        {levels.filter((l) => current.available.includes(l.id)).map((l) => (
+          <a href={url(demoPath(sector, l.id))} aria-current={l.id === level ? 'page' : undefined}>{l.name}</a>
+        ))}
+      </nav>
+      <a href={url('/')}>Volver al catálogo</a>
+      <button type="button" data-share>Compartir esta web</button>
+    </div>
+  </details>
+</aside>
+<div class="sr-toast" data-toast role="status"></div>
+
+<script>
+  import '@/scripts/demo-dock';
+</script>

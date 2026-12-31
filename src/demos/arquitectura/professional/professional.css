@@ -20,7 +20,7 @@ h3 { font-size: 1.35rem; font-weight: 650; line-height: 1.25; letter-spacing: -.
 .link { font-weight: 650; color: var(--anil); text-underline-offset: .3em; text-decoration-thickness: 2px; display: inline-flex; min-height: 2.75rem; align-items: center; }
 .link:hover { text-decoration-thickness: 4px; }
 
-.p-top { position: sticky; top: var(--bar-h); z-index: 40; background: #fff; }
+.p-top { position: sticky; top: var(--safe-top); z-index: 40; background: #fff; }
 .p-top .p-wrap { display: flex; align-items: center; gap: 1.5rem; min-height: var(--header-h); }
 .p-brand { color: var(--anil); text-decoration: none; margin-right: auto; display: inline-flex; min-height: 2.75rem; align-items: center; }
 .p-nav ul { display: flex; }
@@ -105,7 +105,7 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: ''; flex: none; width: 1.1rem; height: 1.1rem; background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 100% no-repeat; transition: rotate .3s var(--ease); }
 details[open] > summary::after { rotate: 45deg; }
 details > div { padding-bottom: 1.5rem; max-width: 56ch; }
-.serv-view { position: sticky; top: calc(var(--bar-h) + var(--header-h) + 1.5rem); align-self: start; aspect-ratio: 5 / 6; max-height: 78svh; overflow: hidden; }
+.serv-view { position: sticky; top: calc(var(--safe-top) + var(--header-h) + 1.5rem); align-self: start; aspect-ratio: 5 / 6; max-height: 78svh; overflow: hidden; }
 .serv-view picture { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
 .serv-view picture.on { opacity: 1; }
 .serv-view img { width: 100%; height: 100%; object-fit: cover; }
@@ -143,7 +143,7 @@ details > div { padding-bottom: 1.5rem; max-width: 56ch; }
 .p-cta h2 { grid-row: span 2; max-width: 14ch; }
 .p-cta .p-btn { justify-self: start; }
 
-.p-foot { background: var(--tinta); color: #dbe2f7; padding-block: clamp(3.5rem, 6vw, 5.5rem) calc(2.5rem + env(safe-area-inset-bottom)); --logo-light: var(--arena); }
+.p-foot { background: var(--tinta); color: #dbe2f7; padding-block: clamp(3.5rem, 6vw, 5.5rem) calc(var(--dock) + 1rem); --logo-light: var(--arena); }
 .p-foot .p-wrap { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem 2.5rem; }
 .p-foot-brand { color: #fff; }
 .p-foot-brand p { margin-top: 1.25rem; max-width: 36ch; color: #dbe2f7; }

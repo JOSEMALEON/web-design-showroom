@@ -15,7 +15,7 @@ const { email, whatsapp } = site.contact;
       ? <p>Esta web no guarda ni recibe lo que escribes. Al terminar se abre WhatsApp o tu correo con la solicitud redactada, y solo nos llega si tú la envías. Entonces usamos tus datos únicamente para responderte. WhatsApp y tu proveedor de correo aplican sus propias condiciones.{email && ` Puedes pedir la consulta o eliminación de tus datos en ${email}.`}</p>
       : <p>El envío no está activado. Lo que escribes se queda en tu navegador y desaparece al cerrar la página.</p>}
     <h2>Formularios de las demostraciones</h2><p>Pertenecen a una empresa ficticia. Comprueban los datos, pero nunca los envían ni los guardan.</p>
-    <h2>Memoria del navegador</h2><p>Guardamos una única preferencia temporal: si el modo presentación está activo. Se borra al cerrar la pestaña.</p>
+    <h2>Memoria del navegador</h2><p>No guardamos nada en tu navegador.</p>
     <h2>Alojamiento</h2><p>La web se publica en GitHub Pages, que puede registrar la dirección IP de las visitas por seguridad.</p>
     {(site.legal.owner || site.legal.taxId) && <><h2>Titular</h2><p>{[site.legal.owner, site.legal.taxId].filter(Boolean).join(', ')}</p></>}
   </div>

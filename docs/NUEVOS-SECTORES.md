@@ -1,6 +1,6 @@
 # Añadir un sector
 
-La barra, el modo presentación, el SEO y la publicación funcionan solos en cualquier sector que siga la ruta `/<sector>/<nivel>/`.
+El botón flotante, el SEO y la publicación funcionan solos en cualquier sector que siga la ruta `/<sector>/<nivel>/`.
 
 1. **Datos.** Copia `src/data/arquitectura/` a `src/data/<sector>/` y sustituye empresa, servicios y contenido. Usa un correo terminado en `.example` y teléfonos no reales.
 2. **Imágenes.** Guárdalas en `src/assets/<sector>/` en WebP, de unos 2000 px de ancho, y adapta la ruta y los textos alternativos en `images.ts`. Anota su procedencia en `docs/RECURSOS.md`.
