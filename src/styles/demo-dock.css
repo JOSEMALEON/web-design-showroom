@@ -9,16 +9,18 @@ body { padding-top: var(--safe-top); }
   --sr-ink: #2b1230; --sr-sky: #c3dcec; --sr-line: #6b4e71;
   font: 500 1rem/1.2 'Archivo', 'Archivo Fallback', sans-serif; font-stretch: 100%; letter-spacing: 0; color: #fff;
 }
-.sr-dock { position: fixed; z-index: 900; left: max(.75rem, env(safe-area-inset-left)); bottom: max(.75rem, env(safe-area-inset-bottom)); view-transition-name: sr-dock; }
+.sr-dock { position: fixed; z-index: 900; left: max(.375rem, env(safe-area-inset-left)); bottom: max(.375rem, env(safe-area-inset-bottom)); view-transition-name: sr-dock; }
 .sr-dock :focus-visible { outline: 3px solid var(--sr-sky); outline-offset: 2px; box-shadow: 0 0 0 7px var(--sr-ink); }
-.sr-dock summary { display: grid; place-content: center; place-items: center; width: 2.75rem; height: 2.75rem; min-height: 0; border-radius: .4rem; background: var(--sr-ink); color: var(--sr-sky); cursor: pointer; list-style: none; opacity: .72; transition: opacity .25s; }
+.sr-dock summary { display: grid; place-content: center; place-items: center; width: 2.75rem; height: 2.75rem; min-height: 0; border-radius: .4rem; color: var(--sr-sky); cursor: pointer; list-style: none; opacity: .55; transition: opacity .25s; }
+/* Se ve pequeño, pero la zona táctil sigue siendo de 44 px. */
+.sr-dock summary svg { width: 1.875rem; height: 1.875rem; padding: .4rem; border-radius: .35rem; background: var(--sr-ink); }
 .sr-dock summary::-webkit-details-marker { display: none; }
 /* Las demos decoran sus propios desplegables: aquí no debe llegar nada de eso. */
 .sr-dock :is(details, summary) { border: 0 !important; padding: 0 !important; margin: 0 !important; }
 .sr-dock summary::before, .sr-dock summary::after { content: none !important; }
 .sr-dock [open] summary, .sr-dock summary:focus-visible { opacity: 1; }
 @media (hover: hover) { .sr-dock summary:hover { opacity: 1; } }
-.sr-panel { position: absolute; left: 0; bottom: calc(100% + .5rem); width: 15rem; max-width: calc(100vw - 1.5rem); max-height: calc(100svh - 5rem); overflow-y: auto; padding: .5rem; background: var(--sr-ink); border-radius: .6rem; box-shadow: 0 1rem 2.5rem -.5rem rgb(20 5 24 / .55); }
+.sr-panel { position: absolute; left: .4rem; bottom: calc(100% + .1rem); width: 15rem; max-width: calc(100vw - 1.5rem); max-height: calc(100svh - 5rem); overflow-y: auto; padding: .5rem; background: var(--sr-ink); border-radius: .6rem; box-shadow: 0 1rem 2.5rem -.5rem rgb(20 5 24 / .55); }
 .sr-panel :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 2.9rem; padding-inline: .9rem; border-radius: .35rem; color: #fff; text-decoration: none; text-align: left; }
 .sr-levels { padding-bottom: .5rem; margin-bottom: .5rem; border-bottom: 1px solid var(--sr-line); }
 .sr-panel a[aria-current] { background: var(--sr-sky); color: var(--sr-ink); font-weight: 650; }
