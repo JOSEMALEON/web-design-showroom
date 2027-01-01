@@ -1,0 +1,13 @@
+---
+import Layout from '@/demos/tiendas/professional/Layout.astro';
+import { url } from '@/lib/url';
+const root = url('/tiendas/professional/');
+---
+<Layout active="carrito" title="Carrito" description="Carrito persistente con códigos promocionales ficticios. La compra es simulada."><section class="block page" data-basket tabindex="-1"><h1>Carrito</h1><div data-empty><p>Está vacío. Lo que añadas seguirá aquí aunque cierres el navegador.</p><p><a class="btn" href={`${root}catalogo/`}>Ir al catálogo</a></p></div>
+    <div class="b-grid" data-full hidden><ul class="lines" role="list" data-lines></ul><div class="sum"><h2>Resumen</h2><form data-code><label for="c-c">Código promocional</label><span><input id="c-c" name="c" autocomplete="off" aria-describedby="c-m" /><button>Aplicar</button></span><p id="c-m" role="status" data-code-msg>Prueba con HOGAR10 o ENVIO0.</p></form><dl><div><dt>Productos</dt><dd data-t-sub></dd></div><div data-disc-row hidden><dt>Descuento</dt><dd data-t-disc></dd></div><div><dt>Envío</dt><dd data-t-ship></dd></div><div class="tot"><dt>Total</dt><dd data-t-total></dd></div></dl><p>Envío gratis a partir de 300 €.</p><a class="btn" href={`${root}pago/`}>Tramitar pedido de prueba</a></div></div></section></Layout>
+<script>
+  import { cart, catalog } from '@/scripts/tiendas/professional'; import { mountLines, paintTotals } from '@/scripts/tiendas/view'; import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-basket]')!; const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!; mountLines(q('[data-lines]'), cart, catalog); const inp = q<HTMLInputElement>('#c-c'); inp.value = cart.code;
+  cart.watch(() => { const n = cart.lines.length; q('[data-empty]').hidden = n > 0; q('[data-full]').hidden = !n; paintTotals(r, cart.totals()); });
+  q('[data-code]').addEventListener('submit', (e) => { e.preventDefault(); const ok = cart.applyCode(inp.value); inp.setAttribute('aria-invalid', String(!ok)); q('[data-code-msg]').textContent = !ok ? t('Ese código no existe. Prueba con HOGAR10 o ENVIO0.') : cart.code ? t('Código {c} aplicado.', { c: cart.code }) : t('Código retirado.'); });
+</script>

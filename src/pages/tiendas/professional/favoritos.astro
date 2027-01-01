@@ -1,0 +1,10 @@
+---
+import Layout from '@/demos/tiendas/professional/Layout.astro';
+import Card from '@/demos/tiendas/professional/Card.astro';
+import { products } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+---
+<Layout active="favoritos" title="Favoritos" description="Productos guardados en este navegador. Demostración de NÓRDIK, tienda ficticia."><section class="block page" data-favpage><h1>Favoritos</h1><div data-empty><p>Toca el corazón de un producto para guardarlo aquí.</p><p><a class="btn" href={`${url('/tiendas/professional/')}catalogo/`}>Ir al catálogo</a></p></div><ul class="grid" role="list">{products.map((p) => <Card p={p} />)}</ul></section></Layout>
+<script>
+  import { favs } from '@/scripts/tiendas/professional'; const r = document.querySelector('[data-favpage]')!; favs.watch((ids) => { r.querySelector<HTMLElement>('[data-empty]')!.hidden = ids.length > 0; r.querySelectorAll<HTMLElement>('[data-id]').forEach((l) => (l.hidden = !ids.includes(l.dataset.id!))); });
+</script>

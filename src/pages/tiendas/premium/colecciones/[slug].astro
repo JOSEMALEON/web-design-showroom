@@ -1,0 +1,22 @@
+---
+import Layout from '@/demos/tiendas/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { collections, type Collection } from '@/data/tiendas/premium';
+import { product, eur } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => collections.map((c) => ({ params: { slug: c.id }, props: { c } }));
+const { c } = Astro.props as { c: Collection }; const root = url('/tiendas/premium/'); const set = c.spots.map((s) => product(s.id)); const sum = set.reduce((n, p) => n + p.price, 0);
+---
+<Layout active="colecciones" title={c.name} description={`${c.lead} Colección editorial de NÓRDIK, tienda ficticia.`}>
+  <nav class="cols-n" aria-label="Colecciones">{collections.map((x) => <a href={`${root}colecciones/${x.id}/`} aria-current={x.id === c.id ? 'page' : undefined}>{x.name}</a>)}</nav>
+  <section class="scene" data-scene aria-labelledby="t"><h1 id="t">{c.name}</h1><div class="sc-p"><div class="sc-i"><Pic name={c.scene} sizes="100vw" eager />{c.spots.map((s, i) => <button type="button" class="spot" style={`left:${s.x}%;top:${s.y}%`} data-spot={i} aria-expanded="false" aria-label={`Ver ${product(s.id).name}`}><span /></button>)}</div>
+      {set.map((p, i) => <div class="tag" data-tag={i} hidden><a href={`${root}producto/${p.id}/`}><strong>{p.name}</strong></a><span>{eur(p.price)}</span><button type="button" class="btn" data-add={p.id}>Añadir</button></div>)}</div></section>
+  <section class="story"><h2>{c.lead}</h2><div>{c.text.map((x) => <p>{x}</p>)}<p class="set"><strong>La escena completa: <span>{eur(sum)}</span></strong><button type="button" class="btn" data-all={set.map((p) => p.id).join()}>Añadir las {set.length} piezas</button></p></div></section>
+  <section class="all" aria-labelledby="a-t"><h2 id="a-t">También encaja</h2><div class="shelf"><ul role="list">{c.also.map(product).map((p) => <li><a href={`${root}producto/${p.id}/`}><Pic name={p.img} sizes="(max-width: 52rem) 60vw, 33vw" widths={[360, 640, 960]} /><strong>{p.name}</strong><span>{eur(p.price)}</span></a></li>)}</ul></div></section>
+</Layout>
+<script>
+  import { cart, catalog, openCart } from '@/scripts/tiendas/premium'; const r = document.querySelector('[data-scene]')!; const spots = [...r.querySelectorAll<HTMLElement>('[data-spot]')], tags = [...r.querySelectorAll<HTMLElement>('[data-tag]')];
+  const show = (i: number) => { spots.forEach((s, k) => s.setAttribute('aria-expanded', String(k === i))); tags.forEach((x, k) => (x.hidden = k !== i)); }; spots.forEach((s, i) => s.addEventListener('click', () => show(s.getAttribute('aria-expanded') === 'true' ? -1 : i))); show(0);
+  const add = (ids: string[]) => { ids.forEach((id) => { const p = catalog.get(id)!; cart.add({ id, opts: p.options.map((o) => (o.values.find((v) => !v.add) ?? o.values[0]!).id), qty: 1 }); }); openCart(); };
+  document.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-add],[data-all]'); if (b) add((b.dataset.add ?? b.dataset.all!).split(',')); });
+</script>

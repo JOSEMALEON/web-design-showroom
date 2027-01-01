@@ -1,0 +1,6 @@
+---
+/** Fotografía real de la butaca con dos capas de color. No es un modelo 3D. */
+import { url } from '@/lib/url';
+const b = url('/configurador/');
+---
+<div class="chair" data-chair role="img" aria-label="Butaca Fjell con los acabados elegidos"><img src={`${b}butaca.webp`} width="1440" height="1152" alt="" fetchpriority="high" />{['tela', 'madera'].map((l) => <i class={l} style={`mask-image:url(${b}${l}.webp);-webkit-mask-image:url(${b}${l}.webp)`} />)}</div>

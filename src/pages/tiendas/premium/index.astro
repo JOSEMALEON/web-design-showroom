@@ -1,0 +1,24 @@
+---
+import Layout from '@/demos/tiendas/premium/Layout.astro';
+import Chair from '@/demos/tiendas/premium/Chair.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { fabrics, collections } from '@/data/tiendas/premium';
+import { products, categories, eur } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+const root = url('/tiendas/premium/');
+---
+<Layout title="Elige el color de tu sitio" description="Demostración Premium de NÓRDIK: butaca configurable, colecciones editoriales con escenas interactivas, comparador, recomendaciones y carrito lateral. Tienda ficticia.">
+  <section class="stage" data-stage aria-labelledby="t"><h1 id="t">Fjell</h1><Chair /><div class="st-l"><p>Una butaca, seis telas. Cámbiala y mira qué le pasa al cuarto.</p><a class="btn" href={`${root}configurador/`} data-go>Hacerla mía</a></div>
+    <form class="st-r"><fieldset><legend>Tela: <span data-f-name>{fabrics[0].name}</span></legend><div class="dots">{fabrics.map((f, i) => <label><input type="radio" name="tela" value={f.id} checked={i === 0} data-mix={f.mix} data-page={f.page} data-add={f.add} data-t-name={f.name} data-t-note={f.note} aria-label={f.name} /><span style={`background:${f.mix === '#ffffff' ? '#eceae5' : f.mix}`} /></label>)}</div></fieldset><p data-f-note>{fabrics[0].note}</p></form></section>
+  <section class="walk" aria-labelledby="w-t"><h2 id="w-t">Tres maneras de estar en casa</h2>{collections.map((c) => <a href={`${root}colecciones/${c.id}/`}><div class="pan"><Pic name={c.scene} sizes="100vw" /></div><div class="w-cap"><h3>{c.name}</h3><p>{c.lead}</p></div></a>)}</section>
+  <section class="guide" data-guide aria-labelledby="g-t"><div><h2 id="g-t">¿Por dónde empiezo?</h2><p>Tres respuestas y te enseñamos tres piezas. Lo decide una regla sencilla, sin guardar nada.</p><form>{[['room', 'El rincón es para', [['leer', 'Leer'], ['comer', 'Comer'], ['dormir', 'Descansar']]], ['mood', 'Te apetece', [['calido', 'Algo cálido'], ['sobrio', 'Algo sobrio']]], ['money', 'Presupuesto por pieza', [['15000', 'Hasta 150 €'], ['60000', 'Hasta 600 €'], ['999999', 'Me da igual']]]].map(([n, l, vs]) => <fieldset><legend>{l}</legend><div class="opts">{(vs as string[][]).map(([v, x], i) => <label><input type="radio" name={n as string} value={v} checked={i === 0} /><span>{x}</span></label>)}</div></fieldset>)}</form></div>
+    <ul role="list" data-picks aria-live="polite">{products.map((p) => <li data-id={p.id} hidden><a href={`${root}producto/${p.id}/`}><Pic name={p.img} sizes="(max-width: 52rem) 45vw, 20rem" widths={[360, 640]} alt="" /><strong>{p.name}</strong><span>{eur(p.price)}</span></a></li>)}</ul></section>
+  <section class="all" aria-labelledby="a-t"><h2 id="a-t">Toda la casa</h2>{Object.entries(categories).map(([k, v]) => <div class="shelf"><h3>{v}</h3><ul role="list">{products.filter((p) => p.category === k).map((p) => <li><a href={`${root}producto/${p.id}/`}><Pic name={p.img} sizes="(max-width: 52rem) 60vw, 24rem" widths={[360, 640, 960]} /><strong>{p.name}</strong><span>{eur(p.price)}</span></a></li>)}</ul></div>)}</section>
+</Layout>
+<script>
+  import { catalog } from '@/scripts/tiendas/premium'; import { wireChair } from '@/scripts/tiendas/chair';
+  const s = document.querySelector<HTMLElement>('[data-stage]')!; const f = s.querySelector('form')!; wireChair(f, s); const go = s.querySelector<HTMLAnchorElement>('[data-go]')!; const base = go.href; f.addEventListener('change', () => (go.href = `${base}?tela=${new FormData(f).get('tela')}`));
+  const g = document.querySelector<HTMLElement>('[data-guide]')!; const gf = g.querySelector('form')!; const ul = g.querySelector('[data-picks]')!; const lis = [...ul.children] as HTMLElement[];
+  const room: Record<string, string[]> = { leer: ['butaca-fjell', 'lampara-tre', 'taburete-knut', 'sofa-dal', 'estanteria-hylle', 'manta-ull'], comer: ['mesa-oval', 'silla-snor', 'lampara-klokke', 'jarrones-sten', 'espejo-mane', 'taburete-knut'], dormir: ['manta-ull', 'cojines-vind', 'taburete-knut', 'lampara-tre', 'espejo-mane', 'alfombra-linje'] }; const warm = ['manta-ull', 'lampara-tre', 'silla-snor', 'mesa-oval', 'cojines-vind', 'alfombra-linje', 'butaca-fjell', 'estanteria-hylle'];
+  const pick = () => { const d = new FormData(gf); const r = room[String(d.get('room'))]!; const sc = (id: string) => { const p = catalog.get(id)!; const i = r.indexOf(id); return (i < 0 ? 0 : 10 - i) + (warm.includes(id) === (d.get('mood') === 'calido') ? 3 : 0) - (p.price > Number(d.get('money')) ? 30 : 0); }; const top = lis.map((l) => ({ l, n: sc(l.dataset.id!) })).sort((a, b) => b.n - a.n); top.forEach(({ l }, i) => { l.hidden = i > 2; ul.append(l); }); }; gf.addEventListener('change', pick); pick();
+</script>

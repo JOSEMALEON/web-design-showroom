@@ -1,0 +1,32 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/NordikLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import Catalog from '@/components/demo/Catalog.astro';
+import { company as c, demoNotice } from '@/data/tiendas/company';
+import { categories } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+import '@/styles/fonts-nordik.css';
+import './professional.css';
+import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
+interface Props { title: string; description: string; active?: string; bare?: boolean }
+const { title, description, active, bare } = Astro.props; const root = url('/tiendas/professional/'); const cur = (k: string) => (active === k ? 'page' : undefined);
+---
+<DemoLayout sector="tiendas" level="professional" siteName={c.name} icon="/marcas/nordik.svg" themeColor="#1b2b34" preloadFonts={[font]} title={`${title} | NÓRDIK, demostración Professional`} description={description}>
+  <header class="top"><a class="brand" href={root} aria-label="NÓRDIK, inicio"><Logo /></a>
+    {!bare && <form class="find" action={`${root}catalogo/`} role="search"><label class="sr-only" for="f-q">Buscar productos</label><input id="f-q" name="q" type="search" placeholder="Buscar productos" autocomplete="off" /><button>Buscar</button></form>}
+    <nav aria-label="Cuenta"><LangLink /><a href={`${root}favoritos/`} aria-current={cur('favoritos')}>Favoritos <span data-favs>0</span></a><a href={`${root}carrito/`} aria-current={cur('carrito')}>Carrito <span data-units>0</span></a></nav>
+    {!bare && <nav class="cats" aria-label="Catálogo"><a href={`${root}catalogo/`} aria-current={cur('catalogo')}>Todo</a>{Object.entries(categories).map(([k, v]) => <a href={`${root}catalogo/?cat=${k}`}>{v}</a>)}</nav>}</header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><Logo /><p>{c.contact.address}<br />{c.contact.email}<br />{c.contact.phone}</p><p>{demoNotice}</p></footer><Catalog />
+  <div class="said" data-said hidden><p role="status"></p><a href={`${root}carrito/`}>Ver carrito</a></div>
+</DemoLayout>
+<script>
+  import { cart, catalog, favs } from '@/scripts/tiendas/professional';
+  import { t } from '@/scripts/i18n';
+  cart.watch(() => (document.querySelector('[data-units]')!.textContent = String(cart.totals().units)));
+  favs.watch((ids) => { document.querySelector('[data-favs]')!.textContent = String(ids.length); document.querySelectorAll<HTMLElement>('[data-fav]').forEach((b) => b.setAttribute('aria-pressed', String(ids.includes(b.dataset.fav!)))); });
+  const said = document.querySelector<HTMLElement>('[data-said]')!; let timer = 0;
+  addEventListener('nordik:add', (e) => { const p = catalog.get((e as CustomEvent<string>).detail)!; said.hidden = false; said.querySelector('p')!.textContent = t('{p} está en el carrito', { p: p.name }); clearTimeout(timer); timer = window.setTimeout(() => (said.hidden = true), 5000); });
+  document.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-fav]'); if (b) favs.toggle(b.dataset.fav!); });
+</script>

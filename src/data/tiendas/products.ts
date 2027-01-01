@@ -32,3 +32,6 @@ export const product = (id: string) => products.find((p) => p.id === id)!;
 export const eur = (cents: number) => `${(cents / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?=,))/g, '.').replace(',00', '')} €`;
 /** Datos que usan el carrito y los filtros en el navegador. */
 export const shopData = (p: Product) => ({ id: p.id, name: p.name, price: p.price, category: p.category, material: p.material, isNew: !!p.isNew, options: p.options.map((o) => ({ name: o.name, values: o.values.map(({ id, label, add }) => ({ id, label, add: add ?? 0 })) })) });
+
+/** Butaca a medida del configurador Premium: se añade al catálogo del navegador como un producto más. */
+export const custom = (parts: { name: string; values: readonly { id: string; name: string; add: number }[] }[]) => ({ id: 'butaca-a-medida', name: 'Butaca Fjell a medida', price: 68900, category: 'asientos', material: 'roble', isNew: false, options: parts.map((o) => ({ name: o.name, values: o.values.map((v) => ({ id: v.id, label: v.name, add: v.add })) })) });

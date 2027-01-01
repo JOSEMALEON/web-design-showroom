@@ -1,0 +1,7 @@
+---
+import Pic from '@/components/demo/Pic.astro';
+import { eur, type Product } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+interface Props { p: Product } const { p } = Astro.props;
+---
+<li data-id={p.id}><a href={`${url('/tiendas/professional/')}producto/${p.id}/`}><Pic name={p.img} sizes="(max-width: 44rem) 50vw, (max-width: 70rem) 33vw, 25vw" widths={[360, 640, 960]} />{p.isNew && <span class="new">Nuevo</span>}<h3>{p.name}</h3></a><p class="sub">{p.text}</p><p class="p">{eur(p.price)}</p><button type="button" class="fav" data-fav={p.id} aria-pressed="false" aria-label={`Guardar ${p.name} en favoritos`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9A4.600 4.600 0 0 1 12 6.500 4.600 4.600 0 0 1 20.500 9c0 6-8.500 11-8.500 11Z" /></svg></button></li>

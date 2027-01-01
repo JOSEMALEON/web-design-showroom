@@ -1,0 +1,32 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/NordikLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import Catalog from '@/components/demo/Catalog.astro';
+import { company as c, demoNotice } from '@/data/tiendas/company';
+import { url } from '@/lib/url';
+import '@/styles/fonts-nordik.css';
+import './premium.css';
+import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
+interface Props { title: string; description: string; active?: string }
+const { title, description, active } = Astro.props; const root = url('/tiendas/premium/'); const cur = (k: string) => (active === k ? 'page' : undefined);
+---
+<DemoLayout sector="tiendas" level="premium" siteName={c.name} icon="/marcas/nordik.svg" themeColor="#cfd8dc" preloadFonts={[font]} title={`${title} | NÓRDIK, demostración Premium`} description={description}>
+  <header class="top"><a class="brand" href={root} aria-label="NÓRDIK, inicio"><Logo /></a><nav aria-label="Principal"><a href={`${root}configurador/`} aria-current={cur('configurador')}>A medida</a><a href={`${root}colecciones/nieve/`} aria-current={cur('colecciones')}>Colecciones</a><a href={`${root}comparar/`} aria-current={cur('comparar')}>Comparar</a><LangLink /></nav><button type="button" class="bag" data-open-cart aria-haspopup="dialog">Carrito <span data-units>0</span></button></header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><Logo /><p>{c.contact.address}<br />{c.contact.email}<br />{c.contact.phone}</p><p>{demoNotice}</p></footer><Catalog premium />
+  <dialog class="drawer" data-drawer aria-labelledby="d-t"><div class="d-h"><h2 id="d-t">Carrito</h2><button type="button" class="x" data-close aria-label="Cerrar carrito">×</button></div><p class="bar-t" data-free></p><progress data-free-bar max="30000" value="0" aria-hidden="true"></progress><ul class="lines" role="list" data-lines></ul><p data-none>Aún no hay nada. Empieza por un sitio donde sentarte.</p>
+    <div data-sugg class="sugg"><h3>Le va bien</h3><p><span data-s-name></span> <button type="button" class="link" data-s-add>Añadir</button></p></div><div data-foot><dl><div><dt>Productos</dt><dd data-t-sub></dd></div><div><dt>Envío</dt><dd data-t-ship></dd></div><div class="tot"><dt>Total</dt><dd data-t-total></dd></div></dl><a class="btn" href={`${root}pago/`}>Tramitar pedido de prueba</a></div></dialog>
+</DemoLayout>
+<script>
+  import { cart, catalog, compare } from '@/scripts/tiendas/premium'; import { mountLines, paintTotals } from '@/scripts/tiendas/view'; import { t, money } from '@/scripts/i18n';
+  const d = document.querySelector<HTMLDialogElement>('[data-drawer]')!; const q = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!; const goes = JSON.parse(document.getElementById('combina')?.textContent ?? '{}') as Record<string, string[]>; let tip = '';
+  mountLines(q('[data-lines]'), cart, catalog);
+  cart.watch(() => {
+    const x = cart.totals(); const n = cart.lines.length; document.querySelector('[data-units]')!.textContent = String(x.units); paintTotals(d, x); q('[data-none]').hidden = n > 0; q('[data-foot]').hidden = !n; q<HTMLProgressElement>('progress').value = Math.min(30000, x.subtotal); q('progress').hidden = !n; q('[data-free]').hidden = !n; q('[data-free]').textContent = x.subtotal >= 30000 ? t('El envío te sale gratis.') : t('Te faltan {m} para el envío gratis.', { m: money(30000 - x.subtotal) });
+    const inside = new Set(cart.lines.map((l) => l.id)); const pairs: Record<string, string> = { asientos: 'manta-ull', mesas: 'jarrones-sten', luz: 'taburete-knut', textil: 'lampara-tre', objetos: 'espejo-mane' }; const last = cart.lines.at(-1); tip = last ? (pairs[catalog.get(last.id)!.category] ?? '') : ''; if (inside.has(tip)) tip = [...Object.values(pairs)].find((i) => !inside.has(i)) ?? ''; q('[data-sugg]').hidden = !tip; if (tip) { const p = catalog.get(tip)!; q('[data-s-name]').textContent = `${p.name}, ${money(p.price, false)}`; q('[data-s-add]').setAttribute('aria-label', t('Añadir {p}', { p: p.name })); }
+  });
+  q('[data-s-add]').addEventListener('click', () => { const p = catalog.get(tip); if (p) cart.add({ id: p.id, opts: p.options.map((o) => o.values[0]!.id), qty: 1 }); });
+  const open = () => { if (!d.open) d.showModal(); }; addEventListener('nordik:cart', open); document.querySelector('[data-open-cart]')!.addEventListener('click', open); q('[data-close]').addEventListener('click', () => d.close()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  compare.watch((ids) => document.querySelectorAll<HTMLInputElement>('[data-cmp]').forEach((c) => { c.checked = ids.includes(c.value); c.disabled = !c.checked && ids.length >= 3; })); document.addEventListener('change', (e) => { const c = e.target as HTMLInputElement; if (c.matches('[data-cmp]')) compare.toggle(c.value); });
+</script>

@@ -1,0 +1,30 @@
+---
+import Layout from '@/demos/tiendas/professional/Layout.astro';
+import Card from '@/demos/tiendas/professional/Card.astro';
+import { products, categories, materials, eur } from '@/data/tiendas/products';
+---
+<Layout active="catalogo" title="Catálogo" description="Catálogo de NÓRDIK con buscador, filtros por categoría, material y precio, y ordenación. Productos ficticios.">
+  <section class="cat" data-cat-page><h1>Catálogo</h1><form data-filters aria-label="Filtros"><details class="fold" open><summary>Filtrar</summary><div class="f-in">
+        <label class="f-q">Buscar<input name="q" type="search" autocomplete="off" /></label>
+        <fieldset><legend>Categoría</legend>{Object.entries(categories).map(([k, v]) => <label class="chk"><input type="checkbox" name="cat" value={k} />{v}</label>)}</fieldset>
+        <fieldset><legend>Material</legend>{Object.entries(materials).map(([k, v]) => <label class="chk"><input type="checkbox" name="mat" value={k} />{v}</label>)}</fieldset>
+        <label>Precio máximo<select name="max"><option value="">Sin límite</option>{[10000, 20000, 50000, 100000].map((n) => <option value={n}>{eur(n)}</option>)}</select></label>
+        <label class="chk"><input type="checkbox" name="new" value="1" />Solo novedades</label><button type="reset" class="link">Quitar filtros</button></div></details>
+      <div class="bar"><p role="status" data-count></p><label>Ordenar por<select name="sort"><option value="">Recomendados</option><option value="up">Precio, de menor a mayor</option><option value="down">Precio, de mayor a menor</option><option value="az">Nombre</option></select></label></div></form>
+    <div class="results"><ul class="grid" role="list" data-list>{products.map((p) => <Card p={p} />)}</ul><p data-none hidden>Nada coincide con esa búsqueda. Prueba con otra palabra o quita algún filtro.</p></div></section>
+</Layout>
+<script>
+  import { catalog } from '@/scripts/tiendas/professional'; import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-cat-page]')!; const form = r.querySelector('form')!; const list = r.querySelector('[data-list]')!; const items = [...list.children] as HTMLElement[]; const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const url = new URLSearchParams(location.search); for (const el of form.elements as unknown as Iterable<HTMLInputElement>) { if (!el.name) continue; if (el.type === 'checkbox') el.checked = url.getAll(el.name).includes(el.value); else if (url.has(el.name)) el.value = url.get(el.name)!; }
+  const order = [...catalog.keys()];
+  const apply = (push = true) => {
+    const f = new FormData(form); const q = norm(String(f.get('q') ?? '')).split(/\s+/).filter(Boolean); const cats = f.getAll('cat'), mats = f.getAll('mat'), max = Number(f.get('max')) || Infinity, sort = f.get('sort'); let n = 0;
+    const by = (a: HTMLElement, b: HTMLElement) => { const x = catalog.get(a.dataset.id!)!, y = catalog.get(b.dataset.id!)!; return sort === 'up' ? x.price - y.price : sort === 'down' ? y.price - x.price : sort === 'az' ? x.name.localeCompare(y.name) : order.indexOf(x.id) - order.indexOf(y.id); };
+    items.sort(by).forEach((li) => { const p = catalog.get(li.dataset.id!)!; const txt = norm(li.textContent!); const ok = q.every((w) => txt.includes(w)) && (!cats.length || cats.includes(p.category)) && (!mats.length || mats.includes(p.material)) && p.price <= max && (!f.get('new') || p.isNew); li.hidden = !ok; if (ok) n++; list.append(li); });
+    r.querySelector('[data-count]')!.textContent = n === 1 ? t('1 producto') : t('{n} productos', { n }); r.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+    if (push) { const s = new URLSearchParams(); f.forEach((v, k) => v && s.append(k, String(v))); history.replaceState(null, '', `${location.pathname}${s.size ? `?${s}` : ''}`); }
+  };
+  form.addEventListener('input', () => apply()); form.addEventListener('reset', () => setTimeout(() => { form.querySelectorAll('input').forEach((i) => { if (i.type === 'checkbox') i.checked = false; else i.value = ''; }); apply(); })); form.addEventListener('submit', (e) => e.preventDefault());
+  if (matchMedia('(max-width: 60rem)').matches) r.querySelector('details')!.open = false; apply(false);
+</script>

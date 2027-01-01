@@ -1,7 +1,11 @@
 ---
 /** Datos del catálogo para el navegador (el middleware los traduce en /en/) y miniaturas del carrito. */
 import Pic from './Pic.astro';
-import { products, shopData } from '@/data/tiendas/products';
+import { products, shopData, custom } from '@/data/tiendas/products';
+import { fabrics, woods, backs } from '@/data/tiendas/premium';
+interface Props { premium?: boolean }
+const items = [...products.map(shopData), ...(Astro.props.premium ? [custom([{ name: 'Tela', values: fabrics }, { name: 'Madera', values: woods }, { name: 'Extras', values: backs }])] : [])];
+const pics = [...products.map((p) => ({ id: p.id, img: p.img })), { id: 'butaca-a-medida', img: 'tiendas/sillon' as const }];
 ---
-<script is:inline type="application/json" data-t-json id="catalogo" set:html={JSON.stringify(products.map(shopData))} />
-<template id="miniaturas">{products.map((p) => <span data-thumb={p.id}><Pic name={p.img} sizes="7rem" widths={[360]} alt="" /></span>)}</template>
+<script is:inline type="application/json" data-t-json id="catalogo" set:html={JSON.stringify(items)} />
+<template id="miniaturas">{pics.map((p) => <span data-thumb={p.id}><Pic name={p.img} sizes="7rem" widths={[360]} alt="" /></span>)}</template>

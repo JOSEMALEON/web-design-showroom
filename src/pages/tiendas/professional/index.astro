@@ -1,0 +1,15 @@
+---
+import Layout from '@/demos/tiendas/professional/Layout.astro';
+import Card from '@/demos/tiendas/professional/Card.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { company as c } from '@/data/tiendas/company';
+import { products, product } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+const root = url('/tiendas/professional/');
+---
+<Layout title="Muebles y objetos para casa" description="Demostración Professional de NÓRDIK, tienda online ficticia con buscador, filtros, variantes, favoritos, carrito persistente y compra simulada en varios pasos.">
+  <section class="hero" aria-labelledby="t"><Pic name="tiendas/salon" sizes="100vw" eager /><div><h1 id="t">Un salón que se queda</h1><p>Butaca Fjell, sofá Dal y lámpara Tre. Ahora con un diez por ciento menos usando el código HOGAR10.</p><a class="btn" href={`${root}catalogo/?cat=asientos`}>Ver asientos</a></div></section>
+  <section class="block" aria-labelledby="n-t"><div class="head"><h2 id="n-t">Novedades y clásicos</h2><a href={`${root}catalogo/`}>Ver todo el catálogo</a></div><ul class="grid" role="list">{[...products.filter((p) => p.isNew), product('silla-snor')].map((p) => <Card p={p} />)}</ul></section>
+  <section class="duo" aria-label="Espacios"><a href={`${root}catalogo/?cat=mesas`}><Pic name="tiendas/comedor" sizes="(max-width: 52rem) 100vw, 62vw" /><h2>El comedor</h2></a><a href={`${root}catalogo/?cat=textil`}><Pic name="tiendas/alcoba" sizes="(max-width: 52rem) 100vw, 38vw" /><h2>El dormitorio</h2></a></section>
+  <section class="block vals" aria-label="Por qué NÓRDIK">{c.values.map((v) => <div><h3>{v.title}</h3><p>{v.text}</p></div>)}</section>
+</Layout>

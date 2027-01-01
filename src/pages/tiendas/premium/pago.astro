@@ -1,0 +1,7 @@
+---
+import Layout from '@/demos/tiendas/premium/Layout.astro';
+import Checkout from '@/components/demo/Checkout.astro';
+import { url } from '@/lib/url';
+---
+<Layout title="Pedido de prueba" description="Compra simulada y personalizada, con envoltorio y nota. Sin tarjetas, sin pagos y sin envío de datos."><Checkout root={url('/tiendas/premium/')} personal /></Layout>
+<script>import { cart, catalog } from '@/scripts/tiendas/premium'; import { checkout } from '@/scripts/tiendas/checkout'; checkout(cart, catalog);</script>
