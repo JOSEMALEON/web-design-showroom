@@ -13,7 +13,7 @@ import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.w
 interface Props { title: string; description: string; jsonLd?: object; noindex?: boolean }
 const props = Astro.props;
 const t = site.theme;
-const vars = `--ink:${t.ink};--ink-soft:${t.inkSoft};--sky:${t.sky};--sky-light:${t.skyLight};--paper:${t.paper};--porcelain:${t.porcelain};--line:${t.line};--signal:${t.signal}`;
+const vars = `--night:${t.night};--night-deep:${t.nightDeep};--gold:${t.gold};--gold-soft:${t.goldSoft};--gold-deep:${t.goldDeep};--warm:${t.warm};--slate:${t.slate};--line:${t.line}`;
 const links = [['#niveles', 'Demostraciones'], ['#comparar', 'Comparar'], ['#metodo', 'Método'], ['#preguntas', 'Preguntas']] as const;
 const c = site.contact;
 const home = url('/');
@@ -25,15 +25,15 @@ const home = url('/');
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="top">
       <div class="wrap">
-        <a class="top-brand" href={home} aria-label={`${site.brand.name}, inicio`}><Logo /></a>
+        <a class="top-brand" href={home} aria-label={`${site.brand.name}, ${site.brand.fullName}, inicio`}><Logo withName /></a>
         <nav class="top-nav" aria-label="Principal">{links.map(([h, l]) => <a href={`${home}${h}`}>{l}</a>)}</nav>
-        <a class="btn" href={`${home}#presupuesto`}>Pedir presupuesto</a>
+        <a class="btn gold" href={`${home}#presupuesto`}>Pedir presupuesto</a>
       </div>
     </header>
     <main id="contenido"><slot /></main>
     <footer class="foot">
       <div class="wrap">
-        <div class="foot-brand"><Logo /><p>{site.brand.descriptor}</p></div>
+        <div class="foot-brand"><Logo withName /><p>{site.brand.descriptor}</p></div>
         <nav aria-label="Demostraciones"><h2>Demostraciones</h2>{levels.map((l) => <a href={url(demoPath(featuredSector.id, l.id))}>{l.name}</a>)}</nav>
         <nav aria-label="Información"><h2>Información</h2>{links.slice(1).map(([h, l]) => <a href={`${home}${h}`}>{l}</a>)}<a href={url('/privacidad/')}>Privacidad</a></nav>
         <div><h2>Contacto</h2>

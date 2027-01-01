@@ -7,6 +7,7 @@ import { site } from '@/config/site';
 import { levels, type LevelId } from '@/config/levels';
 import { sectors, demoPath } from '@/config/sectors';
 import { url } from '@/lib/url';
+import geo from '@/brand/geometry.json';
 import '@/styles/fonts-showroom.css';
 import '@/styles/demo-dock.css';
 
@@ -14,10 +15,10 @@ interface Props { sector: string; level: LevelId }
 const { sector, level } = Astro.props;
 const current = sectors.find((s) => s.id === sector)!;
 ---
-<aside class="sr-dock" data-dock aria-label={`Controles de ${site.brand.name}`}>
+<aside class="sr-dock" data-dock aria-label={`Controles de ${site.brand.name}, ${site.brand.fullName}`}>
   <details>
     <summary aria-label="Cambiar de nivel o volver al catálogo">
-      <svg viewBox="0 0 48 40" width="26" height="22" fill="currentColor" aria-hidden="true">{site.brand.logoPaths.map((d) => <path d={d} />)}</svg>
+      <svg viewBox="4 4 112 112" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={geo.lionMini.d} /></svg>
     </summary>
     <div class="sr-panel">
       <nav class="sr-levels" aria-label="Nivel de la demostración">

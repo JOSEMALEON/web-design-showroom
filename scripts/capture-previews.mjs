@@ -33,5 +33,4 @@ for (const level of ['essential', 'professional', 'premium']) {
   await Promise.all(['hoja', 'escritorio', 'movil'].map((v) => shoot(`/${sector}/${level}/`, v, `src/assets/previews/${sector}-${level}-${v}.webp`)));
   await shoot(`/${sector}/${level}/`, 'og', `public/og/${sector}-${level}.jpg`);
 }
-if (!process.argv.includes('--solo-demos')) await shoot('/', 'og', 'public/og/showroom.jpg');
 await browser.close();

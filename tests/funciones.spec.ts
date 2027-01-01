@@ -40,6 +40,19 @@ test('botón flotante: se cierra tocando fuera y con Escape', async ({ page }) =
   await expect(page.locator('[data-dock] summary')).toBeFocused();
 });
 
+test('marca LWS: titular, metadatos, logotipo e iconos', async ({ page, request }) => {
+  await page.goto('./');
+  await expect(page).toHaveTitle('LWS — León Web Studio | Diseño y desarrollo web a medida');
+  await expect(page.locator('h1')).toHaveText('Tu negocio merece una web a su altura.');
+  await expect(page.getByRole('link', { name: 'LWS, León Web Studio, inicio' })).toBeVisible();
+  const logo = (await page.locator('.top .logo').boundingBox())!;
+  const boton = (await page.locator('.top .btn').boundingBox())!;
+  expect(logo.x + logo.width).toBeLessThan(boton.x);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /brand\/og-image\.png$/);
+  for (const f of ['og-image.png', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'logo-primary.svg', 'logo-horizontal.svg', 'logo-compact.svg', 'isotype.svg'])
+    expect((await request.get(new URL(`brand/${f}`, page.url()).href)).status(), f).toBe(200);
+});
+
 test('comparador: solo diferencias', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('tbody.shared')).toBeVisible();

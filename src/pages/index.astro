@@ -38,16 +38,16 @@ const faqs = [
 ---
 <Layout title={site.brand.title} description={site.brand.description}
   jsonLd={{ '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebSite', name: site.brand.name, url: new URL(url('/'), Astro.site).href, inLanguage: 'es' },
+    { '@type': 'WebSite', name: site.brand.fullName, alternateName: site.brand.name, url: new URL(url('/'), Astro.site).href, inLanguage: 'es' },
     { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }}>
   <section class="hero" aria-labelledby="titular">
     <div class="wrap">
       <div class="hero-text">
-        <h1 id="titular">Tres webs para la misma empresa. Entra y compara.</h1>
+        <h1 id="titular">{site.brand.slogan}</h1>
         <div>
-          <p class="lead">Hemos resuelto la web de {sector.description} en tres niveles. Recórrelos como lo haría un cliente y elige el que encaja contigo.</p>
-          <div><a class="btn big" href="#niveles">Ver las demostraciones</a><a class="btn big line" href="#presupuesto">Pedir presupuesto</a></div>
+          <p class="lead">Diseñamos y desarrollamos experiencias digitales a medida, adaptadas a las necesidades de tu negocio y pensadas para convertir visitantes en clientes.</p>
+          <div><a class="btn big gold" href="#niveles">Ver las demostraciones</a><a class="btn big line" href="#presupuesto">Pedir presupuesto</a></div>
         </div>
       </div>
       <div class="tri">
@@ -70,7 +70,7 @@ const faqs = [
 
   <section class="sec" style="padding-top:0" id="niveles" aria-labelledby="niv-t">
     <div class="wrap">
-      <div class="levels-head"><h2 id="niv-t">Entra en cada una</h2><p class="lead soft">Mismo nombre, mismos proyectos y misma filosofía. Lo único que cambia es hasta dónde llega el diseño.</p></div>
+      <div class="levels-head"><h2 id="niv-t">Tres webs para la misma empresa. Entra y compara.</h2><p class="lead soft">Hemos resuelto la web de {sector.description} en tres niveles. Mismo nombre, mismos proyectos y misma filosofía: lo único que cambia es hasta dónde llega el diseño.</p></div>
       <div class="levels">
         {levels.map((l) => (
           <article class={`lvl ${l.id}`}>

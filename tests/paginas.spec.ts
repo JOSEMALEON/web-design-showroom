@@ -11,6 +11,7 @@ for (const ruta of rutas) {
     await page.goto(ruta || './', { waitUntil: 'load' });
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.title()).not.toBe('');
+    expect(await page.content()).not.toMatch(/tr[ií]ptico/i);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{40,}/);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`${ruta}$`));
     // Recorre la página para que se carguen las imágenes diferidas.

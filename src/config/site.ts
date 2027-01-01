@@ -7,27 +7,32 @@
  */
 export const site = {
   brand: {
-    /** Nombre comercial provisional. */
-    name: 'Tríptico',
+    /** Siglas: el elemento principal de la marca. */
+    name: 'LWS',
+    /** Nombre comercial completo. */
+    fullName: 'León Web Studio',
+    slogan: 'Tu negocio merece una web a su altura.',
     /** Descriptor corto que acompaña al nombre. */
-    descriptor: 'Estudio de diseño y desarrollo web',
-    title: 'Tríptico, diseño y desarrollo web en tres niveles',
+    descriptor: 'Diseño y desarrollo web a medida.',
+    title: 'LWS — León Web Studio | Diseño y desarrollo web a medida',
     description:
-      'Recorre tres webs completas de una misma empresa ficticia, Essential, Professional y Premium, y decide qué nivel de diseño y desarrollo web necesita la tuya.',
-    /** Dibujo del logotipo: tres hojas de un tríptico (viewBox 0 0 48 40). */
-    logoPaths: ['M2 8 13 3v34L2 32Z', 'M16 3h16v34H16Z', 'M35 3 46 8v24l-11 5Z'],
+      'Diseño y desarrollo web profesional a medida. Descubre nuestras demostraciones Essential, Professional y Premium y encuentra la solución digital que mejor se adapta a tu negocio.',
+    /** El dibujo del logotipo está en src/brand/geometry.json; «npm run brand» genera todas sus variantes. */
   },
 
   /** Paleta del showroom. Cada demostración tiene la suya en src/demos. */
   theme: {
-    ink: '#2b1230',
-    inkSoft: '#5e4763',
-    sky: '#c3dcec',
-    skyLight: '#e3eff7',
-    paper: '#ffffff',
-    porcelain: '#f1f4f6',
-    line: '#cfd6dc',
-    signal: '#ffd84d',
+    /** Colores de marca */
+    night: '#111827',
+    gold: '#d4b77a',
+    warm: '#f7f5ef',
+    slate: '#334155',
+    /** Derivados */
+    nightDeep: '#0b111c',
+    goldSoft: '#ecdfc2',
+    /** Dorado para textos y líneas sobre fondo claro: el principal no contrasta lo suficiente. */
+    goldDeep: '#7a5c24',
+    line: '#d8d3c5',
   },
 
   /** Rellena lo que quieras mostrar. Vacío = no aparece. */

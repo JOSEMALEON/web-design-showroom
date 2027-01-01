@@ -1,15 +1,19 @@
 ---
+/** Logotipo en línea: león y siglas. El nombre completo se oculta solo cuando falta sitio. */
 import { site } from '@/config/site';
+import geo from '@/brand/geometry.json';
 interface Props { withName?: boolean }
-const { withName = true } = Astro.props;
+const { withName = false } = Astro.props;
 ---
 <span class="logo">
-  <svg viewBox="0 0 48 40" width="36" height="30" fill="currentColor" aria-hidden="true">
-    {site.brand.logoPaths.map((d) => <path d={d} />)}
-  </svg>
-  {withName && <span class="logo-name">{site.brand.name}</span>}
+  <svg class="logo-lion" viewBox="6 5 108 114" aria-hidden="true"><path fill-rule="evenodd" d={geo.lionSmall.d} /></svg>
+  <svg class="logo-letters" viewBox={`0 0 ${geo.letters.w} ${geo.letters.h}`} role="img" aria-label={site.brand.name}><path fill-rule="evenodd" d={geo.letters.d} /></svg>
+  {withName && <span class="logo-name">{site.brand.fullName}</span>}
 </span>
 <style>
-  .logo { display: inline-flex; align-items: center; gap: .65rem; }
-  .logo-name { font-weight: 640; font-stretch: 118%; font-size: 1.2rem; letter-spacing: -.02em; }
+  .logo { display: inline-flex; align-items: center; color: var(--warm); }
+  .logo svg { fill: currentColor; flex: none; }
+  .logo-lion { color: var(--gold); height: 2.75rem; width: auto; aspect-ratio: 108 / 114; }
+  .logo-letters { height: 1.4rem; width: auto; aspect-ratio: 140.7 / 40; margin-left: .8rem; }
+  .logo-name { margin-left: 1rem; padding-left: 1rem; border-left: 1px solid var(--gold); font-weight: 520; font-stretch: 108%; font-size: 1.05rem; line-height: 1.5rem; letter-spacing: .01em; white-space: nowrap; }
 </style>
