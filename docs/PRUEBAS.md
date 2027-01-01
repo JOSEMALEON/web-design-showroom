@@ -1,13 +1,13 @@
 # Pruebas
 
-Resultados del 31 de diciembre de 2026. Las pruebas de Playwright y Lighthouse se ejecutaron sobre la web publicada en GitHub Pages; las demás, sobre la misma compilación.
+Resultados del 1 de enero de 2027, con la marca LWS. Las pruebas de Playwright y Lighthouse se ejecutaron sobre la web publicada en GitHub Pages; las demás, sobre la misma compilación.
 
 | Prueba | Resultado |
 | --- | --- |
 | `astro check` | 0 errores, 0 avisos |
 | Compilación | 34 páginas |
-| Enlaces, anclas y recursos internos | 2948 referencias, 0 errores |
-| Playwright en escritorio, tableta y móvil | 163 superadas, 2 omitidas (prueba de teclado, solo se ejecuta en escritorio) |
+| Enlaces, anclas y recursos internos | 2982 referencias, 0 errores |
+| Playwright en escritorio, tableta y móvil | 166 superadas, 2 omitidas (prueba de teclado, solo se ejecuta en escritorio) |
 
 Las pruebas de página comprueban, en las 34 páginas y los tres tamaños, carga correcta, consola sin errores, ausencia de desbordamiento horizontal y metadatos. En diez páginas representativas se pasa axe con las reglas WCAG 2.2 AA. Las automáticas no cubren todos los criterios WCAG, así que no equivalen a una certificación.
 

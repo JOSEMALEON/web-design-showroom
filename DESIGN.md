@@ -1,12 +1,15 @@
 # Sistema de diseño
 
-## Showroom: Tríptico
+## Plataforma comercial: LWS, León Web Studio
 
-- **Idea.** Un retablo de tres hojas que se abre. La anchura de la letra crece con el nivel: Essential 78 %, Professional 100 %, Premium 125 %.
-- **Tono.** Preciso, cercano, seguro. No es una agencia grandilocuente ni una plantilla.
-- **Color.** Berenjena `#2b1230` (texto y botón flotante), celeste `#c3dcec` (portada, estado activo), porcelana `#f1f4f6`, blanco. Definidos en `src/config/site.ts`.
-- **Tipografía.** Archivo variable, ejes de peso y anchura.
-- **Movimiento.** Un solo gesto automático: el tríptico se abre al cargar.
+Guía completa del logotipo, la paleta y sus usos: [docs/MARCA.md](docs/MARCA.md).
+
+- **Idea.** Un león sereno dibujado con una sola línea de grosor constante. Las siglas repiten sus cortes angulares.
+- **Tono.** Profesional, elegante y cercano. Habla del negocio del cliente, no de tecnología.
+- **Color.** Azul noche para cabecera, portada, presupuesto y pie. Dorado solo para el símbolo, la acción principal y detalles. Blanco cálido y blanco para leer. Pizarra para textos secundarios y marcos. Todo sale de `src/config/site.ts`.
+- **Tipografía.** Archivo variable. La anchura de la letra crece con el nivel: Essential 78 %, Professional 100 %, Premium 125 %.
+- **Movimiento.** Un solo gesto automático: las tres webs se abren al cargar la portada.
+- **Aislamiento.** `showroom.css` solo se carga en el catálogo. En las demostraciones, la marca aparece únicamente en el botón flotante (prefijo `sr-`).
 
 ## Valdecal: lo que comparten los tres niveles
 

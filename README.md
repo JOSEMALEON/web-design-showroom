@@ -1,4 +1,6 @@
-# Tríptico, showroom de diseño y desarrollo web
+# LWS, León Web Studio
+
+«Tu negocio merece una web a su altura.»
 
 Una empresa ficticia, Valdecal, resuelta en tres niveles de web para que un cliente pueda recorrerlos, compararlos y decidir.
 
@@ -17,7 +19,8 @@ Todo se edita en la web de GitHub: abre el archivo, pulsa el lápiz, cambia el t
 
 | Quiero cambiar | Archivo |
 | --- | --- |
-| Nombre, logotipo, colores, contacto y formulario | `src/config/site.ts` |
+| Nombre, eslogan, colores, contacto y formulario | `src/config/site.ts` |
+| Logotipo y sus archivos | `src/brand/geometry.json` y `public/brand/` ([guía de marca](docs/MARCA.md)) |
 | Textos de los niveles y tabla comparativa | `src/config/levels.ts` |
 | Servicios, método y preguntas del catálogo | `src/pages/index.astro` |
 | Contenido de la empresa ficticia | `src/data/arquitectura/` |
@@ -48,6 +51,7 @@ La política de seguridad de la página permite automáticamente solo el dominio
 
 ```
 src/
+  brand/        dibujo maestro del logotipo
   config/       identidad, niveles y registro de sectores
   data/         empresas ficticias, una carpeta por sector
   demos/        diseño propio de cada demostración (no se comparte entre niveles)
@@ -58,7 +62,7 @@ tests/          pruebas funcionales y de accesibilidad
 docs/           guías y procedencia de recursos
 ```
 
-Más información: [DESIGN.md](DESIGN.md), [nuevos sectores](docs/NUEVOS-SECTORES.md), [recursos y licencias](docs/RECURSOS.md) y [pruebas](docs/PRUEBAS.md).
+Más información: [guía de marca](docs/MARCA.md), [DESIGN.md](DESIGN.md), [nuevos sectores](docs/NUEVOS-SECTORES.md), [recursos y licencias](docs/RECURSOS.md) y [pruebas](docs/PRUEBAS.md).
 
 ## Desarrollo
 
@@ -70,6 +74,7 @@ npm run preview     # sirve dist/
 npm test            # pruebas Playwright
 npm run test:links  # enlaces, anclas y recursos
 npm run lighthouse  # auditoría (requiere Chrome)
+npm run brand       # regenera las variantes del logotipo en public/brand
 npm run previews    # regenera las capturas del catálogo
 ```
 
