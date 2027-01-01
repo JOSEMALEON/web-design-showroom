@@ -23,7 +23,7 @@ Orden: rendimiento, accesibilidad, buenas prácticas, SEO. El rendimiento varía
 | `/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/recomendador/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/configurador/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/comparar/` | 95 / 100 / 100 / 100 | 87 / 100 / 100 / 100 |
+| `/comparar/` | 95 / 100 / 100 / 100 | 92 / 100 / 100 / 100 |
 | `/simulador/` | 93 / 100 / 100 / 100 | 99 / 100 / 100 / 100 |
 | `/en/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/arquitectura/essential/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
@@ -42,6 +42,8 @@ Orden: rendimiento, accesibilidad, buenas prácticas, SEO. El rendimiento varía
 | `/restaurantes/professional/carta/` | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/inmobiliarias/premium/explorar/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/tiendas/premium/configurador/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+
+El comparador y el simulador bajan porque la web que muestran se coloca mientras carga. Permanece oculta hasta que está lista. Se midieron de nuevo tras el último ajuste; las demás páginas, justo antes.
 
 ## Sin comprobar
 
