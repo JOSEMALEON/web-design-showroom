@@ -6,7 +6,7 @@ export function createFrame(box: HTMLElement) {
   let w = 1440, h = 900, src = '';
   const fit = () => { const k = Math.min(box.clientWidth / w, box.clientHeight / h, 1); if (!k) return; frame.style.width = `${w}px`; frame.style.height = `${h}px`; frame.style.transform = `scale(${k})`; shell.style.width = `${Math.floor(w * k)}px`; shell.style.height = `${Math.floor(h * k)}px`; };
   new ResizeObserver(fit).observe(box);
-  frame.addEventListener('load', () => box.classList.remove('loading'));
+  frame.addEventListener('load', () => { box.classList.remove('loading'); box.classList.add('ready'); });
   return {
     size(d: Device, turned = false) { const [a, b] = devices[d]; [w, h] = turned ? [b, a] : [a, b]; box.dataset.device = d; fit(); },
     open(href: string, title: string) { if (href === src) return; src = href; frame.title = title; box.classList.add('loading'); frame.src = href; },

@@ -9,7 +9,9 @@ Guía completa del logotipo, la paleta y sus usos: [docs/MARCA.md](docs/MARCA.md
 - **Color.** Azul noche para cabecera, portada, presupuesto y pie. Dorado solo para el símbolo, la acción principal y detalles. Blanco cálido y blanco para leer. Pizarra para textos secundarios y marcos. Todo sale de `src/config/site.ts`.
 - **Tipografía.** Archivo variable. La anchura de la letra crece con el nivel: Essential 78 %, Professional 100 %, Premium 125 %.
 - **Movimiento.** Un solo gesto automático: las tres webs se abren al cargar la portada.
-- **Aislamiento.** `showroom.css` solo se carga en el catálogo. En las demostraciones, la marca aparece únicamente en el botón flotante (prefijo `sr-`).
+- **Catálogo.** Primero el sector, después el nivel. Cada sector tiñe su panel con el color de su empresa.
+- **Herramientas.** Recomendador y configurador piden una cosa cada vez. Simulador y comparador ceden la pantalla a la web que se mira.
+- **Aislamiento.** `showroom.css` solo se carga en las páginas de LWS. En las demostraciones, la marca aparece únicamente en el botón flotante (prefijo `sr-`).
 
 ## Valdecal: lo que comparten los tres niveles
 
@@ -22,6 +24,36 @@ Símbolo (una puerta y la luz que proyecta), nombre, frase «Casas que saben qu�
 | Color | Cal, niebla, añil | Añil pleno, celeste, arena | Cambia con la hora: alba, cenit, tarde, noche |
 | Composición | Retícula regular | Mosaico desplazado y bloques | A sangre, fija y horizontal |
 | Movimiento | Imagen de portada al cargar | Aparición, filtros y fundidos | Ligado al desplazamiento, la hora y el gesto |
+
+## Brasa & Olivo: restaurante
+
+Símbolo de hoja que también es llama. Oliva, aceite y piedra; el rojo teja queda para las acciones. Yeseva One en titulares y Mulish para leer. La esquina redondeada grande se repite en fotos y botones.
+
+| | Essential | Professional | Premium |
+| --- | --- | --- | --- |
+| Idea | La carta en la mesa | La casa entera, por dentro | Un día de fuego |
+| Composición | Una página | Páginas con platos redondos | Oscura, a pantalla completa |
+| Gesto propio | Estado de apertura | El plato gira y los alérgenos filtran | La carta se gira como un plato |
+
+## Áurea Properties: inmobiliaria
+
+Ciruela, arena y latón; proporción áurea en la retícula. Marcellus y Hanken Grotesk.
+
+| | Essential | Professional | Premium |
+| --- | --- | --- | --- |
+| Idea | Pocas casas, bien contadas | Buscar sin perderse | Recorrer antes de visitar |
+| Composición | Filas 62/38 | Resultados con filtros y ficha | Mapa, planos y paseo fotográfico |
+| Gesto propio | Pedir información de una casa | Filtrar y guardar | Tocar el plano y arrastrar la foto |
+
+## NÓRDIK: tienda
+
+Azul niebla, tinta y ocre. Familjen Grotesk en todo, con titulares muy grandes. El producto siempre por delante del texto.
+
+| | Essential | Professional | Premium |
+| --- | --- | --- | --- |
+| Idea | El mostrador | El almacén ordenado | El probador |
+| Composición | Cuadrícula desigual en una página | Catálogo denso con filtros | Una butaca ocupa la portada |
+| Gesto propio | Carrito inmediato | Variantes y compra por pasos | Cambiar la tela cambia la página |
 
 ## Reglas
 
