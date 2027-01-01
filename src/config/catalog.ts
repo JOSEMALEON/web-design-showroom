@@ -4,12 +4,12 @@
  */
 import { levels, comparison, type FeatureRow, type LevelId } from './levels';
 
-type Show = Record<LevelId, { summary: string; features: string[] }>;
+type Show = Partial<Record<LevelId, { summary: string; features: string[] }>>;
 export type Group = (typeof comparison)[number];
 const row = (name: string, essential: FeatureRow['values'][LevelId], professional: FeatureRow['values'][LevelId], premium: FeatureRow['values'][LevelId]): FeatureRow => ({ name, values: { essential, professional, premium } });
 const base = comparison.find((g) => g.shared)!;
 
-export const catalog: Record<string, { intro: string; tone: string; levels: Show; comparison: Group[] }> = {
+export const catalog: Record<string, { intro: string; tone: string; levels: Show; /** Solo en categorías con varios niveles. */ comparison?: Group[] }> = {
   arquitectura: {
     intro: 'Un estudio que vive de su portfolio. La web tiene que enseñar obra, explicar el método y conseguir la primera reunión.',
     tone: '#1c2f7a',
@@ -51,5 +51,18 @@ export const catalog: Record<string, { intro: string; tone: string; levels: Show
     comparison: [base, { title: 'Catálogo', rows: [row('Productos', 'Categorías', 'Buscador, filtros y orden', 'Estantes y colecciones editoriales'), row('Ficha de producto', 'Foto, precio y cuidado', 'Variantes, medidas y relacionados', 'Fotografía ampliable y escena real'), row('Variantes', false, 'Tamaño, color y madera', 'Tamaño, color, madera y configurador'), row('Comparador', false, false, 'Hasta tres piezas'), row('Configurador visual', false, false, 'La fotografía cambia con cada acabado')] },
       { title: 'Compra', rows: [row('Carrito', 'Mientras la pestaña esté abierta', 'Se conserva al volver', 'Panel lateral con sugerencias'), row('Favoritos', false, true, 'Selección para comparar'), row('Códigos promocionales', false, true, false), row('Proceso de compra', 'Un paso, simulado', 'Tres pasos, simulados', 'Tres pasos con envoltorio y nota, simulados')] }],
   },
+  portfolio: {
+    intro: 'Una persona que vive de su trabajo y necesita enseñarlo. La web tiene que demostrar lo que sabe hacer, no solo contarlo.',
+    tone: '#0b4357',
+    levels: {
+      premium: { summary: 'Un portfolio que se toca: seis proyectos con una pieza que funciona dentro, modo claro y oscuro y un nombre que reacciona al dedo.', features: ['Seis proyectos con página, galería y demostración interactiva', 'Filtros por tipo de proyecto y tecnología', 'Recorrido profesional que se despliega', 'Habilidades conectadas con los proyectos donde se usan', 'Modo claro y oscuro', 'Currículum en PDF, en español y en inglés'] },
+    },
+  },
+  'marca-personal': {
+    intro: 'Una profesional que vende confianza. La web tiene que presentarla, explicar su método y conseguir la primera consulta.',
+    tone: '#4a342a',
+    levels: {
+      premium: { summary: 'Una página editorial que convierte: retrato, servicios, un método que se ve funcionar sobre un texto y agenda para reservar.', features: ['Agenda de prueba con día, hora y confirmación', 'Método explicado corrigiendo un texto en cinco fases', 'Casos y testimonios ilustrativos', 'Cada servicio abre la agenda con su tema elegido', 'Formulario de contacto y mensaje de WhatsApp preparado', 'Datos estructurados para servicios profesionales'] },
+    },
+  },
 };
-export const DEMOS = Object.keys(catalog).flatMap((s) => levels.map((l) => `${s}/${l.id}`));

@@ -13,14 +13,14 @@ const client = await load('src/i18n/client');
 const pages = (await readdir('dist', { recursive: true })).filter((f) => f.endsWith('.html') && !f.startsWith('en/')).sort();
 const missing = {};
 for (const f of pages) {
-  const scope = f.includes('/') && ['arquitectura', 'restaurantes', 'inmobiliarias', 'tiendas'].includes(f.split('/')[0]) ? f.split('/')[0] : 'showroom';
+  const scope = f.includes('/') && ['arquitectura', 'restaurantes', 'inmobiliarias', 'tiendas', 'portfolio', 'marca-personal'].includes(f.split('/')[0]) ? f.split('/')[0] : 'showroom';
   transform(await readFile(join('dist', f), 'utf8'), { text: translator(dictFor(scope), (k) => { (missing[scope] ??= {})[k] ??= f; }) });
 }
 // Textos de JavaScript: t('…')
 const walk = async (d) => (await readdir(d, { recursive: true })).filter((f) => /\.(ts|astro)$/.test(f)).map((f) => join(d, f));
 for (const f of await walk('src')) {
   if (f.includes('i18n')) continue;
-  const scope = f.match(/(arquitectura|restaurantes|inmobiliarias|tiendas)/)?.[1] ?? (/showroom|pages\/(index|simul|compar|recom|config|serv|favor)/.test(f) && !f.includes('DemoDock') ? 'showroom' : 'comun');
+  const scope = f.match(/(arquitectura|restaurantes|inmobiliarias|tiendas|portfolio|marca-personal)/)?.[1] ?? (/showroom|pages\/(index|simul|compar|recom|config|serv|favor)/.test(f) && !f.includes('DemoDock') ? 'showroom' : 'comun');
   for (const [, s] of (await readFile(f, 'utf8')).matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) {
     const has = (c) => client[c]?.[s] !== undefined; if (!has('comun') && !has(scope)) (missing[`js:${scope}`] ??= {})[s] = f;
   }

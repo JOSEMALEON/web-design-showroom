@@ -9,7 +9,7 @@ const base = process.env.TEST_URL || 'http://localhost:4321/web-design-showroom/
 const paths = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const targets = paths.length ? paths : ['', 'recomendador/', 'configurador/', 'comparar/', 'simulador/', 'en/',
   ...['arquitectura', 'restaurantes', 'inmobiliarias', 'tiendas'].flatMap((x) => ['essential', 'professional', 'premium'].map((n) => `${x}/${n}/`)),
-  'arquitectura/premium/encargo/', 'restaurantes/professional/carta/', 'inmobiliarias/premium/explorar/', 'tiendas/premium/configurador/'];
+  'arquitectura/premium/encargo/', 'restaurantes/professional/carta/', 'inmobiliarias/premium/explorar/', 'tiendas/premium/configurador/', 'portfolio/premium/', 'portfolio/premium/proyectos/marea/', 'marca-personal/premium/'];
 const modes = process.argv.includes('--movil') ? ['movil'] : process.argv.includes('--escritorio') ? ['escritorio'] : ['movil', 'escritorio'];
 const chrome = await launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ['--headless=new', '--no-sandbox'] });
 mkdirSync('reports', { recursive: true });

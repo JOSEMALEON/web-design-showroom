@@ -8,7 +8,7 @@ export interface Question { k: string; q: string; multi?: 1; skip?: 1; o: Answer
 export const thresholds = { professional: 4, premium: 10 };
 export const steps: { title: string; qs: Question[] }[] = [
   { title: 'Tu negocio', qs: [
-    { k: 'sector', q: '¿A qué se dedica tu negocio?', o: [{ v: 'arquitectura', l: 'Arquitectura, reformas o interiorismo' }, { v: 'restaurantes', l: 'Restaurante, bar o cafetería' }, { v: 'inmobiliarias', l: 'Inmobiliaria o alojamientos' }, { v: 'tiendas', l: 'Tienda o venta de productos' }, { v: 'otro', l: 'Otra cosa' }] },
+    { k: 'sector', q: '¿A qué se dedica tu negocio?', o: [{ v: 'arquitectura', l: 'Arquitectura, reformas o interiorismo' }, { v: 'restaurantes', l: 'Restaurante, bar o cafetería' }, { v: 'inmobiliarias', l: 'Inmobiliaria o alojamientos' }, { v: 'tiendas', l: 'Tienda o venta de productos' }, { v: 'portfolio', l: 'Diseño, desarrollo u otro trabajo creativo' }, { v: 'marca-personal', l: 'Consultoría, formación o marca personal' }, { v: 'otro', l: 'Otra cosa' }] },
     { k: 'presencia', q: '¿Qué tienes ahora mismo?', o: [{ v: 'nada', l: 'Nada todavía' }, { v: 'redes', l: 'Solo redes sociales' }, { v: 'web', l: 'Una web que quiero renovar', s: ['rediseno'] }] },
     { k: 'marca', q: '¿Tienes logotipo e imagen de marca?', o: [{ v: 'si', l: 'Sí, y me gusta' }, { v: 'revisar', l: 'Sí, pero se ha quedado vieja', s: ['identidad'], f: ['identidad'] }, { v: 'no', l: 'No', s: ['identidad'], f: ['identidad', 'logotipo'] }] } ] },
   { title: 'Tus objetivos', qs: [
@@ -31,11 +31,11 @@ export const features: { id: string; name: string; hint: string; for?: string[] 
   { id: 'logotipo', name: 'Logotipo', hint: 'Creación o puesta al día' },
   { id: 'paginas', name: 'Páginas adicionales', hint: 'Servicios, equipo, zonas' },
   { id: 'blog', name: 'Blog', hint: 'Artículos y novedades' },
-  { id: 'portfolio', name: 'Portfolio', hint: 'Proyectos con su propia ficha', for: ['arquitectura', 'otro'] },
+  { id: 'portfolio', name: 'Portfolio', hint: 'Proyectos con su propia ficha', for: ['arquitectura', 'portfolio', 'marca-personal', 'otro'] },
   { id: 'catalogo', name: 'Catálogo', hint: 'Productos, platos o viviendas', for: ['restaurantes', 'inmobiliarias', 'tiendas', 'otro'] },
   { id: 'ecommerce', name: 'Comercio electrónico', hint: 'Carrito, pagos y envíos', for: ['tiendas', 'restaurantes', 'otro'] },
   { id: 'reservas', name: 'Reservas', hint: 'Mesas, alojamientos o recursos', for: ['restaurantes', 'inmobiliarias', 'otro'] },
-  { id: 'citas', name: 'Citas', hint: 'Reuniones, visitas o consultas', for: ['arquitectura', 'inmobiliarias', 'tiendas', 'otro'] },
+  { id: 'citas', name: 'Citas', hint: 'Reuniones, visitas o consultas', for: ['arquitectura', 'inmobiliarias', 'tiendas', 'portfolio', 'marca-personal', 'otro'] },
   { id: 'formularios', name: 'Formularios avanzados', hint: 'Preguntas que cambian según la respuesta' },
   { id: 'whatsapp', name: 'WhatsApp', hint: 'Botón con el mensaje preparado' },
   { id: 'idiomas', name: 'Varios idiomas', hint: 'Traducción completa y cambio de idioma' },

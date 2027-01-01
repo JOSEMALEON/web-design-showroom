@@ -9,5 +9,7 @@
  "Escribe un correo con este formato: nombre@dominio.com": "Enter an email in this format: name@domain.com",
  "Cuéntanos un poco más.": "Tell us a little more.",
  "Revisa este campo.": "Check this field.",
- "El formulario funciona. Es una demostración, así que tus datos no han salido de este navegador.": "The form works. This is a demo, so your details have not left this browser."
+ "El formulario funciona. Es una demostración, así que tus datos no han salido de este navegador.": "The form works. This is a demo, so your details have not left this browser.",
+ "Cópialo a mano: {s}": "Copy it by hand: {s}",
+ "Copiado: {s}": "Copied: {s}"
 }

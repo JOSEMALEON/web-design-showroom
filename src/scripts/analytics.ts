@@ -5,7 +5,7 @@
 import { site } from '@/config/site';
 const events = {
   demo_open: ['sector', 'level'], sector_select: ['sector'], simulator_device: ['device'], compare_levels: ['sector', 'a', 'b'], presentation: ['state'],
-  favourite: ['sector', 'level', 'state'], recommendation: ['sector', 'level'], configurator: ['sector', 'level'], service_cta: ['service'], quote_open: ['channel'], share: ['sector', 'level'], language: ['to'],
+  favourite: ['sector', 'level', 'state'], recommendation: ['sector', 'level'], configurator: ['sector', 'level'], service_cta: ['service'], quote_open: ['channel'], demo_action: ['sector', 'action'], share: ['sector', 'level'], language: ['to'],
 } as const;
 export type EventName = keyof typeof events;
 export function track(name: EventName, props: Record<string, string> = {}) {

@@ -5,7 +5,7 @@
  */
 import { site } from '@/config/site';
 import { levels, type LevelId } from '@/config/levels';
-import { sectors, demoPath } from '@/config/sectors';
+import { sectors, demoPath, levelIn } from '@/config/sectors';
 import { url } from '@/lib/url';
 import geo from '@/brand/geometry.json';
 import '@/styles/fonts-showroom.css';
@@ -23,15 +23,15 @@ const name = levels.find((l) => l.id === level)!.name; const q = `?demo=${sector
     </summary>
     <div class="sr-panel">
       <p class="sr-now"><strong>{current.company}</strong><span>{current.name}</span></p>
-      <nav class="sr-levels" aria-label="Nivel de la demostración">
+      {current.available.length > 1 && <nav class="sr-levels" aria-label="Nivel de la demostración">
         {levels.filter((l) => current.available.includes(l.id)).map((l) => (
           <a href={url(demoPath(sector, l.id))} aria-current={l.id === level ? 'page' : undefined}>{l.name}</a>
         ))}
-      </nav>
-      <label class="sr-sector"><span>Cambiar de sector</span><select data-sector-go>{sectors.map((s) => <option data-page={url(demoPath(s.id, level))} selected={s.id === sector}>{s.name}</option>)}</select></label>
+      </nav>}
+      <label class="sr-sector"><span>Cambiar de sector</span><select data-sector-go>{sectors.map((s) => <option data-page={url(demoPath(s.id, levelIn(s.id, level)))} selected={s.id === sector}>{s.name}</option>)}</select></label>
       <div class="sr-tools">
         <a href={url(`/simulador/${q}`)}>Ver en móvil, tablet y ordenador</a>
-        <a href={url(`/comparar/?sector=${sector}`)}>Comparar dos niveles</a>
+        {current.available.length > 1 && <a href={url(`/comparar/?sector=${sector}`)}>Comparar dos niveles</a>}
         <button type="button" data-fav aria-pressed="false">Guardar en favoritas</button>
         <button type="button" data-present>Modo presentación</button>
         <button type="button" data-share>Compartir esta web</button>

@@ -1,24 +1,24 @@
 ---
-/** Catálogo: primero se elige sector y después se comparan sus tres niveles. Sin JavaScript se ven todos seguidos. */
+/** Catálogo: primero se elige sector y después se comparan sus niveles. Las categorías con una sola demostración se muestran sin comparativa. Sin JavaScript se ven todos seguidos. */
 import { Picture } from 'astro:assets';
 import CompareTable from './CompareTable.astro';
 import FavButton from './FavButton.astro';
 import { catalog } from '@/config/catalog';
 import { levels } from '@/config/levels';
-import { sectors, demoPath } from '@/config/sectors';
+import { sectors, demoPath, levelIn } from '@/config/sectors';
 import { shot } from '@/lib/previews';
 import { url } from '@/lib/url';
 ---
 <section class="sec" id="sectores" aria-labelledby="sec-t" data-sectors>
-  <div class="wrap"><div class="levels-head"><h2 id="sec-t">Elige un negocio parecido al tuyo</h2><p class="lead soft">Cuatro empresas ficticias, cada una con su web resuelta en tres niveles. Entra, toca y compara.</p></div>
+  <div class="wrap"><div class="levels-head"><h2 id="sec-t">Elige un negocio parecido al tuyo</h2><p class="lead soft">Seis negocios ficticios. Cuatro tienen su web resuelta en tres niveles para que compares; el portfolio y la marca personal, en una sola versión Premium.</p></div>
     <div class="picker" role="tablist" aria-label="Sectores">{sectors.map((s, i) => <a href={`#${s.id}`} role="tab" id={`tab-${s.id}`} aria-controls={s.id} aria-selected={i === 0 ? 'true' : 'false'} data-tab={s.id} style={`--tone:${catalog[s.id]!.tone}`}><Picture src={shot(s.id, 'premium', 'escritorio')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[320, 640]} sizes="(max-width: 44rem) 45vw, 22vw" alt="" /><span><strong>{s.name}</strong><span translate="no">{s.company}</span></span></a>)}</div></div>
   {sectors.map((s, i) => { const k = catalog[s.id]!; return <div class="sector" id={s.id} role="tabpanel" aria-labelledby={`tab-${s.id}`} tabindex="-1" data-panel style={`--tone:${k.tone}`} class:list={['sector', { first: i === 0 }]}>
-    <div class="wrap"><div class="sec-h"><h3 translate="no">{s.company}</h3><div><p class="lead">{k.intro}</p><p class="links"><a href={url(`/comparar/?sector=${s.id}`)}>Ver dos niveles a la vez</a><a href={url(`/simulador/?demo=${s.id}/professional`)}>Ver en cada pantalla</a></p></div></div>
-      <div class="levels">{levels.map((l) => <article class={`lvl ${l.id}`}>
-        <div class="lvl-text"><div class="lvl-t"><h4 class={`w-${l.id}`}>{l.name}</h4><FavButton id={`${s.id}/${l.id}`} name={`${s.company} ${l.name}`} /></div><p>{k.levels[l.id].summary}</p><ul>{k.levels[l.id].features.map((f) => <li>{f}</li>)}</ul>
+    <div class="wrap"><div class="sec-h"><h3 translate="no">{s.company}</h3><div><p class="lead">{k.intro}</p><p class="links">{s.available.length > 1 && <a href={url(`/comparar/?sector=${s.id}`)}>Ver dos niveles a la vez</a>}<a href={url(`/simulador/?demo=${s.id}/${levelIn(s.id, 'professional')}`)}>Ver en cada pantalla</a></p></div></div>
+      <div class="levels">{levels.filter((l) => s.available.includes(l.id)).map((l) => <article class={`lvl ${l.id}`}>
+        <div class="lvl-text"><div class="lvl-t"><h4 class={`w-${l.id}`}>{l.name}</h4><FavButton id={`${s.id}/${l.id}`} name={`${s.company} ${l.name}`} /></div><p>{k.levels[l.id]!.summary}</p><ul>{k.levels[l.id]!.features.map((f) => <li>{f}</li>)}</ul>
           <div class="lvl-go"><a class="btn" href={url(demoPath(s.id, l.id))} aria-label={`Abrir la web de ${s.company} ${l.name}`}>Abrir la web</a><a class="btn line" href={url(`/?sector=${s.id}&nivel=${l.id}#presupuesto`)} data-pick={`${s.id}/${l.id}`} aria-label={`Quiero una así, como ${s.company} ${l.name}`}>Quiero una así</a></div></div>
         <a class="lvl-view" href={url(demoPath(s.id, l.id))} tabindex="-1" aria-hidden="true"><div class="desk"><Picture src={shot(s.id, l.id, 'escritorio')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[600, 960, 1440]} sizes="(max-width: 64rem) 95vw, 55vw" alt="" /></div><div class="phone"><Picture src={shot(s.id, l.id, 'movil')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[200, 390]} sizes="(max-width: 64rem) 21vw, 13vw" alt="" /></div></a></article>)}</div>
-      <div class="cmpr"><CompareTable sector={s.id} /></div></div></div>; })}
+      {k.comparison && <div class="cmpr"><CompareTable sector={s.id} /></div>}</div></div>; })}
 </section>
 <script>
   import { track } from '@/scripts/analytics'; import { saveProject } from '@/scripts/showroom/project';
