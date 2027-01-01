@@ -13,6 +13,8 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 | `/simulador/` | Una demostración en móvil, tablet u ordenador |
 | `/favoritos/`, `/servicios/`, `/privacidad/` | Lista guardada, servicios y privacidad |
 | `/<sector>/<nivel>/` | Doce demostraciones: `arquitectura`, `restaurantes`, `inmobiliarias` y `tiendas`, en `essential`, `professional` y `premium` |
+| `/portfolio/premium/`, `…/proyectos/<proyecto>/`, `…/cv/` | Portfolio de Daniel Vega, sus seis proyectos y su currículum |
+| `/marca-personal/premium/` | Página de Elena Martín |
 | `/en/…` | Todas las anteriores en inglés ([IDIOMAS.md](IDIOMAS.md)) |
 
 ## Dónde se cambia cada cosa
@@ -42,6 +44,12 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 
 **Presupuesto** (`QuoteForm.astro`). Dos campos obligatorios y detalles opcionales. Recoge el contexto de la dirección: `?sector=&nivel=`, `?proyecto=1` o `?servicio=`. La solicitud se abre en WhatsApp o en el correo del visitante: la envía él.
 
+**Categorías únicas.** Un sector con un solo nivel en `available` no entra en el comparador ni muestra tabla. `levelIn(sector, nivel)` devuelve el nivel más cercano que exista: lo usan el botón flotante, el recomendador y el configurador.
+
+**Portfolio.** El tema se decide antes de pintar con `boot`, una propiedad de `DemoLayout` que se suma al código inicial y a su huella en la CSP. Las pantallas de los proyectos y los dos PDF salen de la propia web: `node scripts/capture-portfolio.mjs`, con la vista previa en marcha. Hay que repetirlo si cambian las miniaturas o el currículum.
+
+**Agenda simulada.** `src/scripts/slots.ts` inventa la disponibilidad a partir de la fecha. La usan Elena y las reservas del restaurante.
+
 ## Memoria del navegador
 
 | Clave | Dónde | Qué guarda |
@@ -52,6 +60,7 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 | `brasa-menu` | pestaña | Platos de la degustación |
 | `aurea-*` | local | Viviendas favoritas y a comparar |
 | `nordik-*` | local; en Essential, pestaña | Carritos, favoritos y productos a comparar |
+| `dv-tema` | local | Tema claro u oscuro de Daniel |
 
 Ninguna guarda nombres, correos ni mensajes. Si el navegador bloquea la memoria, todo funciona hasta cerrar la página.
 

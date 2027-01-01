@@ -8,6 +8,8 @@ Este documento dice qué está hecho y por dónde seguir. Resultados de las prue
 | Restaurantes: Brasa & Olivo, tres niveles | Hecho |
 | Inmobiliarias: Áurea Properties, tres niveles | Hecho |
 | Tiendas: NÓRDIK, tres niveles | Hecho |
+| Portfolio personal: Daniel Vega, demostración única | Hecho en `feature/personal-portfolio-and-brand-landing`, pendiente de autorizar su publicación |
+| Marca personal: Elena Martín, demostración única | Igual que la anterior |
 | Catálogo, botón flotante, simulador, presentación, comparador y favoritos | Hecho |
 | Recomendador, configurador, servicios y presupuesto con contexto | Hecho |
 | Español e inglés | Hecho |
@@ -35,4 +37,4 @@ Este documento dice qué está hecho y por dónde seguir. Resultados de las prue
 
 ## Siguiente paso
 
-Recorrer las doce webs desde el iPad y anotar cambios. Para ampliar, seguir [NUEVOS-SECTORES.md](NUEVOS-SECTORES.md); no se añaden sectores sin autorización del titular.
+Autorizar la publicación de las dos demostraciones nuevas. Después, recorrer las catorce webs desde el iPad y anotar cambios. Para ampliar, seguir [NUEVOS-SECTORES.md](NUEVOS-SECTORES.md); no se añaden sectores sin autorización del titular.

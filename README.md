@@ -2,7 +2,7 @@
 
 «Tu negocio merece una web a su altura.»
 
-Catálogo de doce webs de demostración: cuatro sectores y tres niveles para cada uno. El visitante las recorre, las compara y prepara su proyecto, en español o en inglés.
+Catálogo de catorce webs de demostración: cuatro sectores con tres niveles cada uno, y un portfolio y una marca personal en una sola versión Premium. El visitante las recorre, las compara y prepara su proyecto, en español o en inglés.
 
 **[Abrir el catálogo](https://josemaleon.github.io/web-design-showroom/)** · [English](https://josemaleon.github.io/web-design-showroom/en/)
 

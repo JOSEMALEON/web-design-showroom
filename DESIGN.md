@@ -55,6 +55,22 @@ Azul niebla, tinta y ocre. Familjen Grotesk en todo, con titulares muy grandes. 
 | Composición | Cuadrícula desigual en una página | Catálogo denso con filtros | Una butaca ocupa la portada |
 | Gesto propio | Carrito inmediato | Variantes y compra por pasos | Cambiar la tela cambia la página |
 
+## Daniel Vega: portfolio personal (demostración única)
+
+Petróleo y rosa, los dos tonos de la luz de su retrato, con tema claro. Anybody en titulares e Instrument Sans para leer.
+
+- **Gesto propio.** La anchura de la letra. El nombre se estira al pasar el dedo, los nombres de proyecto se ensanchan al apuntarlos y cada habilidad es más ancha cuantos más proyectos la usan. No hay porcentajes inventados.
+- **Composición.** Mosaico moderado solo en la portada. Las fichas alternan anchos.
+- **Proyectos.** Cada uno trae su color y una miniatura que funciona en `src/demos/portfolio/minis/`. Su paleta no cambia con el tema.
+
+## Elena Martín: marca personal (demostración única)
+
+La pared de yeso de su retrato es el fondo de la página. Chocolate para leer; camel solo para el lápiz y el botón final. Ysabeau en titulares y Newsreader para leer.
+
+- **Gesto propio.** El método se explica corrigiendo una biografía floja en cinco fases: subrayar, decidir, tachar, reescribir y volver.
+- **Composición.** Asimetría con aire: fotos que salen del margen, servicios escalonados y casos que cambian de lado.
+- **Movimiento.** Al entrar, la sombra de la ventana se aparta del texto. Nada más se mueve solo.
+
 ## Reglas
 
 - La demostración se ve como la web real: del showroom solo asoma el botón de la esquina inferior izquierda. Lo que quede fijo ahí reserva `--dock`.
