@@ -1,0 +1,9 @@
+---
+/** Enlace a la misma página en el otro idioma. En /en/ el middleware no toca los enlaces con hreflang. */
+import { alternates, isEnglish } from '@/i18n';
+const en = isEnglish(Astro.url.pathname);
+const alt = alternates(Astro.url.pathname);
+interface Props { class?: string; full?: boolean }
+const { class: cls, full } = Astro.props;
+---
+<a class={cls} href={en ? alt.es : alt.en} hreflang={en ? 'es' : 'en'} lang={en ? 'es' : 'en'} translate="no" data-lang-link aria-label={en ? 'Ver en español' : 'View in English'}>{full ? (en ? 'Español' : 'English') : (en ? 'ES' : 'EN')}</a>

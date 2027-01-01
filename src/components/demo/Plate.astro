@@ -1,0 +1,14 @@
+---
+/** El plato recortado en redondo a partir de su foto cenital. */
+import Pic from './Pic.astro';
+import type { Dish } from '@/data/restaurantes/menu';
+interface Props { dish: Dish; sizes: string; eager?: boolean; alt?: string }
+const { dish, sizes, eager, alt } = Astro.props;
+---
+{dish.img && <span class:list={['plate', { board: !dish.r }]} style={dish.r ? `--z:${(0.5 / dish.r).toFixed(3)}` : `--pos:${dish.pos ?? '50% 50%'}`}><Pic name={dish.img} sizes={sizes} eager={eager} alt={alt} widths={[480, 800, 1200, 2000]} /></span>}
+<style is:global>
+  .plate { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 50%; isolation: isolate; }
+  .plate.board { border-radius: 50% 50% 50% 0; }
+  .plate picture { display: block; height: 100%; }
+  .plate img { width: 100%; height: 100%; object-fit: cover; scale: var(--z, 1); object-position: var(--pos, 50% 50%); }
+</style>

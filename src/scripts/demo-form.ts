@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Formularios de las empresas ficticias: validan de verdad, pero no envían nada.
  * Marca el formulario con data-demo-form y añade un [data-form-result] vacío.
@@ -34,10 +35,10 @@ export function validate(field: HTMLInputElement | HTMLTextAreaElement | HTMLSel
 
 function message(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement): string {
   const v = field.validity;
-  if (v.valueMissing) return field.dataset.required ?? 'Completa este campo.';
-  if (v.typeMismatch) return 'Escribe un correo con este formato: nombre@dominio.com';
-  if (v.tooShort) return 'Cuéntanos un poco más.';
-  return 'Revisa este campo.';
+  if (v.valueMissing) return field.dataset.required ?? t('Completa este campo.');
+  if (v.typeMismatch) return t('Escribe un correo con este formato: nombre@dominio.com');
+  if (v.tooShort) return t('Cuéntanos un poco más.');
+  return v.customError ? field.validationMessage : t('Revisa este campo.');
 }
 
 export function wireValidation(form: HTMLFormElement) {
@@ -66,7 +67,7 @@ document.querySelectorAll<HTMLFormElement>('[data-demo-form]').forEach((form) =>
     const bad = firstInvalid(form);
     if (bad) { result.hidden = true; bad.focus(); return; }
     result.hidden = false;
-    result.textContent = 'El formulario funciona. Es una demostración, así que tus datos no han salido de este navegador.';
+    result.textContent = t('El formulario funciona. Es una demostración, así que tus datos no han salido de este navegador.');
     result.focus();
     form.reset();
   });

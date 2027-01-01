@@ -1,0 +1,81 @@
+---
+import Layout from '@/demos/restaurantes/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import Plate from '@/components/demo/Plate.astro';
+import { dishes, price } from '@/data/restaurantes/menu';
+import { url } from '@/lib/url';
+const root = url('/restaurantes/premium/');
+const wheel = ['tomates-asados', 'alcachofas-y-jamon', 'berenjena-y-romesco', 'pulpo-y-patata', 'lubina-e-hinojo', 'arroz-y-gamba-roja', 'cordero-al-sarmiento', 'bizcocho-de-aceite', 'chocolate-e-higos'].map((id) => dishes.find((d) => d.id === id)!);
+const acts = [
+  ['restaurantes/brasas', 'Once de la mañana', 'Se enciende la encina. Durante dos horas nadie cocina: solo se mira el fuego hasta que deja de tener prisa.'],
+  ['restaurantes/manos', 'Una de la tarde', 'Las brasas ya hablan. Cada pieza encuentra su sitio en la parrilla y las manos hacen el resto.'],
+  ['restaurantes/aceite', 'Ocho de la tarde', 'El último gesto es siempre el mismo: un hilo de aceite nuevo sobre el plato caliente.'],
+  ['restaurantes/terraza', 'Medianoche', 'Quedan rescoldos, media botella y una conversación que nadie quiere terminar.'],
+] as const;
+---
+<Layout over title="Una noche junto al fuego" description="Demostración Premium de Brasa & Olivo: una experiencia gastronómica inmersiva con carta giratoria, menú degustación a medida y plano de mesas. Todo es ficticio.">
+  <section class="hero" aria-labelledby="t">
+    <Pic name="restaurantes/brasas" sizes="100vw" eager />
+    <canvas data-embers aria-hidden="true"></canvas>
+    <div class="hero-text"><h1 id="t">Acércate al fuego</h1><p>Una cena de brasa, aceite y tiempo.</p><a class="btn" href={`${root}reserva/`}>Elegir mesa</a></div>
+  </section>
+
+  <section class="story" data-story aria-label="Un día de fuego">
+    <div class="story-pics" aria-hidden="true">{acts.map(([img], i) => <Pic name={img} sizes="100vw" alt="" class={i ? '' : 'on'} />)}</div>
+    <ol role="list">{acts.map(([, h, x]) => <li data-act><h2>{h}</h2><p>{x}</p></li>)}</ol>
+  </section>
+
+  <section class="wheel" data-wheel aria-labelledby="w-t" aria-roledescription="carrusel" tabindex="-1">
+    <h2 id="w-t">Haz girar la mesa</h2>
+    <div class="stage" data-stage>{wheel.map((d, i) => <div class="w-plate" style={`--i:${i}`} data-plate><Plate dish={d} sizes="(max-width: 48rem) 82vw, 46vw" alt="" /></div>)}</div>
+    <div class="w-info">{wheel.map((d, i) => <article data-info hidden={i > 0}><h3>{d.name}</h3><p>{d.story}</p><dl><div><dt>Fuego</dt><dd>{d.fire}</dd></div><div><dt>Aceite</dt><dd>{d.oil}</dd></div><div><dt>Precio</dt><dd>{price(d.price)}</dd></div></dl></article>)}</div>
+    <div class="w-nav"><button type="button" data-turn="-1" aria-label="Plato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a9 9 0 0 0-16-1M4 7v7h7" /></svg></button><div class="w-dots">{wheel.map((d, i) => <button type="button" data-to={i} aria-label={d.name} aria-current={i === 0 ? 'true' : undefined}></button>)}</div><button type="button" data-turn="1" aria-label="Plato siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a9 9 0 0 1 16-1m0-7v7h-7" /></svg></button></div>
+    <p class="sr-only" role="status" data-live></p>
+  </section>
+
+  <section class="two">
+    <a href={`${root}degustacion/`}><Pic name="restaurantes/arroz" sizes="(max-width: 48rem) 100vw, 50vw" /><span><strong>Compón tu degustación</strong>Elige los pases, las preferencias y el maridaje.</span></a>
+    <a href={`${root}reserva/`}><Pic name="restaurantes/sala" sizes="(max-width: 48rem) 100vw, 50vw" /><span><strong>Elige tu mesa en el plano</strong>Junto al olivo, frente a la parrilla o bajo los árboles.</span></a>
+  </section>
+</Layout>
+<script>
+  import { t } from '@/scripts/i18n';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Pavesas: pocas, lentas y solo mientras la portada está a la vista.
+  const cv = document.querySelector<HTMLCanvasElement>('[data-embers]')!; const g = cv.getContext('2d');
+  if (g && !calm) {
+    let w = 0, h = 0, on = true, raf = 0; const dpr = Math.min(1.5, devicePixelRatio);
+    const size = () => { w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const born = (p: number[], any = false) => { p[0] = w * (.52 + Math.random() * .34); p[1] = h * (any ? Math.random() * .7 : .66); p[2] = .25 + Math.random() * .7; p[3] = Math.random() * 6.3; p[4] = .6 + Math.random() * 1.5; return p; };
+    size(); const ps = Array.from({ length: 46 }, () => born([], true));
+    const draw = () => {
+      g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+      for (const p of ps) { p[1]! -= p[2]!; p[0]! += Math.sin(p[3]! + p[1]! / 45) * .45; const life = p[1]! / (h * .66); if (life < .04) born(p); g.globalAlpha = Math.max(0, Math.min(1, life * 1.3)) * .85; g.fillStyle = life > .55 ? '#ffb45a' : '#e5622a'; g.beginPath(); g.arc(p[0]!, p[1]!, p[4]!, 0, 6.3); g.fill(); }
+      raf = on ? requestAnimationFrame(draw) : 0;
+    };
+    new ResizeObserver(size).observe(cv);
+    new IntersectionObserver(([e]) => { on = e!.isIntersecting; if (on && !raf) draw(); }).observe(cv);
+  }
+  // Relato: la fotografía de fondo sigue al texto que se está leyendo.
+  const story = document.querySelector('[data-story]')!; const pics = [...story.querySelectorAll('picture')]; const acts = [...story.querySelectorAll('[data-act]')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const i = acts.indexOf(e.target); pics.forEach((p, k) => p.classList.toggle('on', k === i)); pics[i + 1]?.querySelector('img')?.setAttribute('loading', 'eager'); } }), { rootMargin: '-45% 0px -45%' });
+  acts.forEach((a) => io.observe(a));
+  // Carta giratoria.
+  const wheel = document.querySelector<HTMLElement>('[data-wheel]')!; const stage = wheel.querySelector<HTMLElement>('[data-stage]')!;
+  const infos = [...wheel.querySelectorAll<HTMLElement>('[data-info]')]; const plates = [...wheel.querySelectorAll<HTMLElement>('[data-plate]')]; const dots = [...wheel.querySelectorAll<HTMLElement>('[data-to]')]; let at = 0;
+  const go = (i: number, say = true) => {
+    at = Math.max(0, Math.min(infos.length - 1, i)); stage.style.setProperty('--at', String(at));
+    infos.forEach((x, k) => (x.hidden = k !== at)); plates.forEach((p, k) => { p.classList.toggle('far', Math.abs(k - at) > 1); if (Math.abs(k - at) < 3) p.querySelector('img')!.loading = 'eager'; });
+    dots.forEach((d, k) => (k === at ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    wheel.querySelector<HTMLButtonElement>('[data-turn="-1"]')!.disabled = at === 0; wheel.querySelector<HTMLButtonElement>('[data-turn="1"]')!.disabled = at === infos.length - 1;
+    if (say) wheel.querySelector('[data-live]')!.textContent = `${infos[at]!.querySelector('h3')!.textContent}, ${t('{a} de {b}', { a: at + 1, b: infos.length })}`;
+  };
+  wheel.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-turn], [data-to]'); if (b) go(b.dataset.to ? Number(b.dataset.to) : at + Number(b.dataset.turn)); });
+  wheel.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); });
+  let x0: number | null = null;
+  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
+  stage.addEventListener('pointermove', (e) => { if (x0 !== null) stage.style.setProperty('--at', String(at - Math.max(-1, Math.min(1, (e.clientX - x0) / stage.clientWidth * 1.6)))); });
+  const end = (e: PointerEvent) => { if (x0 === null) return; const d = (e.clientX - x0) / stage.clientWidth; x0 = null; stage.classList.remove('drag'); go(at + (d < -.12 ? 1 : d > .12 ? -1 : 0), Math.abs(d) > .12); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  go(0, false);
+</script>

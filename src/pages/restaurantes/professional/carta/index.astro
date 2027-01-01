@@ -1,0 +1,51 @@
+---
+import Layout from '@/demos/restaurantes/professional/Layout.astro';
+import Plate from '@/components/demo/Plate.astro';
+import { allergens, courses, byCourse, price } from '@/data/restaurantes/menu';
+import { url } from '@/lib/url';
+const root = url('/restaurantes/professional/carta/');
+---
+<Layout active="carta/" title="Carta" description="Carta completa de Brasa & Olivo con buscador de platos y filtros por preferencia alimentaria y alérgenos. Datos demostrativos.">
+  <div class="wrap page-head"><h1>La carta</h1><p>Busca un plato o quita de la vista lo que no puedas comer.</p></div>
+  <div class="wrap menu-grid" data-carta>
+    <form class="filters" aria-label="Filtrar la carta" role="search">
+      <p><label for="f-q">Buscar plato o ingrediente</label><input id="f-q" type="search" name="q" autocomplete="off" /></p>
+      <details open data-filters><summary>Filtros</summary>
+        <fieldset><legend>Preferencia</legend>{[['vegetariano', 'Vegetariano'], ['vegano', 'Vegano']].map(([v, l]) => <label class="chk"><input type="checkbox" name="diet" value={v} />{l}</label>)}</fieldset>
+        <fieldset><legend>Ocultar platos con</legend>{Object.entries(allergens).map(([v, l]) => <label class="chk"><input type="checkbox" name="sin" value={v} />{l}</label>)}</fieldset>
+      </details>
+      <p class="count" role="status" data-count></p><button type="reset" class="link">Quitar filtros</button>
+      <p class="small">Los alérgenos de esta carta son ficticios y solo sirven de demostración. No los uses como información alimentaria.</p>
+    </form>
+    <div>
+      {courses.map((k) => <section aria-labelledby={`c-${k.id}`} data-course><h2 id={`c-${k.id}`}>{k.name}</h2><ul role="list">{byCourse(k.id).map((d) => (
+        <li data-dish data-diet={d.diet.join(' ')} data-has={d.allergens.join(' ')}><a href={`${root}${d.id}/`}>
+          {d.img ? <Plate dish={d} sizes="9rem" alt="" /> : <span class="plate none" aria-hidden="true"></span>}
+          <span class="d-text"><strong>{d.name}</strong><span>{d.text}</span><span class="tags">{d.diet.includes('vegano') ? 'Vegano' : d.diet.length ? 'Vegetariano' : ''}</span></span><span class="price">{price(d.price)}</span></a></li>))}</ul></section>)}
+      <div class="empty" data-empty hidden><h2>Ningún plato coincide</h2><p>Prueba con otra palabra o quita algún filtro.</p></div>
+    </div>
+  </div>
+</Layout>
+<script>
+  import { t } from '@/scripts/i18n';
+  const root = document.querySelector<HTMLElement>('[data-carta]')!;
+  const form = root.querySelector('form')!;
+  const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const items = [...root.querySelectorAll<HTMLElement>('[data-dish]')].map((el) => ({ el, text: fold(el.textContent!) }));
+  const apply = () => {
+    const f = new FormData(form); const q = fold(String(f.get('q'))).split(/\s+/).filter(Boolean); const diet = f.getAll('diet') as string[]; const sin = f.getAll('sin') as string[];
+    let n = 0;
+    for (const { el, text } of items) {
+      const has = el.dataset.has!.split(' '); const di = el.dataset.diet!.split(' ');
+      const ok = q.every((w) => text.includes(w)) && diet.every((d) => di.includes(d)) && !sin.some((a) => has.includes(a));
+      el.hidden = !ok; if (ok) n++;
+    }
+    root.querySelectorAll<HTMLElement>('[data-course]').forEach((s) => (s.hidden = !s.querySelector('[data-dish]:not([hidden])')));
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+    root.querySelector('[data-count]')!.textContent = n === 1 ? t('1 plato') : t('{n} platos', { n });
+  };
+  form.addEventListener('input', apply); form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('reset', () => setTimeout(apply));
+  if (matchMedia('(max-width: 60rem)').matches) root.querySelector<HTMLDetailsElement>('[data-filters]')!.open = false;
+  apply();
+</script>

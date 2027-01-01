@@ -1,0 +1,21 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/BrasaLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import { company as c, demoNotice } from '@/data/restaurantes/company';
+import { url } from '@/lib/url';
+import '@/styles/fonts-brasa.css';
+import './premium.css';
+import font from '@fontsource/yeseva-one/files/yeseva-one-latin-400-normal.woff2?url';
+interface Props { title: string; description: string; active?: string; over?: boolean }
+const { title, description, active, over } = Astro.props;
+const root = url('/restaurantes/premium/');
+---
+<DemoLayout sector="restaurantes" level="premium" siteName={c.name} icon="/marcas/brasa.svg" themeColor="#171c10" preloadFonts={[font]} title={`${title} | Brasa & Olivo, demostración Premium`} description={description}>
+  <header class:list={['top', { over }]}>
+    <a class="brand" href={root} aria-label="Brasa & Olivo, inicio"><Logo /></a>
+    <nav aria-label="Principal"><a href={`${root}degustacion/`} aria-current={active === 'degustacion' ? 'page' : undefined}>Tu degustación</a><a href={`${root}reserva/`} aria-current={active === 'reserva' ? 'page' : undefined}>Reservar</a><LangLink /></nav>
+  </header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><Logo /><p>{c.contact.address}<br />{c.contact.phone}, {c.contact.email}</p><p>{demoNotice}</p></footer>
+</DemoLayout>

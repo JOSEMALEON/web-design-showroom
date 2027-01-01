@@ -1,0 +1,28 @@
+---
+import Layout from '@/demos/restaurantes/professional/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { company as c } from '@/data/restaurantes/company';
+const shots = ['restaurantes/manos', 'restaurantes/brasas', 'restaurantes/terraza', 'restaurantes/aceite', 'restaurantes/pan', 'restaurantes/sala'] as const;
+---
+<Layout active="la-casa/" title="La casa" description="El equipo, la filosofía y la sala de Brasa & Olivo, un restaurante ficticio construido alrededor de un olivo centenario.">
+  <div class="wrap page-head"><h1>Catorce personas y un fuego</h1><p>Abrimos la cocina a la sala para que se vea todo: la leña, las manos y las prisas.</p></div>
+  <section class="wrap team" aria-labelledby="e-t"><Pic name="restaurantes/manos" sizes="(max-width: 60rem) 100vw, 50vw" eager /><div><h2 id="e-t">Quién está detrás</h2><ul role="list">{c.team.map((m) => <li><strong><span>{m.role}</span><span class="n">{m.people}</span></strong><p>{m.text}</p></li>)}</ul></div></section>
+  <section class="ideas" aria-labelledby="i-t"><div class="wrap"><h2 id="i-t">Cómo pensamos la cocina</h2><Pic name="restaurantes/brasas" sizes="(max-width: 60rem) 100vw, 45vw" /><dl>{c.philosophy.map((p) => <div data-in><dt>{p.title}</dt><dd>{p.text}</dd></div>)}</dl></div></section>
+  <section class="sec wrap" aria-labelledby="g-t"><h2 id="g-t">Un día en la casa</h2>
+    <div class="gal" data-gal>{shots.map((s, i) => <button type="button" data-i={i} aria-label="Ampliar fotografía"><Pic name={s} sizes="(max-width: 48rem) 100vw, 50vw" /></button>)}</div>
+    <dialog class="big-pic" aria-label="Galería"><button type="button" data-x aria-label="Cerrar">×</button><div data-slot></div><p><button type="button" data-go="-1" aria-label="Anterior">‹</button><span data-pos></span><button type="button" data-go="1" aria-label="Siguiente">›</button></p></dialog>
+  </section>
+</Layout>
+<script>
+  const gal = document.querySelector<HTMLElement>('[data-gal]')!; const dlg = document.querySelector<HTMLDialogElement>('.big-pic')!;
+  const all = [...gal.querySelectorAll('button')]; let at = 0;
+  const show = (i: number) => {
+    at = (i + all.length) % all.length; const pic = all[at]!.querySelector('picture')!.cloneNode(true) as HTMLElement;
+    pic.querySelectorAll('source, img').forEach((n) => n.setAttribute('sizes', '100vw')); pic.querySelector('img')!.loading = 'eager';
+    dlg.querySelector('[data-slot]')!.replaceChildren(pic); dlg.querySelector('[data-pos]')!.textContent = `${at + 1} / ${all.length}`;
+  };
+  gal.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (b) { show(all.indexOf(b)); dlg.showModal(); } });
+  dlg.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (e.target === dlg || b?.hasAttribute('data-x')) dlg.close(); else if (b?.dataset.go) show(at + Number(b.dataset.go)); });
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+  let x = 0; dlg.addEventListener('pointerdown', (e) => (x = e.clientX)); dlg.addEventListener('pointerup', (e) => { if (Math.abs(e.clientX - x) > 50) show(at + (e.clientX < x ? 1 : -1)); });
+</script>

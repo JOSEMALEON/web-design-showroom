@@ -1,0 +1,9 @@
+---
+/** Hoja de olivo que es a la vez una llama, con el nombre al lado. */
+interface Props { mark?: boolean }
+---
+<span class="bo-logo"><svg viewBox="0 0 48 64" fill="currentColor" aria-hidden="true"><path d="M25 1C37 13 45 25 45 39c0 13-8 21-19 24V34l9-10-9 5V1Z" /><path d="M22 63C11 60 3 52 3 40c0-9 5-16 11-23 1 6 3 10 8 13v9l-8-5 8 10Z" /></svg>{!Astro.props.mark && <span>Brasa &amp; Olivo</span>}</span>
+<style is:global>
+  .bo-logo { display: inline-flex; align-items: center; gap: .55em; font-family: 'Yeseva One', 'Yeseva Fallback', serif; white-space: nowrap; line-height: 1; }
+  .bo-logo svg { height: 1.5em; width: auto; flex: none; }
+</style>

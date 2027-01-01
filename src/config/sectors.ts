@@ -6,6 +6,7 @@
  */
 import type { LevelId } from './levels';
 import { company as arquitectura } from '@/data/arquitectura/company';
+import { company as restaurantes } from '@/data/restaurantes/company';
 
 export interface Sector {
   id: string;
@@ -23,6 +24,13 @@ export const sectors: Sector[] = [
     name: 'Arquitectura e interiorismo',
     company: arquitectura.name,
     description: 'un estudio de arquitectura e interiorismo',
+    available: ['essential', 'professional', 'premium'],
+  },
+  {
+    id: 'restaurantes',
+    name: 'Restaurantes',
+    company: restaurantes.name,
+    description: 'un restaurante mediterráneo de brasa',
     available: ['essential', 'professional', 'premium'],
   },
 ];

@@ -1,0 +1,81 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import Logo from '@/components/demo/BrasaLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import { company as c, demoNotice, slots } from '@/data/restaurantes/company';
+import { courses, byCourse, price } from '@/data/restaurantes/menu';
+import '@/styles/fonts-brasa.css';
+import '@/demos/restaurantes/essential/essential.css';
+import font from '@fontsource/yeseva-one/files/yeseva-one-latin-400-normal.woff2?url';
+const links = [['#carta', 'Carta'], ['#la-casa', 'La casa'], ['#visita', 'Horario y lugar']] as const;
+---
+<DemoLayout sector="restaurantes" level="essential" siteName={c.name} icon="/marcas/brasa.svg" themeColor="#2e3a1f" preloadFonts={[font]}
+  title="Brasa & Olivo, cocina mediterránea de brasa. Demostración Essential"
+  description="Demostración Essential: la web de una sola página de Brasa & Olivo, un restaurante ficticio de cocina mediterránea de brasa, con carta, horario y reserva simulada.">
+  <header class="top"><div class="wrap">
+    <a class="brand" href="#contenido" aria-label="Brasa & Olivo, inicio"><Logo /></a>
+    <nav aria-label="Principal">{links.map(([h, l]) => <a href={h}>{l}</a>)}</nav>
+    <LangLink class="lang" /><a class="btn" href="#reservar">Reservar</a>
+  </div></header>
+  <main id="contenido">
+    <section class="hero" aria-labelledby="t">
+      <Pic name="restaurantes/brasas" sizes="100vw" eager />
+      <div class="wrap"><h1 id="t">{c.claim}</h1><p>{c.intro}</p><div class="acts"><a class="btn" href="#reservar">Reservar mesa</a><a class="btn ghost" href="#carta">Ver la carta</a></div></div>
+    </section>
+
+    <section id="carta" class="carta wrap" aria-labelledby="carta-t">
+      <div class="carta-head"><h2 id="carta-t">Carta de invierno</h2><p>Precios por plato, IVA incluido. Pregunta en sala por la pizarra del día.</p></div>
+      <div class="cols">
+        {courses.map((k) => <section class="course" aria-labelledby={`c-${k.id}`}><h3 id={`c-${k.id}`}>{k.name}</h3>
+          <dl>{byCourse(k.id).map((d) => <div><dt>{d.name}</dt><dd class="p">{price(d.price)}</dd><dd class="d">{d.text}</dd></div>)}</dl></section>)}
+      </div>
+    </section>
+    <div class="strip">{(['tomate', 'cordero', 'berenjena', 'bizcocho'] as const).map((n) => <Pic name={`restaurantes/${n}`} sizes="(max-width: 40rem) 50vw, 25vw" widths={[360, 640, 960]} />)}</div>
+
+    <section id="la-casa" class="casa" aria-labelledby="casa-t"><div class="wrap">
+      <Pic name="restaurantes/sala" sizes="(max-width: 60rem) 100vw, 60vw" />
+      <div><h2 id="casa-t">Una sala alrededor de un olivo</h2><p>El árbol estaba aquí antes que nosotros. Pusimos las mesas a su alrededor, la cocina a la vista y una terraza para cuando refresca la tarde.</p>
+        <ul>{c.philosophy.map((p) => <li><strong>{p.title}.</strong> {p.text}</li>)}</ul></div>
+    </div></section>
+
+    <section id="reservar" class="res wrap" aria-labelledby="res-t">
+      <div><h2 id="res-t">Reserva tu mesa</h2><p>Elige día y hora. Preparamos el mensaje de WhatsApp para que veas cómo lo recibiría el restaurante.</p>
+        <p class="demo">Es una demostración: no se envía ningún mensaje ni se reserva ninguna mesa.</p></div>
+      <form data-wa>
+        <p data-field><label for="r-dia">Día</label><input id="r-dia" name="dia" type="date" required data-required="Elige un día." /></p>
+        <p data-field><label for="r-hora">Hora</label><select id="r-hora" name="hora" required data-required="Elige una hora."><option value="">Elige</option>{[...slots.lunch, ...slots.dinner].map((h) => <option>{h}</option>)}</select></p>
+        <p data-field><label for="r-n">Comensales</label><select id="r-n" name="comensales">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option selected={n === 2}>{n}</option>)}</select></p>
+        <p data-field><label for="r-nom">Nombre</label><input id="r-nom" name="nombre" required data-required="Dinos a nombre de quién." autocomplete="off" /></p>
+        <button class="btn">Preparar mensaje</button>
+        <div class="wa" data-result tabindex="-1" hidden><p class="bubble" data-msg></p><p>Así le llegaría al restaurante. No se ha enviado nada.</p></div>
+      </form>
+    </section>
+
+    <section id="visita" class="visita" aria-labelledby="v-t"><div class="wrap">
+      <div><h2 id="v-t">Ven a vernos</h2><p>{c.contact.address}</p><p>{c.contact.phone}<br />{c.contact.email}</p></div>
+      <dl>{c.hours.map((h) => <div><dt>{h.days}</dt><dd>{h.time}</dd></div>)}</dl>
+      <Pic name="restaurantes/terraza" sizes="(max-width: 60rem) 100vw, 40vw" />
+    </div></section>
+  </main>
+  <footer class="foot"><div class="wrap"><Logo /><p>{demoNotice}</p></div></footer>
+</DemoLayout>
+<script>
+  import { wireValidation, firstInvalid } from '@/scripts/demo-form';
+  import { t, longDate } from '@/scripts/i18n';
+  const f = document.querySelector<HTMLFormElement>('[data-wa]')!;
+  const day = f.elements.namedItem('dia') as HTMLInputElement;
+  const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  day.min = iso(new Date());
+  day.addEventListener('input', () => day.setCustomValidity(day.value && new Date(`${day.value}T12:00`).getDay() === 1 ? t('Los lunes cerramos. Elige otro día.') : ''));
+  wireValidation(f);
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const box = f.querySelector<HTMLElement>('[data-result]')!;
+    const bad = firstInvalid(f);
+    if (bad) { box.hidden = true; bad.focus(); return; }
+    const v = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    box.querySelector('[data-msg]')!.textContent = t('Hola, me gustaría reservar mesa para {n} el {dia} a las {hora}, a nombre de {nombre}. Gracias.', { n: v.comensales!, dia: longDate(v.dia!), hora: v.hora!, nombre: v.nombre! });
+    box.hidden = false; box.focus();
+  });
+</script>
