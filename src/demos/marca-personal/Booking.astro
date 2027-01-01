@@ -1,0 +1,34 @@
+---
+/** Agenda simulada: los días salen del calendario real de quien visita y las horas libres se inventan. */
+import { services } from '@/data/marca-personal/elena';
+---
+<section class="book" id="agenda" aria-labelledby="b-t"><div class="b-h"><h2 id="b-t">Elige cuándo hablamos</h2><p>La primera consulta dura unos cuarenta minutos. Esta agenda es una demostración: no se reserva ni se envía nada.</p></div>
+  <form data-book novalidate><noscript><p>La agenda necesita JavaScript. Puedes usar el formulario de contacto.</p></noscript>
+    <fieldset class="days"><legend>Día</legend><div class="wk" aria-hidden="true">{['lun', 'mar', 'mié', 'jue', 'vie'].map((d) => <span>{d}</span>)}</div><div data-days></div></fieldset>
+    <fieldset class="hours"><legend>Hora</legend><p data-hint>Primero elige un día.</p><div data-hours></div><p class="field-error" data-slot-error role="alert"></p></fieldset>
+    <div class="data"><div data-field><label for="b-s">Sobre qué quieres hablar</label><select id="b-s" name="tema">{services.map((s) => <option value={s.id}>{s.name}</option>)}<option value="nose">Todavía no lo sé</option></select></div>
+      <fieldset class="how"><legend>Cómo</legend>{['Videollamada', 'En persona, en Madrid'].map((l, i) => <label><input type="radio" name="modo" value={l} checked={!i} /><span>{l}</span></label>)}</fieldset>
+      <div data-field><label for="b-n">Nombre</label><input id="b-n" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div><div data-field><label for="b-e">Correo electrónico</label><input id="b-e" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo." /></div>
+      <button class="btn" type="submit">Confirmar consulta de prueba</button></div>
+  </form>
+  <div class="ticket" data-ticket tabindex="-1" role="status" hidden><h3>Consulta de prueba confirmada</h3><p class="when" data-when></p><p data-what></p><p>En una web real recibirías un correo con los detalles. Aquí no se ha guardado ni enviado nada.</p><button type="button" class="link" data-again>Cambiar día u hora</button></div>
+</section>
+<script>
+  import { dayISO, hash } from '@/scripts/slots'; import { firstInvalid, wireValidation } from '@/scripts/demo-form'; import { t, locale, longDate } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  const f = document.querySelector<HTMLFormElement>('[data-book]')!; const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(`#agenda ${s}`)!; wireValidation(f);
+  const radio = (name: string, value: string, label: string, aria: string, off: boolean) => { const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span'); i.type = 'radio'; i.name = name; i.value = value; i.disabled = off; i.setAttribute('aria-label', off ? t('{d}, completo', { d: aria }) : aria); s.textContent = label; l.append(i, s); return l; };
+  const hours = ['09:30', '10:30', '12:00', '13:00', '16:00', '17:30', '19:00']; const open = (d: string) => hours.filter((h) => hash(`${d} ${h}`) > .45);
+  /* Tres semanas completas desde mañana, de lunes a viernes. */
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); const first = dayISO(d); d.setDate(d.getDate() - (d.getDay() - 1));
+  for (let i = 0; i < 15; i++) { const iso = dayISO(d); const txt = new Intl.DateTimeFormat(locale, i === 0 || d.getDate() < 4 && d.getDay() === 1 || d.getDate() === 1 ? { day: 'numeric', month: 'short' } : { day: 'numeric' }).format(d); q('[data-days]').append(radio('dia', iso, txt, longDate(iso), iso < first || !open(iso).length)); d.setDate(d.getDate() + (d.getDay() === 5 ? 3 : 1)); }
+  const err = q('[data-slot-error]');
+  f.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'dia') { q('[data-hint]').textContent = longDate(i.value); q('[data-hours]').replaceChildren(...hours.map((h) => radio('hora', h, h, h, !open(i.value).includes(h)))); } if (i.name === 'dia' || i.name === 'hora') err.textContent = ''; });
+  f.addEventListener('submit', (e) => {
+    e.preventDefault(); const v = new FormData(f), day = v.get('dia') as string | null, hour = v.get('hora') as string | null; const bad = firstInvalid(f); err.textContent = !day ? t('Elige un día para continuar.') : !hour ? t('Elige una hora para continuar.') : '';
+    if (!day || !hour) { f.querySelector<HTMLInputElement>(`[name=${day ? 'hora' : 'dia'}]:not(:disabled)`)?.focus(); return; } if (bad) { bad.focus(); return; }
+    q('[data-when]').textContent = t('{d}, a las {h}', { d: longDate(day), h: hour }); const mode = f.querySelector<HTMLInputElement>('[name=modo]:checked')!.nextElementSibling!.textContent!; q('[data-what]').textContent = `${v.get('nombre')}. ${(f.elements.namedItem('tema') as HTMLSelectElement).selectedOptions[0]!.textContent}. ${mode}.`; f.hidden = true; q('[data-ticket]').hidden = false; q('[data-ticket]').focus(); track('demo_action', { sector: 'marca-personal', action: 'agenda' });
+  });
+  q('[data-again]').addEventListener('click', () => { q('[data-ticket]').hidden = true; f.hidden = false; f.querySelector<HTMLInputElement>('[name=dia]:checked')!.focus(); });
+  /* Los botones de cada servicio dejan el tema elegido. */
+  document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLElement>('[data-topic]'); if (a) (f.elements.namedItem('tema') as HTMLSelectElement).value = a.dataset.topic!; });
+</script>

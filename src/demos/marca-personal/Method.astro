@@ -1,0 +1,16 @@
+---
+/** El método contado con su propia herramienta: una biografía floja que se corrige fase a fase. */
+import { method } from '@/data/marca-personal/elena';
+---
+<section class="method" id="metodo" aria-labelledby="m-t" data-method data-at="0"><div class="m-h"><h2 id="m-t">Mira cómo cambia un texto</h2><p>La misma biografía de una asesora financiera, en las cinco fases de mi trabajo.</p></div>
+  <div class="m-b"><ol class="steps" role="list">{method.map((m, i) => <li><button type="button" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="hoja"><span class="num">{i + 1}</span><span><strong>{m.name}</strong><span class="d">{m.text}</span></span></button></li>)}</ol>
+    <div class="sheet" id="hoja" role="region" aria-label="Biografía corregida"><div class="draft" data-draft><p>Soy una profesional <span class="weak">apasionada</span> con más de <span class="keep">veinte años de experiencia</span> en el sector financiero, <span class="weak">orientada a resultados</span> y con <span class="weak">gran capacidad de trabajo en equipo</span>.</p></div>
+      <div class="final" data-final hidden><p>Ayudo a empresas familiares a entender sus cuentas. Llevo veinte años sentándome en sus cocinas, no en sus salas de juntas. <span class="add" data-add hidden>Cada mes lo cuento en una carta que cabe en una página.</span></p></div>
+      <div class="notes"><div aria-live="polite">{method.map((m, i) => <p data-n={i} hidden={i > 0}>{m.note}</p>)}</div><button type="button" class="link" data-next-step>Siguiente fase</button></div></div></div></section>
+<script>
+  import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-method]')!; const q = (s: string) => r.querySelector<HTMLElement>(s)!;
+  const go = (i: number) => { r.dataset.at = String(i); r.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.step! === i))); q('[data-draft]').hidden = i > 2; q('[data-final]').hidden = i < 3; q('[data-add]').hidden = i < 4; r.querySelectorAll<HTMLElement>('[data-n]').forEach((n) => (n.hidden = +n.dataset.n! !== i)); q('[data-next-step]').textContent = i < 4 ? t('Siguiente fase') : t('Volver al borrador'); };
+  r.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-step]'); if (b) go(+b.dataset.step!); });
+  q('[data-next-step]').addEventListener('click', () => go((+r.dataset.at! + 1) % 5));
+</script>
