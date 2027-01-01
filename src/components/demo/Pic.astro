@@ -1,0 +1,10 @@
+---
+/** Imagen adaptable (AVIF y WebP) de cualquier sector. Textos alternativos: src/data/images.ts */
+import { Picture } from 'astro:assets';
+import { picture, type PicKey } from '@/data/images';
+interface Props { name: PicKey; sizes: string; widths?: number[]; eager?: boolean; alt?: string; class?: string; style?: string }
+const { name, sizes, widths = [360, 640, 960, 1440, 2000], eager = false, alt, class: cls, style } = Astro.props;
+const { src, alt: defaultAlt } = picture(name);
+---
+<Picture src={src} alt={alt ?? defaultAlt} formats={['avif']} fallbackFormat="webp" quality={60} widths={widths.filter((w) => w <= src.width)} sizes={sizes}
+  loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" pictureAttributes={{ class: cls, style }} />

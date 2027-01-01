@@ -1,0 +1,22 @@
+---
+import Layout from '@/demos/tiendas/premium/Layout.astro';
+import Photos from '@/components/demo/Photos.astro';
+import Options from '@/components/demo/Options.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { products, product, eur, type Product } from '@/data/tiendas/products';
+import { collections } from '@/data/tiendas/premium';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => products.map((p) => ({ params: { slug: p.id }, props: { p } }));
+const { p } = Astro.props as { p: Product }; const root = url('/tiendas/premium/'); const inC = collections.find((c) => c.spots.some((s) => s.id === p.id));
+---
+<Layout title={p.name} description={`${p.text} Ficha editorial de un producto ficticio de NÓRDIK.`}>
+  <article class="solo" data-item={p.id}><div class="so-p"><button type="button" class="mag" data-mag aria-pressed="false"><span class="sr-only">Ampliar la fotografía</span><Photos p={p} sizes="100vw" /></button><h1>{p.name}</h1></div>
+    <div class="so-i"><div><p class="lead">{p.text}</p><p>{p.detail}</p><dl><div><dt>Medidas</dt><dd>{p.size}</dd></div><div><dt>Cuidado</dt><dd>{p.care}</dd></div></dl><label class="cmp"><input type="checkbox" data-cmp value={p.id} />Añadir al comparador</label></div><form data-buy><p class="big" data-price>{eur(p.price)}</p><Options p={p} />{p.id === 'butaca-fjell' && <a href={`${root}configurador/`}>Hazla a medida con seis telas y cuatro maderas</a>}</form></div></article>
+  {inC && <a class="from" href={`${root}colecciones/${inC.id}/`}><Pic name={inC.scene} sizes="100vw" /><span><strong>{inC.name}</strong><span>Ver la pieza en su escena</span></span></a>}
+  <section class="all" aria-labelledby="a-t"><h2 id="a-t">Combina con</h2><div class="shelf"><ul role="list">{p.goes.map(product).map((x) => <li><a href={`${root}producto/${x.id}/`}><Pic name={x.img} sizes="(max-width: 52rem) 60vw, 33vw" widths={[360, 640, 960]} /><strong>{x.name}</strong><span>{eur(x.price)}</span></a></li>)}</ul></div></section>
+</Layout>
+<script>
+  import { cart, catalog, openCart } from '@/scripts/tiendas/premium'; import { wireOptions } from '@/scripts/tiendas/options';
+  const root = document.querySelector<HTMLElement>('[data-item]')!; const p = catalog.get(root.dataset.item!)!; const form = root.querySelector<HTMLFormElement>('[data-buy]')!; const picked = wireOptions(form, p, root.querySelector('[data-photos]')!); form.addEventListener('submit', (e) => { e.preventDefault(); cart.add({ id: p.id, opts: picked(), qty: Number(new FormData(form).get('qty')) }); openCart(); });
+  const m = root.querySelector<HTMLElement>('[data-mag]')!; const at = (e: PointerEvent | MouseEvent) => { const r = m.getBoundingClientRect(); m.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`); m.style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`); }; m.addEventListener('click', (e) => { if (e.detail) at(e); m.setAttribute('aria-pressed', String(m.getAttribute('aria-pressed') !== 'true')); }); m.addEventListener('pointermove', at);
+</script>

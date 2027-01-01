@@ -1,0 +1,23 @@
+---
+import Layout from '@/demos/tiendas/premium/Layout.astro';
+import Chair from '@/demos/tiendas/premium/Chair.astro';
+import { fabrics, woods, backs } from '@/data/tiendas/premium';
+import { eur } from '@/data/tiendas/products';
+const plus = (n: number) => (n ? `+${n / 100} €` : 'Incluido');
+---
+<Layout active="configurador" title="Butaca a medida" description="Configurador de la butaca Fjell: seis telas, cuatro maderas y extras con cambio de color sobre una fotografía real. Producto ficticio.">
+  <section class="conf" data-conf><div class="c-st"><Chair /><div class="zoom-b" role="group" aria-label="Encuadre">{[['', 'Entera'], ['tela', 'Ver la tela'], ['madera', 'Ver la madera']].map(([v, l], i) => <button type="button" data-zoom={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div></div>
+    <form><h1>Butaca Fjell a medida</h1><p class="big" data-c-price>{eur(68900)}</p>
+      <fieldset><legend>Tela: <span data-f-name>{fabrics[0].name}</span></legend><div class="dots">{fabrics.map((f, i) => <label><input type="radio" name="tela" value={f.id} checked={i === 0} data-mix={f.mix} data-page={f.page} data-add={f.add} data-t-name={f.name} data-t-note={f.note} aria-label={`${f.name}, ${plus(f.add)}`} /><span style={`background:${f.mix === '#ffffff' ? '#eceae5' : f.mix}`} /></label>)}</div><p data-f-note>{fabrics[0].note}</p></fieldset>
+      <fieldset><legend>Madera: <span data-w-name>{woods[0].name}</span></legend><div class="dots">{woods.map((w, i) => <label><input type="radio" name="madera" value={w.id} checked={i === 0} data-mix={w.mix} data-add={w.add} data-t-name={w.name} aria-label={`${w.name}, ${plus(w.add)}`} /><span style={`background:${w.dot}`} /></label>)}</div></fieldset>
+      <fieldset><legend>Extras</legend><div class="opts">{backs.map((b, i) => <label><input type="radio" name="extra" value={b.id} checked={i === 0} data-add={b.add} /><span><span>{i ? b.name : 'Sin extras'}</span><small>{b.add ? plus(b.add) : ''}</small></span></label>)}</div></fieldset>
+      <p class="acts"><button class="btn">Añadir al carrito</button><button type="button" class="link" data-share>Copiar enlace a este diseño</button></p><p role="status" data-msg></p><p class="tiny">Es una fotografía coloreada por zonas: el tono real de una tela puede variar en pantalla.</p></form></section>
+</Layout>
+<script>
+  import { cart, openCart } from '@/scripts/tiendas/premium'; import { wireChair } from '@/scripts/tiendas/chair'; import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-conf]')!; const f = r.querySelector('form')!; const url = new URLSearchParams(location.search); for (const k of ['tela', 'madera', 'extra']) { const i = [...f.querySelectorAll<HTMLInputElement>(`[name=${k}]`)].find((x) => x.value === url.get(k)); if (i) i.checked = true; }
+  const c = wireChair(f, r); const q = () => { const [a, b, e] = c.picked(); return `?tela=${a}&madera=${b}&extra=${e}`; }; f.addEventListener('change', () => history.replaceState(null, '', q()));
+  f.addEventListener('submit', (e) => { e.preventDefault(); cart.add({ id: 'butaca-a-medida', opts: c.picked(), qty: 1 }); openCart(); });
+  r.querySelector('[data-share]')!.addEventListener('click', async () => { const m = r.querySelector('[data-msg]')!; try { await navigator.clipboard.writeText(location.origin + location.pathname + q()); m.textContent = t('Enlace copiado.'); } catch { m.textContent = t('No se ha podido copiar. Usa la dirección del navegador.'); } });
+  r.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-zoom]'); if (!b) return; r.querySelectorAll('[data-zoom]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); r.querySelector<HTMLElement>('[data-chair]')!.dataset.z = b.dataset.zoom; });
+</script>

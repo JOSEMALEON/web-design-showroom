@@ -1,0 +1,37 @@
+---
+import Layout from '@/demos/inmobiliarias/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { homes, zones, euros, searchData } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+const root = url('/inmobiliarias/premium/'); const get = (id: string) => homes.find((h) => h.id === id)!;
+const trio = ['casa-del-acantilado', 'principal-del-ensanche', 'masia-de-la-vina'].map(get);
+const dials = [['calm', 'Silencio', 'Vida alrededor', 'Solo los pájaros', 4], ['light', 'Luz', 'Recogida', 'A raudales', 4], ['city', 'Ciudad', 'Lejos', 'En el centro', 3]] as const;
+---
+<Layout over title="Habitar el horizonte" description="Demostración Premium de Áurea Properties: mapa interactivo, recomendador, planos, paseos fotográficos y comparador de viviendas ficticias.">
+  <section class="hero" aria-labelledby="t"><Pic name="inmobiliarias/acantilado" sizes="100vw" eager /><div><h1 id="t">Habitar el horizonte</h1><p>Diez casas escogidas. Una es la tuya.</p><a class="btn light" href={`${root}explorar/`}>Explorar en el mapa</a></div></section>
+  <section class="essay" aria-label="Viviendas destacadas">{trio.map((h) => <article data-par><a href={`${root}vivienda/${h.id}/`}><div class="frame"><Pic name={h.pics[0]!} sizes="(max-width: 56rem) 100vw, 62vw" /></div><div class="cap"><h2>{h.name}</h2><p>{h.short}</p><p class="meta"><span>{zones[h.zone]}</span> <span>{euros(h.price)}</span></p></div></a><div class="inset"><Pic name={h.pics[1]!} sizes="(max-width: 56rem) 50vw, 24vw" alt="" /></div></article>)}</section>
+  <section class="match" data-match aria-labelledby="m-t"><div><h2 id="m-t">Dinos cómo quieres vivir</h2><p>Mueve los controles. La lista se ordena con reglas sencillas: cuanto más se parece una casa a lo que pides, más arriba aparece.</p>
+      <form>{dials.map(([k, l, a, b, v]) => <p class="dial"><label for={`d-${k}`}>{l}</label><input id={`d-${k}`} name={k} type="range" min="1" max="5" value={v} data-t-min={a} data-t-max={b} /><span aria-hidden="true"><span>{a}</span><span>{b}</span></span></p>)}
+        <p class="two-f"><label>Dormitorios<select name="beds">{[1, 2, 3, 4, 5].map((n) => <option selected={n === 3} value={n}>{n}</option>)}</select></label><label>Presupuesto<select name="max">{[500000, 1000000, 1500000, 2500000, 4000000].map((n) => <option selected={n === 1500000} value={n}>{euros(n)}</option>)}</select></label></p></form></div>
+    <ol role="list" data-rank aria-live="polite">{homes.map((h) => <li data-id={h.id}><a href={`${root}vivienda/${h.id}/`}><Pic name={h.pics[0]!} sizes="12rem" widths={[360, 640]} alt="" /><span><strong>{h.name}</strong><span class="why" data-why></span></span><span class="pct" data-pct></span></a></li>)}</ol></section>
+  <script is:inline type="application/json" id="casas" set:html={JSON.stringify(homes.map(searchData))} />
+</Layout>
+<script>
+  import { t } from '@/scripts/i18n';
+  import { affinity, type HomeData } from '@/scripts/inmobiliarias/search';
+  const root = document.querySelector<HTMLElement>('[data-match]')!; const form = root.querySelector('form')!; const list = root.querySelector('[data-rank]')!; const data = JSON.parse(document.getElementById('casas')!.textContent!) as HomeData[];
+  const rows = new Map([...list.children].map((e) => [(e as HTMLElement).dataset.id!, e as HTMLElement])); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rank = () => {
+    const f = new FormData(form); const w = { calm: +f.get('calm')!, light: +f.get('light')!, city: +f.get('city')!, beds: +f.get('beds')!, max: +f.get('max')! };
+    const before = new Map([...rows].filter(([, e]) => !e.hidden).map(([k, e]) => [k, e.offsetTop]));
+    const top = data.map((h) => ({ h, s: affinity(h, w) })).sort((a, b) => b.s - a.s);
+    top.forEach(({ h, s }, i) => {
+      const e = rows.get(h.id)!; e.hidden = i > 3; list.append(e); e.querySelector('[data-pct]')!.textContent = `${s} %`;
+      const why: string[] = []; if (h.price <= w.max) why.push(t('entra en presupuesto')); else why.push(t('supera el presupuesto')); if (h.beds >= w.beds) why.push(t('tiene los dormitorios que pides')); if (h.calm >= 4 && w.calm >= 4) why.push(t('es silenciosa')); if (h.light >= 4 && w.light >= 4) why.push(t('tiene mucha luz')); if (h.city >= 4 && w.city >= 4) why.push(t('está en plena ciudad'));
+      const txt = why.slice(0, 3).join(', '); e.querySelector('[data-why]')!.textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+    });
+    if (!calm) rows.forEach((e, k) => { const y = before.get(k); if (!e.hidden) e.animate(y === undefined ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${y - e.offsetTop}px` }, { translate: '0 0' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' }); });
+  };
+  const say = () => form.querySelectorAll<HTMLInputElement>('[type=range]').forEach((r) => r.setAttribute('aria-valuetext', r.value === '1' ? r.dataset.tMin! : r.value === '5' ? r.dataset.tMax! : t('{n} de 5', { n: r.value })));
+  form.addEventListener('input', () => { say(); rank(); }); say(); rank();
+</script>

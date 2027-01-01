@@ -59,6 +59,27 @@ export const site = {
     accessKey: '',
   },
 
+  /** Quién está detrás. Los campos vacíos no se muestran: no se inventa experiencia, fotografía ni perfiles. */
+  founder: {
+    name: 'José Manuel León',
+    role: 'Fundador y responsable de LWS',
+    experience: '',
+    technologies: [] as string[],
+    portfolio: '',
+    linkedin: '',
+    /** Ruta de una fotografía real dentro de public, por ejemplo '/fundador.jpg'. */
+    photo: '',
+  },
+
+  /**
+   * ANALÍTICA (docs/ANALITICA.md)
+   * provider: 'none'      → no se envía nada a nadie. Es el valor por defecto.
+   *           'plausible' → rellena domain y endpoint (https://plausible.io/api/event o tu propio servidor).
+   *           'custom'    → rellena endpoint: recibe { name, props, path } por POST.
+   * Antes de activarla, actualiza la página de privacidad.
+   */
+  analytics: { provider: 'none' as 'none' | 'plausible' | 'custom', domain: '', endpoint: '' },
+
   /** Titular legal para la página de privacidad. */
   legal: { owner: '', taxId: '' },
 };

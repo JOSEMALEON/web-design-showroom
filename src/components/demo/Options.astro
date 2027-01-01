@@ -1,0 +1,8 @@
+---
+/** Selectores de variantes y cantidad de una ficha de tienda. */
+import { type Product } from '@/data/tiendas/products';
+interface Props { p: Product; qty?: boolean }
+const { p, qty = true } = Astro.props; const add = (n?: number) => (n ? `${n > 0 ? '+' : '−'}${Math.abs(n) / 100} €` : '');
+---
+{p.options.map((o, i) => <fieldset><legend>{o.name}</legend><div class="opts">{o.values.map((v, k) => <label class:list={{ sw: v.swatch }}><input type="radio" name={`o${i}`} value={v.id} checked={o.name === 'Tamaño' ? !v.add : k === 0} data-visual={o.name !== 'Tamaño' ? '' : undefined} /><span>{v.swatch && <i style={`background:${v.swatch}`} />}<span>{v.label}</span>{v.add ? <small>{add(v.add)}</small> : null}</span></label>)}</div></fieldset>)}
+{qty && <div class="buyrow"><label>Cantidad<select name="qty">{[1, 2, 3, 4, 5, 6].map((n) => <option>{n}</option>)}</select></label><button class="btn">Añadir al carrito</button></div>}

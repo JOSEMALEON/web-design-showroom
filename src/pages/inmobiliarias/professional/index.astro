@@ -1,0 +1,17 @@
+---
+import Layout from '@/demos/inmobiliarias/professional/Layout.astro';
+import HomeCard from '@/demos/inmobiliarias/professional/HomeCard.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { company as c } from '@/data/inmobiliarias/company';
+import { homes, types, zones, euros } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+const root = url('/inmobiliarias/professional/');
+const pick = ['atico-del-puerto', 'principal-del-ensanche', 'masia-de-la-vina'].map((id) => homes.find((h) => h.id === id)!);
+---
+<Layout title="Viviendas contemporáneas" description="Demostración Professional de Áurea Properties: buscador de propiedades con filtros, fichas, favoritas y solicitud simulada de visitas.">
+  <section class="hero" aria-labelledby="t"><Pic name="inmobiliarias/costa" sizes="100vw" eager /><div class="hero-in"><h1 id="t">¿Dónde quieres vivir?</h1>
+    <form class="finder" action={`${root}propiedades/`} method="get" aria-label="Buscar vivienda"><p><label for="h-z">Zona</label><select id="h-z" name="zona"><option value="">Todas las zonas</option>{Object.entries(zones).map(([k, v]) => <option value={k}>{v}</option>)}</select></p><p><label for="h-t">Tipo</label><select id="h-t" name="tipo"><option value="">Cualquier tipo</option>{Object.entries(types).map(([k, v]) => <option value={k}>{v}</option>)}</select></p><p><label for="h-p">Precio máximo</label><select id="h-p" name="precio"><option value="">Sin límite</option>{[500000, 1000000, 1500000, 2000000].map((n) => <option value={n}>{euros(n)}</option>)}</select></p><button class="btn">Buscar</button></form></div></section>
+  <section class="sec" aria-labelledby="n-t"><div class="sec-h"><h2 id="n-t">Recién llegadas</h2><a class="link" href={`${root}propiedades/`}>Ver todas las propiedades</a></div><div class="trio">{pick.map((h) => <HomeCard home={h} />)}</div></section>
+  <section class="zones" aria-labelledby="z-t"><h2 id="z-t">Seis zonas, seis maneras de vivir</h2><ul role="list">{Object.entries(zones).map(([k, v]) => { const n = homes.filter((h) => h.zone === k).length; return <li><a href={`${root}propiedades/?zona=${k}`}><strong>{v}</strong><span>{n} {n === 1 ? 'vivienda' : 'viviendas'}</span></a></li>; })}</ul></section>
+  <section class="split" aria-labelledby="f-t"><Pic name="inmobiliarias/oficina" sizes="(max-width: 60rem) 100vw, 60vw" /><div><h2 id="f-t">Pocas casas, bien conocidas</h2><p>{c.intro}</p><a class="btn" href={`${root}firma/`}>Cómo trabajamos</a></div></section>
+</Layout>

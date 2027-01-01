@@ -1,0 +1,28 @@
+---
+import Layout from '@/layouts/ShowroomLayout.astro'; import CompareTable from '@/components/showroom/CompareTable.astro';
+import { sectors, demoPath } from '@/config/sectors'; import { levels } from '@/config/levels'; import { catalog } from '@/config/catalog'; import { url } from '@/lib/url'; import { site } from '@/config/site';
+const sides = [['a', 'Primera web', 'essential'], ['b', 'Segunda web', 'premium']] as const;
+---
+<Layout quiet title={`Comparar niveles | ${site.brand.name} — ${site.brand.fullName}`} description="Dos demostraciones abiertas a la vez para comparar su diseño y sus funciones.">
+  <section class="duel" data-duel><div class="duel-bar"><h1>Comparar</h1><label><span>Sector</span><select data-s>{sectors.map((s) => <option value={s.id}>{s.name}</option>)}</select></label><div class="seg" role="group" aria-label="Pantalla">{[['ordenador', 'Ordenador'], ['tablet', 'Tablet'], ['movil', 'Móvil']].map(([v, l]) => <button type="button" data-dev={v} aria-pressed={v === 'ordenador' ? 'true' : 'false'}>{l}</button>)}</div></div>
+    <div class="duel-tabs" role="tablist" aria-label="Web visible">{sides.map(([k, l], i) => <button type="button" role="tab" id={`dt-${k}`} aria-controls={`dp-${k}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={k}><span class="sr-only">{l}: </span><span data-tab-name></span></button>)}</div>
+    <div class="duel-in">{sides.map(([k, l, d]) => <div class="side-w" id={`dp-${k}`} data-side={k}><div class="side-h"><label><span class="sr-only">Nivel de la {l.toLowerCase()}</span><select data-l>{levels.map((x) => <option value={x.id} selected={x.id === d}>{x.name}</option>)}</select></label><a data-open href={url('/')}>Abrir</a></div><div class="fr" data-frame></div>
+      <div data-feats>{sectors.map((s) => levels.map((x) => <ul data-for={`${s.id}/${x.id}`} data-page={url(demoPath(s.id, x.id))} data-t-name={`${s.company} ${x.name}`} hidden>{catalog[s.id]!.levels[x.id].features.map((f) => <li>{f}</li>)}</ul>))}</div></div>)}</div></section>
+  <section class="sec cmpr"><div class="wrap">{sectors.map((s) => <div data-table={s.id} hidden><CompareTable sector={s.id} title="Todas las diferencias" /></div>)}</div></section>
+</Layout>
+<script>
+  import { createFrame, type Device } from '@/scripts/showroom/frame'; import { track } from '@/scripts/analytics';
+  const r = document.querySelector<HTMLElement>('[data-duel]')!; const sec = r.querySelector<HTMLSelectElement>('[data-s]')!; const narrow = matchMedia('(max-width: 56rem)'); const p = new URLSearchParams(location.search); const ok = (s: HTMLSelectElement, v: string | null) => { if ([...s.options].some((o) => o.value === v)) s.value = v!; }; ok(sec, p.get('sector'));
+  const sides = [...r.querySelectorAll<HTMLElement>('[data-side]')].map((el) => { const sel = el.querySelector<HTMLSelectElement>('[data-l]')!; ok(sel, p.get(el.dataset.side!)); return { el, k: el.dataset.side!, sel, frame: createFrame(el.querySelector<HTMLElement>('[data-frame]')!) }; }); let dev: Device = 'ordenador', shown = 'a';
+  const paint = (say = true) => {
+    for (const s of sides) {
+      const id = `${sec.value}/${s.sel.value}`; let u: HTMLElement | undefined; s.el.querySelectorAll<HTMLElement>('[data-for]').forEach((x) => { x.hidden = x.dataset.for !== id; if (!x.hidden) u = x; });
+      const live = !narrow.matches || s.k === shown; s.el.hidden = !live; if (narrow.matches) { s.el.setAttribute('role', 'tabpanel'); s.el.setAttribute('aria-labelledby', `dt-${s.k}`); } else { s.el.removeAttribute('role'); s.el.removeAttribute('aria-labelledby'); }
+      s.frame.size(dev); if (live) s.frame.open(u!.dataset.page!, u!.dataset.tName!); else s.frame.close(); s.el.querySelector<HTMLAnchorElement>('[data-open]')!.href = u!.dataset.page!; const tab = r.querySelector<HTMLElement>(`[data-tab=${s.k}]`)!; tab.querySelector('[data-tab-name]')!.textContent = s.sel.selectedOptions[0]!.textContent; tab.setAttribute('aria-selected', String(s.k === shown));
+    }
+    document.querySelectorAll<HTMLElement>('[data-table]').forEach((t) => (t.hidden = t.dataset.table !== sec.value));
+    if (say) { const [a, b] = sides.map((s) => s.sel.value); history.replaceState(null, '', `?sector=${sec.value}&a=${a}&b=${b}`); track('compare_levels', { sector: sec.value, a: a!, b: b! }); }
+  };
+  if (narrow.matches) dev = 'movil'; const seg = () => r.querySelectorAll<HTMLElement>('[data-dev]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dev === dev)));
+  r.addEventListener('change', () => paint()); narrow.addEventListener('change', () => paint(false)); r.addEventListener('click', (e) => { const el = e.target as Element; const d = el.closest<HTMLElement>('[data-dev]'), t = el.closest<HTMLElement>('[data-tab]'); if (d) { dev = d.dataset.dev as Device; seg(); paint(false); } if (t) { shown = t.dataset.tab!; paint(false); } }); r.querySelector('[role=tablist]')!.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight'].includes((e as KeyboardEvent).key)) { shown = shown === 'a' ? 'b' : 'a'; paint(false); r.querySelector<HTMLElement>(`[data-tab=${shown}]`)!.focus(); } }); seg(); paint(false);
+</script>

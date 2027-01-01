@@ -1,0 +1,56 @@
+---
+import Layout from '@/demos/restaurantes/professional/Layout.astro';
+import { slots } from '@/data/restaurantes/company';
+const faqs = [['¿Puedo cambiar o cancelar?', 'Sí, hasta cuatro horas antes y sin coste. Después te pedimos que llames para que podamos dar la mesa a otra persona.'], ['¿Tenéis en cuenta las alergias?', 'Cuéntanoslo en la reserva y lo repasamos contigo al llegar. En esta web los alérgenos son ficticios.'], ['¿Admitís perros?', 'En la terraza, siempre. Les ponemos agua.'], ['¿Hay menú infantil?', 'Medias raciones de casi toda la carta y lápices de colores.'], ['¿Cuánto tiempo tenemos la mesa?', 'Dos horas en el primer turno de cena. En los demás, lo que dure la sobremesa.']];
+---
+<Layout active="reservas/" title="Reservas" description="Reserva simulada en Brasa & Olivo: elige día, hora y comensales. Ninguna reserva es real.">
+  <div class="wrap page-head"><h1>Reserva tu mesa</h1><p>Elige día, turno y comensales. Es una demostración: la reserva no llega a ningún sitio.</p></div>
+  <div class="wrap book" data-book>
+    <form>
+      <fieldset><legend>Comensales</legend><div class="step"><button type="button" data-n="-1" aria-label="Una persona menos">−</button><output data-guests>2</output><button type="button" data-n="1" aria-label="Una persona más">+</button></div></fieldset>
+      <fieldset><legend>Día</legend><div class="days" data-days role="radiogroup" aria-label="Día"></div></fieldset>
+      <fieldset><legend>Hora</legend>{([['lunch', 'Comida'], ['dinner', 'Cena']] as const).map(([k, l]) => <div class="turn" data-turn={k}><p>{l}</p><div class="hours">{slots[k].map((h) => <label><input type="radio" name="hora" value={h} /><span>{h}</span></label>)}</div></div>)}<p class="field-error" data-hour-error hidden>Elige una hora disponible.</p></fieldset>
+      <div class="form"><p data-field><label for="b-nom">Nombre</label><input id="b-nom" name="nombre" required data-required="Dinos a nombre de quién." autocomplete="off" /></p>
+      <p data-field><label for="b-mail">Correo</label><input id="b-mail" name="correo" type="email" required data-required="Escribe un correo de ejemplo." autocomplete="off" /></p>
+      <p data-field class="full"><label for="b-nota">Alergias o peticiones (opcional)</label><input id="b-nota" name="nota" autocomplete="off" /></p></div>
+      <button class="btn">Confirmar reserva de prueba</button>
+    </form>
+    <aside class="ticket" aria-live="polite" data-ticket tabindex="-1"><h2 data-tt>Tu mesa</h2><dl><div><dt>Día</dt><dd data-s-day></dd></div><div><dt>Hora</dt><dd data-s-hour>Por elegir</dd></div><div><dt>Comensales</dt><dd data-s-n></dd></div></dl><p data-done hidden>Reserva simulada. Ninguna mesa se ha reservado y tus datos no han salido de este navegador.</p><button type="button" class="link" data-again hidden>Hacer otra prueba</button></aside>
+  </div>
+  <section class="sec wrap faq" aria-labelledby="fq"><h2 id="fq">Antes de venir</h2><div>{faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+</Layout>
+<script>
+  import { wireValidation, firstInvalid } from '@/scripts/demo-form';
+  import { t, locale, longDate } from '@/scripts/i18n';
+  import { dayISO, free } from '@/scripts/restaurantes/booking';
+  const root = document.querySelector<HTMLElement>('[data-book]')!; const form = root.querySelector('form')!; const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const params = new URLSearchParams(location.search);
+  let n = Math.min(8, Math.max(1, Number(params.get('n')) || 2)); let day = '';
+  const days = q('[data-days]');
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i); const iso = dayISO(d); const l = document.createElement('label'); const inp = document.createElement('input');
+    inp.type = 'radio'; inp.name = 'dia'; inp.value = iso; inp.disabled = d.getDay() === 1; if (!inp.disabled && !day) { day = iso; }
+    const a = document.createElement('span'); const w = document.createElement('small'); w.textContent = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d); const b = document.createElement('b'); b.textContent = String(d.getDate()); a.append(w, b); inp.setAttribute('aria-label', longDate(iso)); l.append(inp, a); days.append(l);
+  }
+  const want = params.get('dia'); const radio = (v: string | null) => [...days.querySelectorAll<HTMLInputElement>('input')].find((x) => x.value === v && !x.disabled);
+  const first = radio(want) ?? radio(day)!; first.checked = true; day = first.value;
+  const hours = [...form.querySelectorAll<HTMLInputElement>('[name=hora]')];
+  const h0 = hours.find((h) => h.value === params.get('hora')); if (h0) h0.checked = true;
+  const sync = () => {
+    const sunday = new Date(`${day}T12:00`).getDay() === 0;
+    q('[data-turn=dinner]').hidden = sunday;
+    hours.forEach((h) => { h.disabled = !free(day, h.value, n) || (sunday && h.value > '18') || new Date(`${day}T${h.value}`) < new Date(); if (h.disabled) h.checked = false; });
+    q('[data-guests]').textContent = String(n); q('[data-s-n]').textContent = String(n); q('[data-s-day]').textContent = longDate(day);
+    q('[data-s-hour]').textContent = hours.find((h) => h.checked)?.value ?? t('Por elegir');
+  };
+  form.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-n]'); if (b) { n = Math.min(8, Math.max(1, n + Number(b.dataset.n))); sync(); } });
+  form.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'dia') day = i.value; if (i.name === 'hora') q('[data-hour-error]').hidden = true; sync(); });
+  wireValidation(form);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); const no = !hours.some((h) => h.checked); q('[data-hour-error]').hidden = !no; const bad = firstInvalid(form);
+    if (no) { (hours.find((h) => !h.disabled) ?? form.querySelector<HTMLElement>('[name=dia]:checked')!).focus(); return; } if (bad) { bad.focus(); return; }
+    q('[data-tt]').textContent = t('Reserva de prueba confirmada'); q('[data-done]').hidden = q('[data-again]').hidden = false; form.hidden = true; root.classList.add('ok'); q('[data-ticket]').focus();
+  });
+  q('[data-again]').addEventListener('click', () => { form.hidden = false; form.reset(); radio(day)!.checked = true; q('[data-tt]').textContent = t('Tu mesa'); q('[data-done]').hidden = q('[data-again]').hidden = true; root.classList.remove('ok'); sync(); });
+  sync();
+</script>

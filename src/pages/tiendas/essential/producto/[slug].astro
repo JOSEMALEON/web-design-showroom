@@ -1,0 +1,13 @@
+---
+import Layout from '@/demos/tiendas/essential/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { products, product, eur, type Product } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => products.map((p) => ({ params: { slug: p.id }, props: { p } }));
+const { p } = Astro.props as { p: Product }; const root = url('/tiendas/essential/');
+---
+<Layout title={`${p.name} | NÓRDIK, demostración Essential`} description={`${p.text} Ficha de un producto ficticio de la tienda de demostración NÓRDIK.`}>
+  <article class="item"><Pic name={p.img} sizes="(max-width: 52rem) 100vw, 60vw" eager /><div><a href={`${root}#tienda`}>Volver a la tienda</a><h1>{p.name}</h1><p class="big">{eur(p.price)}</p><p>{p.text}</p><p>{p.detail}</p><dl><div><dt>Medidas</dt><dd>{p.size}</dd></div><div><dt>Cuidado</dt><dd>{p.care}</dd></div></dl>
+    <form data-add={p.id} class="buy"><label for="q">Cantidad</label><select id="q" name="qty">{[1, 2, 3, 4, 5, 6].map((n) => <option>{n}</option>)}</select><button class="btn">Añadir al carrito</button></form></div></article>
+  <section class="shop more" aria-labelledby="m-t"><h2 id="m-t">Combina con</h2><ul role="list">{p.goes.map(product).map((x) => <li><a href={`${root}producto/${x.id}/`}><Pic name={x.img} sizes="(max-width: 40rem) 50vw, 25vw" widths={[360, 640, 960]} /><h3>{x.name}</h3></a><p>{eur(x.price)}</p></li>)}</ul></section>
+</Layout>

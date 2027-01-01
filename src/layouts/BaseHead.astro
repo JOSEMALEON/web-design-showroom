@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { site, formTarget } from '@/config/site';
 import { url } from '@/lib/url';
+import { alternates } from '@/i18n';
 
 interface Props {
   title: string;
@@ -13,17 +14,21 @@ interface Props {
   jsonLd?: object | object[];
   noindex?: boolean;
   siteName?: string;
+  /** Icono propio (ruta en public). Sin él se usa el de LWS. */
+  icon?: string;
 }
-const { title, description, ogImage = '/brand/og-image.png', ogType = 'website', themeColor = site.theme.night, preloadFonts = [], jsonLd, noindex, siteName = `${site.brand.name} — ${site.brand.fullName}` } = Astro.props;
+const { title, description, ogImage = '/brand/og-image.png', ogType = 'website', themeColor = site.theme.night, preloadFonts = [], jsonLd, noindex, siteName = `${site.brand.name} — ${site.brand.fullName}`, icon } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alt = alternates(Astro.url.pathname);
+const abs = (p: string) => new URL(p, Astro.site).href;
 const og = new URL(url(ogImage), Astro.site).href;
 
 /** Se ejecuta antes de pintar: activa los estilos que dependen de JavaScript. */
-const boot = `document.documentElement.classList.add('js')`;
+const boot = `document.documentElement.classList.add('js');if(self!==top)document.documentElement.classList.add('sr-embed')`;
 const hash = createHash('sha256').update(boot).digest('base64');
 const target = formTarget();
-const connect = ["'self'", target ? new URL(target).origin : ''].filter(Boolean).join(' ');
-const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`;
+const connect = ["'self'", target ? new URL(target).origin : '', site.analytics.provider !== 'none' && site.analytics.endpoint ? new URL(site.analytics.endpoint).origin : ''].filter(Boolean).join(' ');
+const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`;
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -33,6 +38,7 @@ const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src '
 <meta name="description" content={description} />
 {noindex && <meta name="robots" content="noindex" />}
 {!noindex && <link rel="canonical" href={canonical} />}
+{!noindex && <><link rel="alternate" hreflang="es" href={abs(alt.es)} /><link rel="alternate" hreflang="en" href={abs(alt.en)} /><link rel="alternate" hreflang="x-default" href={abs(alt.es)} /></>}
 <meta name="theme-color" content={themeColor} />
 <meta name="format-detection" content="telephone=no" />
 <meta property="og:type" content={ogType} />
@@ -45,8 +51,8 @@ const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src '
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="icon" href={url('/brand/favicon-48.png')} sizes="48x48" type="image/png" />
-<link rel="icon" href={url('/brand/favicon.svg')} sizes="any" type="image/svg+xml" />
+{icon ? <link rel="icon" href={url(icon)} sizes="any" type="image/svg+xml" /> : <><link rel="icon" href={url('/brand/favicon-48.png')} sizes="48x48" type="image/png" />
+<link rel="icon" href={url('/brand/favicon.svg')} sizes="any" type="image/svg+xml" /></>}
 <link rel="apple-touch-icon" href={url('/brand/apple-touch-icon.png')} />
 <link rel="sitemap" href={url('/sitemap-index.xml')} />
 {preloadFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}

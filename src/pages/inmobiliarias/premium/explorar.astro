@@ -1,0 +1,50 @@
+---
+import Layout from '@/demos/inmobiliarias/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { homes, types, zones, extras, euros, searchData } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+const root = url('/inmobiliarias/premium/'); const short = (n: number) => n >= 1e6 ? `${(n / 1e6).toFixed(2).replace('.', ',')} M€` : `${Math.round(n / 1000)} mil €`;
+const spots: [string, number, number][] = [['Costa Norte', 31, 9], ['Puerto Viejo', 30, 64], ['Ensanche', 48, 23], ['Pinar Alto', 77, 20], ['La Ribera', 51, 82], ['Valle Interior', 86, 89]];
+---
+<Layout active="explorar" title="Explorar el mapa" description="Mapa esquemático interactivo con viviendas ficticias, filtros avanzados y selección para comparar.">
+  <div class="explore" data-explore><h1 class="sr-only">Explorar viviendas en el mapa</h1>
+    <div class="map" data-map aria-label="Mapa esquemático de viviendas ficticias" role="group"><div class="world" data-world>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="sea" d="M0 0h14c3 8 5 14 2 22s-7 12-3 20 12 6 13 14-5 10-4 19 9 15 8 25H0Z" /><path class="wood" d="M62 8c12-6 26-3 32 8s2 26-6 34-20 4-24-6-12-30-2-36Z" /><path class="vine" d="M72 66c8-4 22-4 28 0v34H70c-4-10-4-30 2-34Z" /><path class="river" d="M100 58C86 62 78 56 68 64s-12 16-22 14-14-12-24-14" /><path class="road" d="M20 0c6 20 14 30 26 40s30 10 54 12M46 40c-2 20 4 34 12 60M30 58 46 40l14-40" /><path class="grid" d="M38 30h20M37 35h22M38 40h20M41 27v17M46 27v17M51 27v17M56 27v17" /></svg>
+        {spots.map(([n, x, y]) => <span class="zone" style={`left:${x}%;top:${y}%`}>{n}</span>)}
+        {homes.map((h) => <button type="button" class="pin" data-pin={h.id} style={`left:${h.at[0]}%;top:${h.at[1]}%`} aria-label={`${h.name}, ${short(h.price)}`} aria-pressed="false"><span>{short(h.price)}</span></button>)}
+      </div><div class="zoom"><button type="button" data-zoom="1" aria-label="Acercar">+</button><button type="button" data-zoom="-1" aria-label="Alejar">−</button></div><p class="map-note">Mapa esquemático. Las ubicaciones son ficticias.</p></div>
+    <div class="panel"><form data-form aria-label="Filtros"><p class="rng"><label for="x-p">Hasta <output data-price></output></label><input id="x-p" name="precio" type="range" min="200000" max="3500000" step="50000" value="3500000" /></p><p class="rng"><label for="x-m">Desde <output data-m2></output></label><input id="x-m" name="m2" type="range" min="40" max="400" step="10" value="40" /></p>
+        <details><summary>Tipo y características</summary><div class="chips">{Object.entries(types).map(([k, v]) => <label><input type="checkbox" name="tipo" value={k} /><span>{v}</span></label>)}</div><div class="chips">{Object.entries(extras).map(([k, v]) => <label><input type="checkbox" name="extra" value={k} /><span>{v}</span></label>)}</div><button type="reset" class="link">Quitar filtros</button></details><p class="count" role="status" data-count></p></form>
+      <ul role="list" data-results>{homes.map((h) => <li data-id={h.id}><a href={`${root}vivienda/${h.id}/`}><Pic name={h.pics[0]!} sizes="(max-width: 60rem) 40vw, 14rem" widths={[360, 640]} alt="" /><span><strong>{h.name}</strong><span><span>{types[h.type]}</span>, <span>{zones[h.zone]}</span></span><span>{h.m2} m², {h.beds} dorm.</span><span class="price">{euros(h.price)}</span></span></a><label class="cmp"><input type="checkbox" data-cmp value={h.id} aria-label={`Comparar ${h.name}`} />Comparar</label></li>)}</ul><p class="none" data-none hidden>No hay viviendas con esas condiciones. Sube el precio o quita alguna característica.</p></div>
+  </div><script is:inline type="application/json" id="casas" set:html={JSON.stringify(homes.map(searchData))} />
+</Layout>
+<script>
+  import { t, money } from '@/scripts/i18n';
+  import { matches, readQuery, type HomeData } from '@/scripts/inmobiliarias/search';
+  const root = document.querySelector<HTMLElement>('[data-explore]')!; const form = root.querySelector<HTMLFormElement>('[data-form]')!; const data = JSON.parse(document.getElementById('casas')!.textContent!) as HomeData[]; const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const map = q('[data-map]'), world = q('[data-world]'); let z = 1, x = 0, y = 0;
+  const place = () => { const w = map.clientWidth, h = map.clientHeight; x = Math.min(0, Math.max(w - w * z, x)); y = Math.min(0, Math.max(h - h * z, y)); world.style.transform = `translate(${x}px,${y}px) scale(${z})`; world.style.setProperty('--iz', String(1 / z)); q<HTMLButtonElement>('[data-zoom="1"]').disabled = z >= 3; q<HTMLButtonElement>('[data-zoom="-1"]').disabled = z <= 1; };
+  const zoom = (to: number, cx = map.clientWidth / 2, cy = map.clientHeight / 2) => { to = Math.min(3, Math.max(1, to)); x = cx - ((cx - x) / z) * to; y = cy - ((cy - y) / z) * to; z = to; place(); };
+  const pick = (id: string, scroll = true) => {
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pin === id))); root.querySelectorAll<HTMLElement>('[data-results] > li').forEach((l) => l.classList.toggle('on', l.dataset.id === id));
+    if (scroll) { const li = q(`[data-id="${id}"]`); const ul = li.parentElement!; if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: li.offsetLeft - ul.offsetLeft - 16, behavior: 'smooth' }); else ul.scrollTo({ top: li.offsetTop - ul.offsetTop - 8, behavior: 'smooth' }); }
+  };
+  const apply = () => {
+    const query = readQuery(new FormData(form)); if (query.max >= 3500000) query.max = Infinity; if (query.m2 <= 40) query.m2 = 0;
+    q('[data-price]').textContent = query.max === Infinity ? t('cualquier precio') : money(query.max * 100, false); q('[data-m2]').textContent = query.m2 ? `${query.m2} m²` : t('cualquier superficie');
+    form.querySelector('#x-p')!.setAttribute('aria-valuetext', q('[data-price]').textContent!); form.querySelector('#x-m')!.setAttribute('aria-valuetext', q('[data-m2]').textContent!);
+    let n = 0; for (const h of data) { const ok = matches(h, query); if (ok) n++; q(`[data-id="${h.id}"]`).hidden = !ok; q(`[data-pin="${h.id}"]`).classList.toggle('off', !ok); q<HTMLButtonElement>(`[data-pin="${h.id}"]`).disabled = !ok; }
+    q('[data-count]').textContent = n === 1 ? t('1 vivienda') : t('{n} viviendas', { n }); q('[data-none]').hidden = n > 0;
+  };
+  form.addEventListener('input', apply); form.addEventListener('reset', () => setTimeout(apply)); form.addEventListener('submit', (e) => e.preventDefault());
+  let drag: [number, number, number, number] | null = null, moved = false;
+  map.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.zoom')) return; drag = [e.clientX, e.clientY, x, y]; moved = false; });
+  addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.hypot(dx, dy) > 6) moved = true; if (z > 1 && moved) { x = drag[2] + dx; y = drag[3] + dy; world.classList.add('drag'); place(); } });
+  const up = () => { drag = null; world.classList.remove('drag'); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  root.addEventListener('click', (e) => { const el = e.target as Element; const p = el.closest<HTMLElement>('[data-pin]'); if (p && !moved) pick(p.dataset.pin!); const b = el.closest<HTMLElement>('[data-zoom]'); if (b) zoom(z + Number(b.dataset.zoom)); });
+  map.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const r = map.getBoundingClientRect(); zoom(z - e.deltaY / 200, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  root.querySelectorAll<HTMLElement>('[data-results] > li').forEach((l) => { l.addEventListener('mouseenter', () => pick(l.dataset.id!, false)); l.addEventListener('focusin', () => pick(l.dataset.id!, false)); });
+  new ResizeObserver(place).observe(map); apply();
+  // En el móvil se empieza más cerca para que las etiquetas no se pisen.
+  if (map.clientWidth < 520) zoom(1.9, map.clientWidth * .5, map.clientHeight * .36);
+</script>

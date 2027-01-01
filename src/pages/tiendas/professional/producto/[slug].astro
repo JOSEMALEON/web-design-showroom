@@ -1,0 +1,23 @@
+---
+import Layout from '@/demos/tiendas/professional/Layout.astro';
+import Card from '@/demos/tiendas/professional/Card.astro';
+import Photos from '@/components/demo/Photos.astro';
+import Options from '@/components/demo/Options.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { products, product, categories, eur, type Product } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => products.map((p) => ({ params: { slug: p.id }, props: { p } }));
+const { p } = Astro.props as { p: Product }; const root = url('/tiendas/professional/');
+---
+<Layout title={p.name} description={`${p.text} Ficha con variantes de un producto ficticio de NÓRDIK.`}>
+  <nav class="crumbs" aria-label="Ruta"><a href={`${root}catalogo/`}>Catálogo</a> / <a href={`${root}catalogo/?cat=${p.category}`}>{categories[p.category]}</a></nav>
+  <article class="item" data-item={p.id}><div class="pics"><Photos p={p} sizes="(max-width: 60rem) 100vw, 58vw" />{p.scene && <Pic name={p.scene} sizes="(max-width: 60rem) 100vw, 58vw" />}</div>
+    <div class="info"><h1>{p.name}</h1><p class="big" data-price>{eur(p.price)}</p><p>{p.text}</p><form data-buy><Options p={p} /></form><button type="button" class="fav wide" data-fav={p.id} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9A4.600 4.600 0 0 1 12 6.500 4.600 4.600 0 0 1 20.500 9c0 6-8.500 11-8.500 11Z" /></svg><span>Guardar en favoritos</span></button>
+      <details open><summary>Cómo está hecho</summary><p>{p.detail}</p></details><details><summary>Medidas y peso</summary><p>{p.size}. {String(p.weight).replace('.', ',')} kg.</p></details><details><summary>Cuidado</summary><p>{p.care}</p></details></div></article>
+  <section class="block" aria-labelledby="r-t"><h2 id="r-t">Combina con</h2><ul class="grid three" role="list">{p.goes.map((g) => <Card p={product(g)} />)}</ul></section>
+</Layout>
+<script>
+  import { cart, catalog } from '@/scripts/tiendas/professional'; import { wireOptions } from '@/scripts/tiendas/options';
+  const root = document.querySelector<HTMLElement>('[data-item]')!; const p = catalog.get(root.dataset.item!)!; const form = root.querySelector<HTMLFormElement>('[data-buy]')!; const picked = wireOptions(form, p, root.querySelector('[data-photos]')!);
+  form.addEventListener('submit', (e) => { e.preventDefault(); cart.add({ id: p.id, opts: picked(), qty: Number(new FormData(form).get('qty')) }); dispatchEvent(new CustomEvent('nordik:add', { detail: p.id })); });
+</script>

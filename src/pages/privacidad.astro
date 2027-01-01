@@ -2,12 +2,13 @@
 import Layout from '@/layouts/ShowroomLayout.astro';
 import { site, formTarget } from '@/config/site';
 const active = formTarget();
+const measured = site.analytics.provider !== 'none';
 const { email, whatsapp } = site.contact;
 ---
 <Layout title={`Privacidad | ${site.brand.name} — ${site.brand.fullName}`} description="Qué datos se tratan en este showroom y cuáles no.">
   <div class="wrap sec plain">
     <h1>Privacidad</h1>
-    <p class="lead">Este showroom no usa cookies, analítica ni recursos de terceros.</p>
+    <p class="lead">{measured ? 'Este showroom no usa cookies. Cuenta visitas y pulsaciones de forma anónima.' : 'Este showroom no usa cookies, analítica ni recursos de terceros.'}</p>
     <h2>Formulario de presupuesto</h2>
     {active
       ? <p>Los datos que envías se transmiten a nuestro proveedor de formularios y se usan solo para responder a tu solicitud. No se ceden ni se usan para publicidad.{site.contact.email && ` Puedes pedir su consulta o eliminación en ${site.contact.email}.`}</p>
@@ -15,7 +16,11 @@ const { email, whatsapp } = site.contact;
       ? <p>Esta web no guarda ni recibe lo que escribes. Al terminar se abre WhatsApp o tu correo con la solicitud redactada, y solo nos llega si tú la envías. Entonces usamos tus datos únicamente para responderte. WhatsApp y tu proveedor de correo aplican sus propias condiciones.{email && ` Puedes pedir la consulta o eliminación de tus datos en ${email}.`}</p>
       : <p>El envío no está activado. Lo que escribes se queda en tu navegador y desaparece al cerrar la página.</p>}
     <h2>Formularios de las demostraciones</h2><p>Pertenecen a una empresa ficticia. Comprueban los datos, pero nunca los envían ni los guardan.</p>
-    <h2>Memoria del navegador</h2><p>No guardamos nada en tu navegador.</p>
+    <h2>Memoria del navegador</h2>
+    <p>Tu navegador recuerda, solo en este dispositivo, lo que tú eliges: las demostraciones favoritas, las opciones del configurador y, en las webs ficticias, las viviendas o productos guardados y los carritos de prueba.</p>
+    <p>Ahí nunca guardamos tu nombre, tu correo ni tus mensajes. Para borrarlo, vacía cada lista o elimina los datos de este sitio en los ajustes del navegador.</p>
+    <h2>Medición de uso</h2>
+    <p>{measured ? 'Registramos qué páginas y botones se usan, sin identificarte y sin recoger nada de lo que escribes.' : 'Está desactivada: no registramos qué páginas visitas ni qué botones pulsas.'}</p>
     <h2>Alojamiento</h2><p>La web se publica en GitHub Pages, que puede registrar la dirección IP de las visitas por seguridad.</p>
     {(site.legal.owner || site.legal.taxId) && <><h2>Titular</h2><p>{[site.legal.owner, site.legal.taxId].filter(Boolean).join(', ')}</p></>}
   </div>

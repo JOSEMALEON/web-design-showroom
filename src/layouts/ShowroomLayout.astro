@@ -2,50 +2,63 @@
 import BaseHead from './BaseHead.astro';
 import Logo from '@/components/showroom/Logo.astro';
 import { site } from '@/config/site';
-import { levels } from '@/config/levels';
-import { featuredSector, demoPath } from '@/config/sectors';
+import { sectors } from '@/config/sectors';
 import { url } from '@/lib/url';
+import { alternates, isEnglish } from '@/i18n';
 import '@/styles/base.css';
 import '@/styles/fonts-showroom.css';
 import '@/styles/showroom.css';
 import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
-interface Props { title: string; description: string; jsonLd?: object; noindex?: boolean }
-const props = Astro.props;
+interface Props { title: string; description: string; jsonLd?: object; noindex?: boolean; /** Herramientas a pantalla completa: sin pie ni WhatsApp. */ tool?: boolean; /** Sin el WhatsApp flotante: la página ya lo ofrece o no queda sitio. */ quiet?: boolean }
+const { tool, quiet, ...props } = Astro.props;
 const t = site.theme;
 const vars = `--night:${t.night};--night-deep:${t.nightDeep};--gold:${t.gold};--gold-soft:${t.goldSoft};--gold-deep:${t.goldDeep};--warm:${t.warm};--slate:${t.slate};--line:${t.line}`;
-const links = [['#niveles', 'Demostraciones'], ['#comparar', 'Comparar'], ['#metodo', 'Método'], ['#preguntas', 'Preguntas']] as const;
-const c = site.contact;
-const home = url('/');
+const home = url('/'); const here = Astro.url.pathname.replace(/\/en\//, '/');
+const links = [[`${home}#sectores`, 'Demostraciones'], [url('/recomendador/'), 'Qué nivel necesito'], [url('/configurador/'), 'Configurador'], [url('/servicios/'), 'Servicios']] as const;
+const tools = [[url('/recomendador/'), 'Qué nivel necesito'], [url('/configurador/'), 'Configurar mi web'], [url('/comparar/'), 'Comparar niveles'], [url('/simulador/'), 'Ver en cada pantalla'], [url('/favoritos/'), 'Mis favoritas']] as const;
+const c = site.contact; const en = isEnglish(Astro.url.pathname); const alt = alternates(Astro.url.pathname.includes('/404') ? home : Astro.url.pathname);
+const wa = c.whatsapp && `https://wa.me/${c.whatsapp}?text=`;
 ---
 <!doctype html>
 <html lang="es" style={vars}>
   <head><BaseHead {...props} preloadFonts={[font]} /></head>
-  <body>
+  <body class:list={{ tool }} data-i18n="showroom">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="top">
       <div class="wrap">
         <a class="top-brand" href={home} aria-label={`${site.brand.name}, ${site.brand.fullName}, inicio`}><Logo withName /></a>
-        <nav class="top-nav" aria-label="Principal">{links.map(([h, l]) => <a href={`${home}${h}`}>{l}</a>)}</nav>
+        <nav class="top-nav" aria-label="Principal">{links.map(([h, l]) => <a href={h} aria-current={h === here ? 'page' : undefined}>{l}</a>)}</nav>
+        <a class="lang" href={en ? alt.es : alt.en} hreflang={en ? 'es' : 'en'} lang={en ? 'es' : 'en'} data-lang aria-label={en ? 'ES, ver en español' : 'EN, view in English'} translate="no">{en ? 'ES' : 'EN'}</a>
         <a class="btn gold" href={`${home}#presupuesto`}>Pedir presupuesto</a>
+        <details class="menu"><summary aria-label="Menú"><span></span></summary><nav aria-label="Menú">{[...links.slice(0, 1), ...tools, links[3]].map(([h, l]) => <a href={h} aria-current={h === here ? 'page' : undefined}>{l}</a>)}</nav></details>
       </div>
     </header>
     <main id="contenido"><slot /></main>
-    <footer class="foot">
+    {!tool && <footer class="foot">
       <div class="wrap">
         <div class="foot-brand"><Logo withName /><p>{site.brand.descriptor}</p></div>
-        <nav aria-label="Demostraciones"><h2>Demostraciones</h2>{levels.map((l) => <a href={url(demoPath(featuredSector.id, l.id))}>{l.name}</a>)}</nav>
-        <nav aria-label="Información"><h2>Información</h2>{links.slice(1).map(([h, l]) => <a href={`${home}${h}`}>{l}</a>)}<a href={url('/privacidad/')}>Privacidad</a></nav>
+        <nav aria-label="Demostraciones"><h2>Demostraciones</h2>{sectors.map((s) => <a href={`${home}#${s.id}`}>{s.name}</a>)}</nav>
+        <nav aria-label="Herramientas"><h2>Herramientas</h2>{tools.map(([h, l]) => <a href={h}>{l}</a>)}</nav>
         <div><h2>Contacto</h2>
           {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
           {c.phone && <a href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a>}
           {c.whatsapp && <a href={`https://wa.me/${c.whatsapp}`} rel="noopener">WhatsApp</a>}
           {c.location && <p>{c.location}</p>}
           {c.social.map((s) => <a href={s.url} rel="noopener">{s.label}</a>)}
-          <a href={`${home}#presupuesto`}>Pedir presupuesto</a>
+          <a href={url('/servicios/')}>Servicios</a>
+          <a href={url('/privacidad/')}>Privacidad</a>
         </div>
-        <p class="foot-note">{featuredSector.company} es una empresa ficticia creada para estas demostraciones. Sus proyectos, opiniones y datos de contacto no son reales.</p>
+        <p class="foot-note">{sectors.slice(0, -1).map((s) => s.company).join(', ')} y {sectors.at(-1)!.company} son empresas ficticias creadas para estas demostraciones. Sus productos, precios, opiniones y datos de contacto no son reales.</p>
       </div>
-    </footer>
+    </footer>}
+    {!tool && !quiet && wa && <aside aria-label="Contacto rápido"><a class="wa" href={wa} data-wa data-t-msg="Hola, he visto vuestras demostraciones y me gustaría hablar de una web para mi negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 0 0-7.300 12.800L3.500 20.500l4.300-1.100A8.500 8.500 0 1 0 12 3.500Z" /><path d="M8.800 8.300c.2 3.800 3 6.700 6.900 7l.8-1.900-2.100-1.100-1 1c-1.400-.5-2.300-1.500-2.800-2.800l1-1-1-2.100Z" fill="currentColor" stroke="none" /></svg><span>Hablar por WhatsApp</span></a></aside>}
   </body>
 </html>
+<script>
+  import { track } from '@/scripts/analytics'; import { wireFavs } from '@/scripts/showroom/favs';
+  wireFavs();
+  const wa = document.querySelector<HTMLAnchorElement>('[data-wa]'); if (wa) { wa.href += encodeURIComponent(wa.dataset.tMsg!); wa.addEventListener('click', () => track('quote_open', { channel: 'whatsapp' })); const q = document.getElementById('presupuesto'); if (q) new IntersectionObserver(([e]) => wa.classList.toggle('off', e!.isIntersecting)).observe(q); }
+  document.querySelector<HTMLAnchorElement>('[data-lang]')!.addEventListener('click', (e) => { const a = e.currentTarget as HTMLAnchorElement; a.href = a.href.split(/[?#]/)[0]! + location.search + location.hash; track('language', { to: a.hreflang }); });
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')!; menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; }); document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); } });
+</script>

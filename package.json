@@ -14,6 +14,7 @@
     "brand": "node scripts/brand.mjs",
     "previews": "node scripts/capture-previews.mjs",
     "test": "playwright test",
+    "test:i18n": "node scripts/i18n.mjs",
     "test:links": "node scripts/check-links.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"
   },
@@ -21,7 +22,12 @@
     "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/albert-sans": "6.0.0",
     "@fontsource-variable/archivo": "6.0.2",
+    "@fontsource-variable/familjen-grotesk": "6.0.2",
+    "@fontsource-variable/hanken-grotesk": "6.0.2",
     "@fontsource-variable/imbue": "6.0.2",
+    "@fontsource-variable/mulish": "6.0.2",
+    "@fontsource/marcellus": "6.0.0",
+    "@fontsource/yeseva-one": "6.0.2",
     "@fontsource/young-serif": "6.0.2",
     "astro": "7.5.7"
   },

@@ -1,0 +1,11 @@
+---
+import Layout from '@/demos/inmobiliarias/professional/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { company as c } from '@/data/inmobiliarias/company';
+import { url } from '@/lib/url';
+---
+<Layout active="firma/" title="La firma" description="Servicios y equipo de Áurea Properties, una inmobiliaria ficticia especializada en viviendas contemporáneas.">
+  <section class="split first"><Pic name="inmobiliarias/principal" sizes="(max-width: 60rem) 100vw, 60vw" eager /><div><h1>Ocho personas que responden al teléfono</h1><p>{c.intro}</p></div></section>
+  <section class="sec servs" aria-labelledby="s-t"><h2 id="s-t">Qué hacemos</h2><dl>{c.services.map((s) => <div><dt>{s.title}</dt><dd>{s.text}</dd></div>)}</dl></section>
+  <section class="sec people" aria-labelledby="e-t"><h2 id="e-t">Quién te atiende</h2><ul role="list">{c.team.map((m) => <li><span class="num">{m.people}</span><strong>{m.role}</strong><p>{m.text}</p></li>)}</ul><a class="btn" href={url('/inmobiliarias/professional/contacto/')}>Hablar con nosotros</a></section>
+</Layout>

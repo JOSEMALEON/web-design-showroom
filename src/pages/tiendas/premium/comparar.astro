@@ -1,0 +1,12 @@
+---
+import Layout from '@/demos/tiendas/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { products, categories, materials, eur } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+const root = url('/tiendas/premium/');
+---
+<Layout active="comparar" title="Comparar piezas" description="Comparador de productos ficticios de NÓRDIK: precio, medidas, material, peso y cuidado lado a lado.">
+  <section class="cmp-p" data-cp><h1>Comparar</h1><p class="lead">Elige hasta tres piezas.</p><div class="pickers">{products.map((p) => <label><input type="checkbox" data-cmp value={p.id} /><span>{p.name}</span></label>)}</div>
+    <div class="cc" data-cols>{products.map((p) => <article data-id={p.id} hidden><Pic name={p.img} sizes="(max-width: 48rem) 70vw, 33vw" widths={[420, 720, 1080]} /><h2><a href={`${root}producto/${p.id}/`}>{p.name}</a></h2><dl><div><dt>Precio</dt><dd>{eur(p.price)}</dd></div><div><dt>Medidas</dt><dd>{p.size}</dd></div><div><dt>Peso</dt><dd>{String(p.weight).replace('.', ',')} kg</dd></div><div><dt>Material principal</dt><dd>{materials[p.material]}</dd></div><div><dt>Familia</dt><dd>{categories[p.category]}</dd></div><div><dt>Opciones</dt><dd>{p.options.length ? p.options.map((o, i) => <>{i > 0 && ', '}<span>{o.name}</span></>) : 'Una sola versión'}</dd></div><div class="long"><dt>Cuidado</dt><dd>{p.care}</dd></div></dl></article>)}</div></section>
+</Layout>
+<script>import { compare } from '@/scripts/tiendas/premium'; const c = document.querySelector<HTMLElement>('[data-cols]')!; compare.watch((ids) => { c.style.setProperty('--n', String(Math.max(1, ids.length))); c.querySelectorAll<HTMLElement>('[data-id]').forEach((a) => (a.hidden = !ids.includes(a.dataset.id!))); });</script>

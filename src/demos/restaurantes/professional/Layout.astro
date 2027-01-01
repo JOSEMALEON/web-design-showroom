@@ -1,0 +1,41 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/BrasaLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import { company as c, demoNotice } from '@/data/restaurantes/company';
+import { url } from '@/lib/url';
+import '@/styles/fonts-brasa.css';
+import './professional.css';
+import font from '@fontsource/yeseva-one/files/yeseva-one-latin-400-normal.woff2?url';
+interface Props { title: string; description: string; active?: string }
+const { title, description, active } = Astro.props;
+const root = url('/restaurantes/professional/');
+const nav = [['carta/', 'Carta'], ['la-casa/', 'La casa'], ['eventos/', 'Celebraciones']] as const;
+---
+<DemoLayout sector="restaurantes" level="professional" siteName={c.name} icon="/marcas/brasa.svg" themeColor="#e8ebdf" preloadFonts={[font]} title={`${title} | Brasa & Olivo, demostración Professional`} description={description}>
+  <header class="top"><div class="wrap">
+    <a class="brand" href={root} aria-label="Brasa & Olivo, inicio"><Logo /></a>
+    <nav class="main" aria-label="Principal">{nav.map(([h, l]) => <a href={root + h} aria-current={active === h ? 'page' : undefined}>{l}</a>)}</nav>
+    <LangLink class="lang" />
+    <a class="btn" href={`${root}reservas/`}>Reservar</a>
+    <details class="menu" data-menu><summary aria-label="Menú"><span></span></summary><nav aria-label="Menú móvil">{nav.map(([h, l]) => <a href={root + h}>{l}</a>)}<a href={`${root}reservas/`}>Reservar mesa</a></nav></details>
+  </div></header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><div class="wrap">
+    <div><Logo /><p>{c.contact.address}</p><p>{c.contact.phone}<br />{c.contact.email}</p></div>
+    <dl>{c.hours.map((h) => <div><dt>{h.days}</dt><dd>{h.time}</dd></div>)}</dl>
+    <nav aria-label="Pie">{nav.map(([h, l]) => <a href={root + h}>{l}</a>)}<a href={`${root}reservas/`}>Reservas</a></nav>
+    <p class="note">{demoNotice}</p>
+  </div></footer>
+</DemoLayout>
+<script>
+  const m = document.querySelector<HTMLDetailsElement>('[data-menu]')!;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary')!.focus(); } });
+  document.addEventListener('pointerdown', (e) => { if (!m.contains(e.target as Node)) m.open = false; });
+  addEventListener('pageshow', () => (m.open = false));
+  // Aparición al desplazarse: solo elementos que están fuera de la primera pantalla.
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8%' });
+    document.querySelectorAll('[data-in]').forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); io.observe(el); } });
+  }
+</script>

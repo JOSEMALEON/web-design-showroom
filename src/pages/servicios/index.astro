@@ -1,0 +1,9 @@
+---
+import Layout from '@/layouts/ShowroomLayout.astro'; import Founder from '@/components/showroom/Founder.astro'; import { services, groups } from '@/config/services'; import { url } from '@/lib/url'; import { site } from '@/config/site';
+---
+<Layout title={`Servicios | ${site.brand.name} — ${site.brand.fullName}`} description="Diseño y desarrollo web, comercio electrónico, SEO, identidad corporativa, reservas, automatización e integraciones a medida.">
+  <section class="srv"><div class="wrap"><h1>Lo que podemos hacer por tu negocio</h1><p class="lead">Elige un servicio suelto o súmalo a tu web. Si no sabes por dónde empezar, el recomendador te orienta.</p><p><a class="btn big gold" href={url('/recomendador/')}>Saber qué necesito</a></p></div></section>
+  {Object.entries(groups).map(([k, g]) => <section class="sec srv-g" aria-labelledby={`g-${k}`}><div class="wrap"><h2 id={`g-${k}`}>{g}</h2><div>{services.filter((s) => s.group === k).map((s) => <article id={s.id}><h3>{s.name}</h3><p>{s.text}</p><p class="if">{s.for}</p><p class="links"><a href={url(s.f ? `/configurador/?funcion=${s.f}` : '/configurador/?nuevo=no')} data-sv={s.id} aria-label={`Añadir a mi proyecto: ${s.name}`}>Añadir a mi proyecto</a></p></article>)}</div></div></section>)}
+  <Founder />
+</Layout>
+<script>import { track } from '@/scripts/analytics'; document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLElement>('[data-sv]'); if (a) track('service_cta', { service: a.dataset.sv! }); });</script>

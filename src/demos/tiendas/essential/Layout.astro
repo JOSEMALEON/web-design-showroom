@@ -1,0 +1,26 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/NordikLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import Catalog from '@/components/demo/Catalog.astro';
+import { company as c, demoNotice } from '@/data/tiendas/company';
+import { url } from '@/lib/url';
+import '@/styles/fonts-nordik.css';
+import './essential.css';
+import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props; const root = url('/tiendas/essential/');
+---
+<DemoLayout sector="tiendas" level="essential" siteName={c.name} icon="/marcas/nordik.svg" themeColor="#bccfda" preloadFonts={[font]} title={title} description={description}>
+  <header class="top"><a class="brand" href={root} aria-label="NÓRDIK, inicio"><Logo /></a><nav aria-label="Principal"><a href={`${root}#tienda`}>Tienda</a><a href={`${root}#nosotros`} class="opt">Nosotros</a><LangLink /><a class="cart" href={`${root}carrito/`}>Carrito <span data-units>0</span></a></nav></header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><Logo /><p>{c.contact.email}<br />{c.contact.phone}</p><p>{demoNotice}</p></footer><Catalog />
+  <div class="said" role="status" data-said></div>
+</DemoLayout>
+<script>
+  import { cart, catalog } from '@/scripts/tiendas/essential';
+  import { t } from '@/scripts/i18n';
+  cart.watch(() => (document.querySelector('[data-units]')!.textContent = String(cart.totals().units)));
+  const said = document.querySelector('[data-said]')!; let timer = 0;
+  document.addEventListener('submit', (e) => { const f = e.target as HTMLFormElement; if (!f.matches('[data-add]')) return; e.preventDefault(); const p = catalog.get(f.dataset.add!)!; cart.add({ id: p.id, opts: p.options.map((o) => o.values[0]!.id), qty: Number(new FormData(f).get('qty') ?? 1) }); said.textContent = t('{p} está en el carrito', { p: p.name }); clearTimeout(timer); timer = window.setTimeout(() => (said.textContent = ''), 3000); });
+</script>

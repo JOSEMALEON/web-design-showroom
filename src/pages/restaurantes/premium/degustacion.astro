@@ -1,0 +1,64 @@
+---
+import Layout from '@/demos/restaurantes/premium/Layout.astro';
+import Plate from '@/components/demo/Plate.astro';
+import { allergens, dishes } from '@/data/restaurantes/menu';
+import { url } from '@/lib/url';
+const pool = dishes.filter((d) => d.id !== 'rodaballo-entero');
+const data = pool.map((d) => ({ id: d.id, name: d.name, text: d.text, course: d.course, has: d.allergens, veg: d.diet.length > 0, vegan: d.diet.includes('vegano') }));
+---
+<Layout active="degustacion" title="Tu degustación" description="Configurador de menú degustación de Brasa & Olivo: elige pases, preferencias y maridaje. Importes ficticios.">
+  <div class="tasting" data-tasting>
+    <form class="t-opts" aria-label="Opciones del menú">
+      <h1>Compón tu degustación</h1>
+      <fieldset><legend>Pases</legend><div class="seg">{[4, 6, 8].map((n) => <label><input type="radio" name="pases" value={n} checked={n === 6} /><span>{n}</span></label>)}</div><p data-limit hidden></p></fieldset>
+      <fieldset><legend>Preferencias</legend><div class="seg wrap-it">{[['', 'De todo'], ['veg', 'Vegetariano'], ['vegan', 'Vegano']].map(([v, l], i) => <label><input type="radio" name="dieta" value={v} checked={i === 0} /><span>{l}</span></label>)}</div></fieldset>
+      <fieldset><legend>Sin estos alérgenos</legend><div class="seg wrap-it small">{Object.entries(allergens).map(([v, l]) => <label><input type="checkbox" name="sin" value={v} /><span>{l}</span></label>)}</div><p class="tiny">Alérgenos ficticios: no los uses como información alimentaria.</p></fieldset>
+      <fieldset><legend>Maridaje</legend><div class="seg wrap-it">{[['0', 'Sin maridaje'], ['3200', 'Vinos'], ['2200', 'Sin alcohol']].map(([v, l], i) => <label><input type="radio" name="vino" value={v} checked={i === 0} data-label={l} /><span>{l}</span></label>)}</div></fieldset>
+      <fieldset><legend>Comensales</legend><div class="step"><button type="button" data-n="-1" aria-label="Una persona menos">−</button><output data-guests>2</output><button type="button" data-n="1" aria-label="Una persona más">+</button></div></fieldset>
+    </form>
+    <section class="t-table" aria-labelledby="tt"><h2 id="tt" class="sr-only">Tu menú</h2><ol role="list" data-list></ol>
+      <div class="t-sum" aria-live="polite"><p><span data-sum-n></span><strong data-sum></strong></p><a class="btn" href={url('/restaurantes/premium/reserva/')} data-take>Reservar con este menú</a><p class="tiny">Importe ficticio calculado para la demostración.</p></div></section>
+    <div hidden data-stock>{pool.map((d) => <div data-id={d.id}>{d.img ? <Plate dish={d} sizes="8rem" alt="" /> : <span class="plate none"></span>}</div>)}</div>
+  </div>
+  <script is:inline type="application/json" data-t-json id="platos" set:html={JSON.stringify(data)} />
+</Layout>
+<script>
+  import { t, money } from '@/scripts/i18n';
+  import { compose, type TDish } from '@/scripts/restaurantes/tasting';
+  const all = JSON.parse(document.getElementById('platos')!.textContent!) as TDish[];
+  const root = document.querySelector<HTMLElement>('[data-tasting]')!; const form = root.querySelector('form')!; const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  let guests = 2; let menu: TDish[] = [];
+  const prices: Record<string, number> = { 4: 5400, 6: 7200, 8: 9000 };
+  const pool = () => { const f = new FormData(form); const sin = f.getAll('sin') as string[]; const di = f.get('dieta'); return all.filter((d) => (di !== 'veg' || d.veg) && (di !== 'vegan' || d.vegan) && !d.has.some((a) => sin.includes(a))); };
+  const paint = (moved = -1) => {
+    const list = q('[data-list]');
+    list.replaceChildren(...menu.map((d, i) => {
+      const li = document.createElement('li'); if (i === moved) li.className = 'new';
+      const pic = root.querySelector(`[data-stock] [data-id="${d.id}"]`)!.firstElementChild!.cloneNode(true);
+      const tx = document.createElement('div'); const s = document.createElement('strong'); s.textContent = d.name; const p = document.createElement('p'); p.textContent = d.text; tx.append(s, p);
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t('Cambiar'); b.dataset.swap = String(i); b.setAttribute('aria-label', t('Cambiar {plato}', { plato: d.name })); b.disabled = pool().filter((x) => !menu.includes(x)).length === 0;
+      li.append(pic, tx, b); return li;
+    }));
+    const f = new FormData(form); const each = (prices[menu.length] ?? menu.length * 1300) + Number(f.get('vino'));
+    q('[data-sum-n]').textContent = t('{p} pases para {n}', { p: menu.length, n: guests }); q('[data-sum]').textContent = money(each * guests, false); q('[data-guests]').textContent = String(guests);
+  };
+  const rebuild = () => {
+    const ok = pool(); let want = Number(new FormData(form).get('pases'));
+    form.querySelectorAll<HTMLInputElement>('[name=pases]').forEach((r) => (r.disabled = Number(r.value) > ok.length && Number(r.value) > 4));
+    if (want > ok.length) want = Math.max(...[4, 6, 8].filter((n) => n <= ok.length), 0) || ok.length;
+    const r = form.querySelector<HTMLInputElement>(`[name=pases][value="${want}"]`); if (r) r.checked = true;
+    const lim = q('[data-limit]'); lim.hidden = ok.length >= 8; lim.textContent = ok.length ? t('Con estas preferencias hay {n} platos disponibles.', { n: ok.length }) : t('Ningún plato cumple todo. Quita alguna restricción.');
+    menu = compose(ok, want, menu); paint();
+  };
+  form.addEventListener('change', rebuild); form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-n]'); if (b) { guests = Math.min(8, Math.max(1, guests + Number(b.dataset.n))); paint(); } });
+  q('[data-list]').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-swap]'); if (!b) return; const i = Number(b.dataset.swap); const old = menu[i]!;
+    // Primero, platos del mismo apartado; si no quedan, cualquiera permitido.
+    const free = pool().filter((x) => !menu.includes(x)); const ring = [...free.filter((x) => x.course === old.course), ...free.filter((x) => x.course !== old.course && (x.course === 'dulce') === (old.course === 'dulce'))];
+    const from = all.indexOf(old); const same = ring.filter((x) => x.course === old.course); const next = same.find((x) => all.indexOf(x) > from) ?? same[0] ?? ring[0] ?? free[0]; if (!next) return;
+    menu[i] = next; paint(i); q<HTMLElement>(`[data-swap="${i}"]`).focus();
+  });
+  q('[data-take]').addEventListener('click', () => { const v = form.querySelector<HTMLInputElement>('[name=vino]:checked')!; try { sessionStorage.setItem('brasa-menu', JSON.stringify({ ids: menu.map((d) => d.id), vino: v.value, guests })); } catch { /* sin almacenamiento, la reserva empieza sin menú */ } });
+  rebuild();
+</script>

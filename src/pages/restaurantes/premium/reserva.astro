@@ -1,0 +1,92 @@
+---
+import Layout from '@/demos/restaurantes/premium/Layout.astro';
+import { slots } from '@/data/restaurantes/company';
+import { dishes } from '@/data/restaurantes/menu';
+const tables = [
+  ['1', 2, 20, 20, 'Junto a la parrilla'], ['2', 4, 41, 15, 'Junto a la ventana'], ['3', 2, 62, 20, 'Junto a la ventana'], ['4', 4, 17, 48, 'Frente a la parrilla'], ['5', 6, 65, 50, 'Junto al olivo'],
+  ['6', 2, 20, 78, 'Frente a la parrilla'], ['7', 4, 41, 85, 'Junto al olivo'], ['8', 2, 62, 79, 'Junto al olivo'],
+  ['T1', 2, 88, 14, 'Terraza, con vistas'], ['T2', 4, 88, 38, 'Terraza, bajo los árboles'], ['T3', 8, 88, 63, 'Terraza, mesa larga'], ['T4', 2, 88, 87, 'Terraza, el rincón tranquilo'],
+] as const;
+const steps = ['Día', 'Hora', 'Mesa', 'Detalles', 'Resumen'];
+const names = Object.fromEntries(dishes.map((d) => [d.id, d.name]));
+---
+<Layout active="reserva" title="Elige tu mesa" description="Reserva simulada en varios pasos con plano interactivo del restaurante Brasa & Olivo. Ninguna mesa se reserva de verdad.">
+  <div class="resv" data-resv>
+    <h1>Elige tu mesa</h1>
+    <ol class="prog" role="list" aria-label="Pasos">{steps.map((s, i) => <li><button type="button" data-goto={i} disabled={i > 0} aria-current={i === 0 ? 'step' : undefined}>{s}</button></li>)}</ol>
+    <form novalidate>
+      <section data-step><h2 tabindex="-1">¿Cuándo venís y cuántos sois?</h2>
+        <div class="step"><button type="button" data-n="-1" aria-label="Una persona menos">−</button><output data-guests>2</output><button type="button" data-n="1" aria-label="Una persona más">+</button></div>
+        <div class="cal"><p class="cal-h"><button type="button" data-m="-1" aria-label="Mes anterior">‹</button><strong data-month aria-live="polite"></strong><button type="button" data-m="1" aria-label="Mes siguiente">›</button></p><div class="cal-w" data-week aria-hidden="true"></div><div class="cal-g" data-cal></div></div></section>
+      <section data-step hidden><h2 tabindex="-1">¿A qué hora?</h2>{([['lunch', 'Comida'], ['dinner', 'Cena']] as const).map(([k, l]) => <fieldset data-turn={k}><legend>{l}</legend><div class="seg">{slots[k].map((h) => <label><input type="radio" name="hora" value={h} /><span>{h}</span></label>)}</div></fieldset>)}</section>
+      <section data-step hidden><h2 tabindex="-1">Señala la mesa en el plano</h2>
+        <div class="plan" role="radiogroup" aria-label="Plano del restaurante">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 3h73v94H2z" class="room" /><path d="M77 3h21v94H77z" class="terr" /><path d="M4 30h5v40H4z" class="grill" /></svg>
+          <span class="tree" aria-hidden="true"></span><span class="lbl" style="left:6.5%;top:74%">Parrilla</span><span class="lbl" style="left:41%;top:63%">Olivo</span><span class="lbl" style="left:87.5%;top:22%">Terraza</span>
+          {tables.map(([id, seats, x, y, view]) => <label class:list={['tb', `s${seats}`]} style={`left:${x}%;top:${y}%`}><input type="radio" name="mesa" value={id} data-seats={seats} data-t-view={view} aria-label={`Mesa ${id}, ${seats} plazas, ${view}`} /><span>{seats}</span></label>)}
+        </div>
+        <p class="legend"><span class="l-free">Libre</span><span class="l-sel">Elegida</span><span class="l-off">Ocupada o pequeña</span></p><p class="view" data-view aria-live="polite">El número indica las plazas de cada mesa.</p></section>
+      <section data-step hidden><h2 tabindex="-1">Algo que debamos saber</h2>
+        <fieldset><legend>Preferencias</legend><div class="seg wrap-it">{['Vegetariano', 'Sin gluten', 'Sin lácteos', 'Silla infantil', 'Celebramos algo'].map((x) => <label><input type="checkbox" name="pref" value={x} /><span>{x}</span></label>)}</div></fieldset>
+        <p data-field><label for="r-nom">Nombre de la reserva</label><input id="r-nom" name="nombre" required data-required="Dinos a nombre de quién." autocomplete="off" /></p>
+        <p data-menu-note hidden></p></section>
+      <section data-step hidden><h2 tabindex="-1" data-end-title>Así queda tu noche</h2><dl class="sum" data-sum></dl><p class="tiny" data-end-note>Es una demostración: al confirmar no se reserva nada ni se envían datos.</p></section>
+      <p class="field-error" data-err role="alert"></p>
+      <p class="acts"><button type="button" class="ghost" data-back hidden>Atrás</button><button class="btn" data-next>Continuar</button></p>
+    </form>
+  </div>
+  <script is:inline type="application/json" data-t-json id="nombres" set:html={JSON.stringify(names)} />
+</Layout>
+<script>
+  import { firstInvalid, wireValidation } from '@/scripts/demo-form';
+  import { t, locale, longDate } from '@/scripts/i18n';
+  import { dayISO, free, tableFree } from '@/scripts/restaurantes/booking';
+  const root = document.querySelector<HTMLElement>('[data-resv]')!; const form = root.querySelector('form')!; const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!; const qa = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+  const steps = qa('[data-step]'); const today = dayISO(new Date()); let at = 0, top = 0, n = 2, day = '', done = false; const month = new Date(); month.setDate(1);
+  let menu: { ids: string[]; vino: string; guests: number } | null = null; try { menu = JSON.parse(sessionStorage.getItem('brasa-menu') ?? 'null'); } catch { /* sin menú previo */ }
+  if (menu?.ids?.length) { n = menu.guests; const p = q('[data-menu-note]'); p.hidden = false; p.textContent = t('Traes una degustación de {n} pases: la añadimos a la reserva.', { n: menu.ids.length }); } else menu = null;
+  const val = (k: string) => form.querySelector<HTMLInputElement>(`[name=${k}]:checked`);
+  const isSunday = () => new Date(`${day}T12:00`).getDay() === 0;
+  const week = q('[data-week]'); for (let i = 0; i < 7; i++) { const s = document.createElement('span'); s.textContent = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 1 + i)); week.append(s); }
+  const calendar = () => {
+    q('[data-month]').textContent = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(month);
+    const now = new Date(); const dist = (month.getFullYear() - now.getFullYear()) * 12 + month.getMonth() - now.getMonth(); q<HTMLButtonElement>('[data-m="-1"]').disabled = dist <= 0; q<HTMLButtonElement>('[data-m="1"]').disabled = dist >= 3;
+    const out: Node[] = []; const lead = (month.getDay() + 6) % 7; for (let i = 0; i < lead; i++) out.push(document.createElement('span'));
+    const last = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= last; d++) { const x = new Date(month.getFullYear(), month.getMonth(), d); const iso = dayISO(x); const b = document.createElement('button'); b.type = 'button'; b.textContent = String(d); b.dataset.day = iso; b.disabled = iso < today || x.getDay() === 1; b.setAttribute('aria-label', longDate(iso)); b.setAttribute('aria-pressed', String(iso === day)); out.push(b); }
+    q('[data-cal]').replaceChildren(...out);
+  };
+  const tables = () => { const h = val('hora')?.value ?? ''; qa<HTMLInputElement>('[name=mesa]').forEach((i) => { i.disabled = Number(i.dataset.seats) < n || !tableFree(day, h, i.value); if (i.disabled) i.checked = false; }); };
+  const hours = () => { q('[data-turn=dinner]').hidden = isSunday(); qa<HTMLInputElement>('[name=hora]').forEach((h) => { h.disabled = !free(day, h.value, n) || (isSunday() && h.value > '18') || new Date(`${day}T${h.value}`) < new Date(); if (h.disabled) h.checked = false; }); };
+  const summary = () => {
+    const names = JSON.parse(document.getElementById('nombres')!.textContent!) as Record<string, string>; const m = val('mesa')!;
+    const rows: [string, string][] = [[t('Día'), longDate(day)], [t('Hora'), val('hora')!.value], [t('Comensales'), String(n)], [t('Mesa'), `${m.value}. ${m.dataset.tView}`]];
+    const prefs = qa<HTMLInputElement>('[name=pref]:checked').map((x) => x.nextElementSibling!.textContent!); if (prefs.length) rows.push([t('Preferencias'), prefs.join(', ')]);
+    if (menu) rows.push([t('Degustación'), menu.ids.map((i) => names[i]).join(', ')]); rows.push([t('Nombre'), (form.elements.namedItem('nombre') as HTMLInputElement).value]);
+    q('[data-sum]').replaceChildren(...rows.map(([a, b]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; d.append(dt, dd); return d; }));
+  };
+  const show = (i: number, focus = true) => {
+    at = i; top = Math.max(top, i); if (i === 1) hours(); if (i === 2) tables(); if (i === 4) summary();
+    steps.forEach((s, k) => (s.hidden = k !== i)); qa<HTMLButtonElement>('[data-goto]').forEach((b, k) => { b.disabled = k > top || done; if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    q('[data-back]').hidden = i === 0 || done; q('[data-next]').textContent = done ? t('Hacer otra prueba') : i === 4 ? t('Confirmar reserva de prueba') : t('Continuar'); q('[data-err]').textContent = '';
+    if (focus) steps[i]!.querySelector('h2')!.focus({ preventScroll: true });
+    if (focus && root.getBoundingClientRect().top < -40) root.scrollIntoView();
+  };
+  const check = (i: number) => i === 0 ? (day ? '' : t('Elige un día en el calendario.')) : i === 1 ? (val('hora') ? '' : t('Elige una hora disponible.')) : i === 2 ? (val('mesa') ? '' : t('Elige una mesa libre en el plano.')) : '';
+  root.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
+    if (b.dataset.n) { n = Math.min(8, Math.max(1, n + Number(b.dataset.n))); q('[data-guests]').textContent = String(n); top = 0; show(0, false); }
+    else if (b.dataset.m) { month.setMonth(month.getMonth() + Number(b.dataset.m)); calendar(); }
+    else if (b.dataset.day) { day = b.dataset.day; top = 0; calendar(); show(0, false); q<HTMLElement>(`[data-day="${day}"]`).focus(); }
+    else if (b.dataset.goto) { const to = Number(b.dataset.goto); for (let i = 0; i < to; i++) { const m = check(i); if (m) { show(i); q('[data-err]').textContent = m; return; } } show(to); }
+    else if (b.hasAttribute('data-back')) show(at - 1);
+  });
+  form.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'hora') top = 1; if (i.name === 'mesa') q('[data-view]').textContent = t('Mesa {id}: {vista}.', { id: i.value, vista: i.dataset.tView! }); q('[data-err]').textContent = ''; });
+  wireValidation(form);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); if (done) { done = false; form.reset(); day = ''; top = 0; q('[data-end-title]').textContent = t('Así queda tu noche'); calendar(); show(0); return; }
+    const m = check(at); if (m) { q('[data-err]').textContent = m; return; } if (at === 3) { const bad = firstInvalid(steps[3]!); if (bad) { bad.focus(); return; } }
+    if (at < 4) { show(at + 1); return; } done = true; q('[data-end-title]').textContent = t('Reserva de prueba confirmada'); show(4);
+  });
+  q('[data-guests]').textContent = String(n); calendar(); show(0, false);
+</script>

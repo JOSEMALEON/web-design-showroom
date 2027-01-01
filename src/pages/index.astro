@@ -1,25 +1,15 @@
 ---
 import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import Layout from '@/layouts/ShowroomLayout.astro';
-import CompareTable from '@/components/showroom/CompareTable.astro';
+import Sectors from '@/components/showroom/Sectors.astro';
 import QuoteForm from '@/components/showroom/QuoteForm.astro';
+import Founder from '@/components/showroom/Founder.astro';
 import { site } from '@/config/site';
-import { levels, type LevelId } from '@/config/levels';
-import { featuredSector as sector, demoPath } from '@/config/sectors';
+import { services } from '@/config/services';
+import { sectors } from '@/config/sectors';
+import { shot } from '@/lib/previews';
 import { url } from '@/lib/url';
 
-/** Capturas reales de las demostraciones: npm run previews las regenera. */
-const shots = import.meta.glob<{ default: ImageMetadata }>('/src/assets/previews/*.webp', { eager: true });
-const shot = (level: LevelId, view: 'hoja' | 'escritorio' | 'movil') => shots[`/src/assets/previews/${sector.id}-${level}-${view}.webp`]!.default;
-
-const services = [
-  ['Diseño web a medida', 'Pantallas pensadas para tu negocio, desde el primer boceto hasta el último estado de cada botón.'],
-  ['Desarrollo', 'Código propio, rápido y fácil de mantener. Sin constructores pesados ni dependencias que caducan.'],
-  ['Identidad digital', 'Tipografía, color y logotipo que funcionan igual de bien en una tarjeta que en un móvil.'],
-  ['Posicionamiento', 'Estructura, textos y datos técnicos para que quien te busca te encuentre y te entienda.'],
-  ['Mantenimiento', 'Actualizaciones, copias de seguridad y cambios de contenido cuando los necesites.'],
-];
 const method = [
   ['Escuchar', 'Una conversación sobre tu negocio, tus clientes y lo que la web tiene que conseguir.'],
   ['Definir', 'Elegimos el nivel, ordenamos las páginas y acordamos alcance y calendario por escrito.'],
@@ -27,8 +17,16 @@ const method = [
   ['Desarrollar', 'Construimos la web y la pruebas en tu móvil desde un enlace privado.'],
   ['Publicar', 'Revisamos velocidad, accesibilidad y buscadores, publicamos y te enseñamos a manejarla.'],
 ];
+const tools = [
+  ['/recomendador/', 'Qué nivel necesito', 'Trece preguntas rápidas y una recomendación explicada.', 'grande'],
+  ['/configurador/', 'Configurar mi web', 'Marca lo que te hace falta y llévate un resumen.', ''],
+  ['/comparar/', 'Comparar niveles', 'Dos webs abiertas a la vez, para moverte por ambas.', ''],
+  ['/simulador/', 'Ver en cada pantalla', 'Ordenador, tablet y móvil sin cambiar de aparato.', ''],
+  ['/favoritos/', 'Mis favoritas', 'Las demostraciones que has guardado.', ''],
+];
 const faqs = [
-  ['¿Las webs que se ven aquí son de clientes reales?', `No. ${sector.company} es una empresa ficticia de ${sector.name.toLowerCase()}. La usamos en los tres niveles para que compares el diseño y no el negocio.`],
+  ['¿Las webs que se ven aquí son de clientes reales?', 'No. Son cuatro empresas ficticias. Cada una repite en los tres niveles para que compares el diseño y no el negocio.'],
+  ['Mi sector no aparece. ¿Podéis ayudarme?', 'Sí. Los sectores sirven para enseñar cómo trabajamos. Busca el que más se parezca a tu forma de vender y cuéntanos el resto.'],
   ['¿Mi web se parecerá a estas?', 'Compartirá su nivel de detalle, no su aspecto. Cada proyecto parte de tu marca, tu sector y tus clientes.'],
   ['¿Puedo empezar por Essential y crecer después?', 'Sí. Essential se construye con la misma calidad de base, así que se puede ampliar con páginas y funciones sin empezar de cero.'],
   ['¿Qué tengo que preparar yo?', 'Con una idea clara de tus servicios es suficiente. Si no tienes textos, fotografías o logotipo, podemos incluirlos en la propuesta.'],
@@ -39,6 +37,7 @@ const faqs = [
 <Layout title={site.brand.title} description={site.brand.description}
   jsonLd={{ '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: site.brand.fullName, alternateName: site.brand.name, url: new URL(url('/'), Astro.site).href, inLanguage: 'es' },
+    { '@type': 'ProfessionalService', name: site.brand.fullName, url: new URL(url('/'), Astro.site).href, email: site.contact.email, founder: { '@type': 'Person', name: site.founder.name } },
     { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }}>
   <section class="hero" aria-labelledby="titular">
@@ -47,56 +46,33 @@ const faqs = [
         <h1 id="titular">{site.brand.slogan}</h1>
         <div>
           <p class="lead">Diseñamos y desarrollamos experiencias digitales a medida, adaptadas a las necesidades de tu negocio y pensadas para convertir visitantes en clientes.</p>
-          <div><a class="btn big gold" href="#niveles">Ver las demostraciones</a><a class="btn big line" href="#presupuesto">Pedir presupuesto</a></div>
+          <div><a class="btn big gold" href="#sectores">Ver las demostraciones</a><a class="btn big line" href={url('/recomendador/')}>Saber qué nivel necesito</a></div>
         </div>
       </div>
       <div class="tri">
-        {levels.map((l, i) => (
-          <a href={url(demoPath(sector.id, l.id))}>
-            <span class="leaf"><Picture src={shot(l.id, 'hoja')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[260, 420, 700]} sizes="33vw" alt={`Portada de la demostración ${l.name}`} loading="eager" fetchpriority={i === 1 ? 'high' : 'auto'} /></span>
-            <strong class={`w-${l.id}`}>{l.name}</strong>
+        {sectors.map((s, i) => (
+          <a href={`#${s.id}`}>
+            <span class="leaf"><Picture src={shot(s.id, 'premium', 'hoja')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[200, 340, 560]} sizes="25vw" alt={`Web de ${s.company}`} loading="eager" fetchpriority={i === 1 ? 'high' : 'auto'} /></span>
+            <strong>{s.name}</strong>
           </a>
         ))}
       </div>
     </div>
   </section>
 
+  <Sectors />
+
+  <section class="sec tools" aria-labelledby="too-t"><div class="wrap"><h2 id="too-t">Decide con la web delante</h2>
+    <ul role="list">{tools.map(([h, t, d, k]) => <li class={k}><a href={url(h!)}><strong>{t}</strong><span>{d}</span></a></li>)}</ul></div></section>
+
   <section class="sec" aria-labelledby="serv-t">
     <div class="wrap serv">
-      <h2 id="serv-t">Diseñamos y construimos webs que trabajan</h2>
-      <dl>{services.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <div><h2 id="serv-t">Más que una página</h2><p style="margin-top:1.5rem"><a class="btn" href={url('/servicios/')}>Ver todos los servicios</a></p></div>
+      <dl>{services.filter((s) => ['diseno', 'ecommerce', 'identidad', 'reservas', 'automatizacion'].includes(s.id)).map((s) => <div><dt>{s.name}</dt><dd>{s.text}</dd></div>)}</dl>
     </div>
   </section>
 
-  <section class="sec" style="padding-top:0" id="niveles" aria-labelledby="niv-t">
-    <div class="wrap">
-      <div class="levels-head"><h2 id="niv-t">Tres webs para la misma empresa. Entra y compara.</h2><p class="lead soft">Hemos resuelto la web de {sector.description} en tres niveles. Mismo nombre, mismos proyectos y misma filosofía: lo único que cambia es hasta dónde llega el diseño.</p></div>
-      <div class="levels">
-        {levels.map((l) => (
-          <article class={`lvl ${l.id}`}>
-            <div class="lvl-text">
-              <h3 class={`w-${l.id}`}>{l.name}</h3>
-              <p class="who">{l.audience}</p>
-              <p>{l.summary}</p>
-              <ul>{l.features.map((f) => <li>{f}</li>)}</ul>
-              <div class="lvl-go">
-                <a class="btn" href={url(demoPath(sector.id, l.id))}>Explorar {l.name}</a>
-              </div>
-            </div>
-            <div class="lvl-view">
-              <div class="desk"><Picture src={shot(l.id, 'escritorio')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[600, 960, 1440]} sizes="(max-width: 64rem) 95vw, 55vw" alt={`${l.name} en un ordenador`} /></div>
-              <div class="phone"><Picture src={shot(l.id, 'movil')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[200, 390]} sizes="(max-width: 64rem) 21vw, 13vw" alt={`${l.name} en un móvil`} /></div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="sec cmpr" id="comparar" aria-labelledby="cmp-t"><div class="wrap">
-    <CompareTable />
-    <p style="margin-top:2rem"><a class="btn" href="#presupuesto">Pedir ayuda para elegir</a></p>
-  </div></section>
+  <Founder />
 
   <section class="sec" id="metodo" aria-labelledby="met-t"><div class="wrap">
     <h2 id="met-t" style="max-width:16ch">De la primera charla a la web publicada</h2>
@@ -109,7 +85,7 @@ const faqs = [
   </div></section>
 
   <section class="sec quote" id="presupuesto" aria-labelledby="pre-t"><div class="wrap">
-    <div class="side"><h2 id="pre-t">Cuéntanos qué necesitas</h2><p class="lead">Con estos datos preparamos una propuesta a tu medida, con alcance y calendario.</p></div>
+    <div class="side"><h2 id="pre-t">Cuéntanos qué necesitas</h2><p class="lead">Con dos datos basta para empezar. Después hablamos, acordamos el alcance y recibes una propuesta por escrito, sin compromiso.</p></div>
     <QuoteForm />
   </div></section>
 </Layout>

@@ -1,0 +1,19 @@
+---
+import Layout from '@/demos/restaurantes/professional/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+const spaces = [['La mesa del pase', 'Hasta 8 personas', 'Frente a la parrilla, con un menú que decide la cocina esa misma mañana.'], ['La sala del olivo', 'Hasta 40 personas', 'El comedor entero para vosotros, a mediodía o de noche.'], ['La terraza', 'Hasta 60 personas', 'De mayo a octubre, con una única mesa larga bajo los árboles.']];
+---
+<Layout active="eventos/" title="Celebraciones" description="Espacios y propuestas de Brasa & Olivo para comidas familiares, empresas y cenas largas. Solicitud simulada.">
+  <section class="fiesta first"><Pic name="restaurantes/terraza" sizes="100vw" eager /><div class="wrap"><h1>Una mesa larga y nadie mirando el reloj</h1></div></section>
+  <section class="sec wrap spaces" aria-labelledby="s-t"><h2 id="s-t">Elige el sitio</h2><dl>{spaces.map(([n, k, x]) => <div data-in><dt>{n}</dt><dd class="cap">{k}</dd><dd>{x}</dd></div>)}</dl></section>
+  <section class="sec ask" aria-labelledby="a-t"><div class="wrap"><div><h2 id="a-t">Cuéntanos qué celebráis</h2><p>Con el número de personas y una fecha aproximada te proponemos espacio y menú.</p></div>
+    <form data-demo-form class="form">
+      <p data-field><label for="ev-tipo">Ocasión</label><select id="ev-tipo" name="tipo"><option>Familia</option><option>Empresa</option><option>Boda o aniversario</option><option>Otra</option></select></p>
+      <p data-field><label for="ev-n">Personas</label><input id="ev-n" name="personas" type="number" min="6" max="60" required data-required="Dinos cuántos seréis." inputmode="numeric" /></p>
+      <p data-field><label for="ev-nom">Nombre</label><input id="ev-nom" name="nombre" required data-required="Escribe tu nombre." autocomplete="off" /></p>
+      <p data-field><label for="ev-mail">Correo</label><input id="ev-mail" name="correo" type="email" required data-required="Escribe un correo de ejemplo." autocomplete="off" /></p>
+      <p data-field class="full"><label for="ev-msg">Detalles (opcional)</label><textarea id="ev-msg" name="mensaje" rows="4"></textarea></p>
+      <p class="full"><button class="btn">Pedir propuesta</button></p><p class="full result" data-form-result role="status" tabindex="-1" hidden></p>
+    </form></div></section>
+</Layout>
+<script>import '@/scripts/demo-form';</script>

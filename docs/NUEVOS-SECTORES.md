@@ -1,15 +1,16 @@
-# Añadir un sector
+# Añadir un sector o un nivel
 
-El botón flotante, el SEO y la publicación funcionan solos en cualquier sector que siga la ruta `/<sector>/<nivel>/`.
+El botón flotante, el simulador, el comparador, los favoritos, el SEO y la publicación reconocen cualquier sector que siga la ruta `/<sector>/<nivel>/`.
 
-1. **Datos.** Copia `src/data/arquitectura/` a `src/data/<sector>/` y sustituye empresa, servicios y contenido. Usa un correo terminado en `.example` y teléfonos no reales.
-2. **Imágenes.** Guárdalas en `src/assets/<sector>/` en WebP, de unos 2000 px de ancho, y adapta la ruta y los textos alternativos en `images.ts`. Anota su procedencia en `docs/RECURSOS.md`.
-3. **Diseño.** Crea `src/demos/<sector>/<nivel>/` con su propia hoja de estilos. No reutilices la de otro sector: cada demostración debe tener dirección visual propia.
-4. **Páginas.** Crea `src/pages/<sector>/<nivel>/index.astro` dentro de `DemoLayout`, con `sector` y `level`.
-5. **Registro.** Añade el sector en `src/config/sectors.ts`. En `available` indica solo los niveles publicados. El orden decide cuál abre el catálogo (`featuredSector`).
-6. **Capturas.** `npm run previews -- <sector>` genera las imágenes del catálogo y de Open Graph.
-7. **Pruebas.** `npm test` recorre automáticamente todas las páginas nuevas.
+1. **Datos.** Crea `src/data/<sector>/` con la empresa y su contenido. Correo terminado en `.example` y teléfonos no reales.
+2. **Imágenes.** Guárdalas en `src/assets/<sector>/` en WebP, de unos 2000 px de ancho. Anota su procedencia en [RECURSOS.md](RECURSOS.md).
+3. **Diseño.** Crea `src/demos/<sector>/<nivel>/` con su propia hoja de estilos. Cada nivel necesita composición, navegación y funciones propias: no basta con cambiar colores.
+4. **Páginas.** Crea `src/pages/<sector>/<nivel>/` dentro de la plantilla del sector, con `sector` y `level`.
+5. **Registro.** Añade el sector en `src/config/sectors.ts`. En `available`, solo los niveles publicados.
+6. **Catálogo.** En `src/config/catalog.ts` escribe la introducción, para quién es cada nivel, sus funciones y la tabla de diferencias. Anuncia solo lo que la demostración hace de verdad.
+7. **Recomendador y configurador.** En `src/config/advisor.ts`, añade el tipo de negocio y asigna el sector a las funciones que le correspondan.
+8. **Inglés.** Crea `src/i18n/en/<sector>.json` y sigue [IDIOMAS.md](IDIOMAS.md).
+9. **Capturas.** `npm run previews -- <sector>` genera las imágenes del catálogo y las de compartir.
+10. **Pruebas.** Añade las páginas principales a `tests/rutas.ts` y los recorridos a `tests/demos.spec.ts`.
 
-Los componentes `Img.astro` y `ValdecalLogo.astro` leen los datos de arquitectura; para otro sector, duplica esos dos archivos pequeños y cambia la importación.
-
-El catálogo muestra hoy un sector. Cuando haya varios, la lista `sectors` ya contiene nombre, descripción y niveles para pintar un selector en `src/pages/index.astro`.
+Para añadir un **nivel nuevo**, empieza por `src/config/levels.ts`. El tipo de datos obliga a completarlo en el catálogo de cada sector; las reglas del recomendador se ajustan en `src/scripts/showroom/recommend.ts`.

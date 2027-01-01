@@ -2,27 +2,35 @@ import { test, expect, type Page } from '@playwright/test';
 const demo = (n: string) => `arquitectura/${n}/`;
 const abrir = (page: Page) => page.locator('[data-dock] summary').click();
 
-test('del catálogo a cada demostración y vuelta', async ({ page }) => {
-  for (const n of ['Essential', 'Professional', 'Premium']) {
-    await page.goto('./');
-    await page.getByRole('link', { name: `Explorar ${n}` }).click();
-    await expect(page).toHaveURL(new RegExp(`/${n.toLowerCase()}/$`));
-    await expect(page.locator('.sr-panel')).toBeHidden();
-    await page.waitForTimeout(900);
-    await abrir(page);
-    await expect(page.locator('.sr-levels [aria-current=page]')).toHaveText(n);
-    await page.getByRole('link', { name: 'Volver al catálogo' }).click();
-    await expect(page.locator('#niveles')).toHaveCount(1);
-  }
-});
+const sectores = [['arquitectura', 'Valdecal', 'Arquitectura e interiorismo'], ['restaurantes', 'Brasa & Olivo', 'Restaurantes'], ['inmobiliarias', 'Áurea Properties', 'Inmobiliarias'], ['tiendas', 'NÓRDIK', 'Tiendas online']] as const;
 
-test('cambio directo de nivel y recarga', async ({ page }) => {
+for (const [id, empresa, sector] of sectores)
+  test(`del catálogo a cada demostración y vuelta: ${empresa}`, async ({ page }) => {
+    for (const n of ['Essential', 'Professional', 'Premium']) {
+      await page.goto('./');
+      await page.getByRole('tab', { name: sector }).click();
+      await expect(page.locator('[data-panel]:visible')).toHaveCount(1);
+      await page.getByRole('link', { name: `Abrir la web de ${empresa} ${n}` }).click();
+      await expect(page).toHaveURL(new RegExp(`/${id}/${n.toLowerCase()}/$`));
+      await expect(page.locator('.sr-panel')).toBeHidden();
+      await page.waitForTimeout(900);
+      await abrir(page);
+      await expect(page.locator('.sr-levels [aria-current=page]')).toHaveText(n);
+      await page.getByRole('link', { name: 'Volver al catálogo' }).click();
+      await expect(page.locator('#sectores')).toHaveCount(1);
+    }
+  });
+
+test('cambio directo de nivel, de sector y recarga', async ({ page }) => {
   await page.goto(demo('essential'));
   await abrir(page);
   await page.locator('.sr-levels').getByText('Premium').click();
   await expect(page).toHaveURL(/premium\/$/);
   await page.reload();
   await expect(page.locator('.sr-levels [aria-current=page]')).toHaveText('Premium');
+  await abrir(page);
+  await page.locator('[data-sector-go]').selectOption({ label: 'Restaurantes' });
+  await expect(page).toHaveURL(/restaurantes\/premium\/$/);
 });
 
 test('botón flotante: se cierra tocando fuera y con Escape', async ({ page }) => {
@@ -46,18 +54,19 @@ test('marca LWS: titular, metadatos, logotipo e iconos', async ({ page, request 
   await expect(page.locator('h1')).toHaveText('Tu negocio merece una web a su altura.');
   await expect(page.getByRole('link', { name: 'LWS, León Web Studio, inicio' })).toBeVisible();
   const logo = (await page.locator('.top .logo').boundingBox())!;
-  const boton = (await page.locator('.top .btn').boundingBox())!;
+  const boton = (await page.locator('.top .lang').boundingBox())!;
   expect(logo.x + logo.width).toBeLessThan(boton.x);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /brand\/og-image\.png$/);
   for (const f of ['og-image.png', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'logo-primary.svg', 'logo-horizontal.svg', 'logo-compact.svg', 'isotype.svg'])
     expect((await request.get(new URL(`brand/${f}`, page.url()).href)).status(), f).toBe(200);
 });
 
-test('comparador: solo diferencias', async ({ page }) => {
+test('tabla de niveles: solo diferencias', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('tbody.shared')).toBeVisible();
-  await page.getByRole('switch').check();
-  await expect(page.locator('tbody.shared')).toBeHidden();
+  const tabla = page.locator('#arquitectura');
+  await expect(tabla.locator('tbody.shared')).toBeVisible();
+  await tabla.getByRole('switch').check({ force: true });
+  await expect(tabla.locator('tbody.shared')).toBeHidden();
 });
 
 test('presupuesto: valida y abre WhatsApp o el correo con la solicitud redactada', async ({ page, context }) => {
@@ -71,6 +80,7 @@ test('presupuesto: valida y abre WhatsApp o el correo con la solicitud redactada
   await expect(page.locator('#q-nombre-error')).toHaveText('Escribe tu nombre.');
   await expect(page.locator('#q-nombre')).toBeFocused();
   await page.fill('#q-nombre', 'Ana <b>x</b>');
+  await page.locator('[data-more] summary').click();
   await page.fill('#q-correo', 'mal');
   await page.fill('#q-mensaje', 'Una web & tienda para mi taller\nGracias');
   await porWhatsapp.click();

@@ -1,0 +1,32 @@
+---
+import Layout from '@/layouts/ShowroomLayout.astro'; import { steps, features, thresholds } from '@/config/advisor'; import { levels } from '@/config/levels'; import { services } from '@/config/services'; import { sectors, demoPath } from '@/config/sectors'; import { catalog } from '@/config/catalog'; import { url } from '@/lib/url'; import { site } from '@/config/site';
+---
+<Layout title={`Qué nivel necesito | ${site.brand.name} — ${site.brand.fullName}`} description="Responde unas preguntas y descubre si tu negocio encaja mejor con una web Essential, Professional o Premium, con las razones a la vista.">
+  <section class="adv wrap" data-adv><div class="adv-h"><h1>Qué nivel necesito</h1><p class="lead">Sin registro y sin enviar nada. Las respuestas se quedan en tu navegador.</p></div>
+    <form data-form novalidate>{steps.map((s, i) => <section data-step hidden={i > 0}><p class="of">Paso {i + 1} de {steps.length}</p><h2 tabindex="-1">{s.title}</h2>{s.qs.map((q) => <fieldset data-q={q.k}><legend>{q.q}{q.multi && <span> Puedes marcar varias.</span>}</legend><div class="ans">{q.o.map((o) => <label><input type={q.multi ? 'checkbox' : 'radio'} name={q.k} value={o.v} /><span>{o.l}</span></label>)}</div></fieldset>)}</section>)}
+      <p class="adv-err" data-err role="alert"></p><p class="adv-go"><button type="button" class="btn line" data-back hidden>Atrás</button><button class="btn big" data-next>Siguiente</button></p></form>
+    <div class="result" data-result tabindex="-1" hidden>
+      <p class="lead">Por lo que cuentas, tu nivel es</p>{levels.map((l) => <div data-lv={l.id} hidden><h2 class={`w-${l.id}`}>{l.name}</h2><p class="lead">{l.audience}</p></div>)}
+      <div class="res-g"><div><h3>Por qué</h3><ul data-why></ul></div><div><h3>Funciones que te vendrían bien</h3><ul>{features.map((f) => <li data-f={f.id} hidden>{f.name}</li>)}<li data-nof hidden>Con la base del nivel tienes suficiente</li></ul></div><div data-servs><h3>Servicios que lo completan</h3><ul>{services.map((s) => <li data-sv={s.id} hidden><a href={`${url('/servicios/')}#${s.id}`}>{s.name}</a></li>)}</ul></div></div>
+      {sectors.map((s) => levels.map((l) => <p class="demo-l" data-d={`${s.id}/${l.id}`} hidden><span>{catalog[s.id]!.levels[l.id].summary}</span><a class="btn gold" href={url(demoPath(s.id, l.id))}>{`Explorar ${s.company} ${l.name}`}</a></p>))}
+      <p class="adv-go"><a class="btn big" href={url('/configurador/?proyecto=1')}>Seguir en el configurador</a><a class="btn big line" href={url('/?proyecto=1#presupuesto')}>Pedir presupuesto</a><button type="button" class="link" data-edit>Cambiar respuestas</button></p>
+      <details class="rules"><summary>Cómo se calcula</summary><p>Cada respuesta suma entre cero y cinco puntos según el trabajo que implica. Con menos de {thresholds.professional} puntos encaja Essential; a partir de {thresholds.professional}, Professional; desde {thresholds.premium}, Premium. Has sumado <strong data-pts></strong>. Es una orientación: lo confirmamos juntos antes de empezar.</p></details></div>
+    <script is:inline type="application/json" data-t-json id="reglas" set:html={JSON.stringify({ qs: steps.flatMap((s) => s.qs).map((q) => ({ k: q.k, o: q.o.map(({ l, ...o }) => o) })), thresholds })} /></section>
+</Layout>
+<script>
+  import { recommend, type Answers } from '@/lib/recommend'; import { saveProject } from '@/scripts/showroom/project'; import { t } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  const r = document.querySelector<HTMLElement>('[data-adv]')!; const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!; const form = q<HTMLFormElement>('[data-form]'); const rules = JSON.parse(document.getElementById('reglas')!.textContent!); const steps = [...r.querySelectorAll<HTMLElement>('[data-step]')]; let at = 0;
+  const show = (i: number) => { at = i; steps.forEach((s, k) => (s.hidden = k !== i)); q('[data-back]').hidden = !i; q('[data-next]').textContent = i === steps.length - 1 ? t('Ver mi recomendación') : t('Siguiente'); q('[data-err]').textContent = ''; r.scrollIntoView(); steps[i]!.querySelector('h2')!.focus({ preventScroll: true }); };
+  q('[data-back]').addEventListener('click', () => show(at - 1));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); const miss = [...steps[at]!.querySelectorAll<HTMLElement>('[data-q]')].find((f) => !f.querySelector(':checked')); if (miss) { q('[data-err]').textContent = t('Falta una respuesta: {q}', { q: miss.querySelector('legend')!.firstChild!.textContent!.trim() }); miss.querySelector('input')!.focus(); return; }
+    if (at < steps.length - 1) { show(at + 1); return; }
+    const d = new FormData(form); const a: Answers = {}; for (const k of new Set([...d.keys()])) a[k] = d.getAll(k).map(String); const res = recommend(rules.qs, a, rules.thresholds); const sector = a.sector![0]!; const sell = a.metas!.includes('vender');
+    const ds = sector !== 'otro' ? sector : sell ? 'tiendas' : a.reservas![0] === 'si' ? 'restaurantes' : 'arquitectura';
+    r.querySelectorAll<HTMLElement>('[data-lv]').forEach((x) => (x.hidden = x.dataset.lv !== res.level)); r.querySelectorAll<HTMLElement>('[data-f]').forEach((x) => (x.hidden = !res.features.includes(x.dataset.f!))); q('[data-nof]').hidden = res.features.length > 0; r.querySelectorAll<HTMLElement>('[data-sv]').forEach((x) => (x.hidden = !res.services.includes(x.dataset.sv!))); q('[data-servs]').hidden = !res.services.length; r.querySelectorAll<HTMLElement>('[data-d]').forEach((x) => (x.hidden = x.dataset.d !== `${ds}/${res.level}`));
+    q('[data-why]').replaceChildren(...(res.why.length ? res.why : [t('Necesitas algo claro y directo: una página bien hecha lo resuelve sin complicaciones.')]).map((w) => { const li = document.createElement('li'); li.textContent = w; return li; })); q('[data-pts]').textContent = res.points === 1 ? t('1 punto') : t('{n} puntos', { n: res.points });
+    saveProject({ sector, level: res.level, nuevo: a.presencia![0] === 'web' ? 'no' : 'si', kind: sell ? 'tienda' : 'web', features: res.features }); track('recommendation', { sector, level: res.level });
+    form.hidden = true; q('[data-result]').hidden = false; r.scrollIntoView(); q('[data-result]').focus({ preventScroll: true });
+  });
+  q('[data-edit]').addEventListener('click', () => { q('[data-result]').hidden = true; form.hidden = false; show(0); });
+</script>

@@ -1,3 +1,4 @@
+import { t } from '@/scripts/i18n';
 /** Comportamientos de Premium. Todo responde a una acción del visitante: desplazar, tocar o arrastrar. */
 import type { House } from './house';
 const root = document.documentElement;
@@ -15,7 +16,7 @@ export function setHour(text: string) {
   const [h, m] = text.split(':').map(Number);
   hand.style.setProperty('--turn', `${((h! % 12) + m! / 60) * 30}deg`);
 }
-{ const t = clockEl.textContent!; clockEl.textContent = ''; setHour(t); }
+{ const now = clockEl.textContent!; clockEl.textContent = ''; setHour(now); }
 
 const setLight = (light: string) => {
   // Las fichas de obra conservan el color propio de cada proyecto.
@@ -130,7 +131,7 @@ all('[data-compare]').forEach((box) => {
   const set = (v: number) => {
     const x = Math.min(100, Math.max(0, v));
     input.value = String(x);
-    input.setAttribute('aria-valuetext', `${Math.round(x)} % antes, ${Math.round(100 - x)} % después`);
+    input.setAttribute('aria-valuetext', t('{a} % antes, {d} % después', { a: Math.round(x), d: Math.round(100 - x) }));
     box.style.setProperty('--x', `${x}%`);
   };
   input.addEventListener('input', () => set(input.valueAsNumber));
@@ -201,7 +202,7 @@ if (sun) {
   const range = one<HTMLInputElement>('[data-hour-range]', sun)!;
   const out = one('[data-hour-out]', sun)!;
   const text = one('[data-hour-text]', sun)!;
-  const notes: [number, string][] = [[9, 'El primer sol entra por el este y alcanza la mesa del desayuno.'], [12, 'La fachada sur se ilumina. El vuelo empieza a dar sombra al salón.'], [15.5, 'El sol está alto: la planta de arriba protege por completo la de abajo.'], [19, 'La luz baja y se alarga. El olivo dibuja su sombra sobre el muro.'], [21, 'Último sol del oeste, filtrado por los cipreses.'], [25, 'Ya no hay sol. Las ventanas iluminan la terraza y el agua.']];
+  const notes: [number, string][] = [[9, t('El primer sol entra por el este y alcanza la mesa del desayuno.')], [12, t('La fachada sur se ilumina. El vuelo empieza a dar sombra al salón.')], [15.5, t('El sol está alto: la planta de arriba protege por completo la de abajo.')], [19, t('La luz baja y se alarga. El olivo dibuja su sombra sobre el muro.')], [21, t('Último sol del oeste, filtrado por los cipreses.')], [25, t('Ya no hay sol. Las ventanas iluminan la terraza y el agua.')]];
   mountHouse(one('.house', sun)!, (h, clock) => {
     const show = () => {
       const v = range.valueAsNumber;

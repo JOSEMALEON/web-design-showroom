@@ -1,0 +1,17 @@
+---
+import Layout from '@/demos/tiendas/essential/Layout.astro';
+import { url } from '@/lib/url';
+---
+<Layout title="Carrito | NÓRDIK, demostración Essential" description="Carrito de la tienda de demostración NÓRDIK. La compra es simulada: no hay pagos ni pedidos reales.">
+  <section class="basket" data-basket tabindex="-1"><h1>Carrito</h1>
+    <div data-empty class="empty"><p>Todavía no has añadido nada.</p><a class="btn" href={`${url('/tiendas/essential/')}#tienda`}>Ir a la tienda</a></div>
+    <div class="b-grid" data-full hidden><ul role="list" class="lines" data-lines></ul>
+      <div class="sum"><h2>Resumen del pedido</h2><dl><div><dt>Productos</dt><dd data-t-sub></dd></div><div><dt>Envío</dt><dd data-t-ship></dd></div><div class="tot"><dt>Total</dt><dd data-t-total></dd></div></dl><p>Envío gratis a partir de 300 €.</p><button type="button" class="btn" data-buy>Simular compra</button><p>No se cobra nada ni se genera un pedido real.</p></div></div>
+    <div class="done" data-done tabindex="-1" hidden><h2>Compra de prueba terminada</h2><p>Referencia <strong data-ref></strong>. Es una demostración: no se ha cobrado nada y no se enviará ningún producto.</p><a class="btn" href={url('/tiendas/essential/')}>Volver al inicio</a></div></section>
+</Layout>
+<script>
+  import { cart, catalog } from '@/scripts/tiendas/essential'; import { mountLines, orderCode, paintTotals } from '@/scripts/tiendas/view';
+  const r = document.querySelector<HTMLElement>('[data-basket]')!; const q = (s: string) => r.querySelector<HTMLElement>(s)!; let bought = false;
+  mountLines(q('[data-lines]'), cart, catalog); cart.watch(() => { const n = cart.lines.length; q('[data-empty]').hidden = n > 0 || bought; q('[data-full]').hidden = !n; if (n) { bought = false; q('[data-done]').hidden = true; } paintTotals(r, cart.totals()); });
+  q('[data-buy]').addEventListener('click', () => { bought = true; q('[data-ref]').textContent = orderCode(); cart.clear(); q('[data-done]').hidden = false; q('[data-done]').focus(); });
+</script>

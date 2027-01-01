@@ -1,0 +1,10 @@
+---
+/** Foto del producto con una capa por combinación de color o madera. */
+import { Picture } from 'astro:assets';
+import Pic from './Pic.astro';
+import { variants, visual } from '@/data/tiendas/variants';
+import type { Product } from '@/data/tiendas/products';
+interface Props { p: Product; sizes: string }
+const { p, sizes } = Astro.props; const first = visual(p).map(({ o }) => o.values[0]!.id).join('-');
+---
+<div class="photos" data-photos><div data-variant={first}><Pic name={p.img} sizes={sizes} eager /></div>{variants(p).map((v) => <div data-variant={v.key} hidden><Picture src={v.src} formats={['avif']} fallbackFormat="webp" widths={[480, 960, 1440]} sizes={sizes} alt={p.name} loading="lazy" /></div>)}</div>

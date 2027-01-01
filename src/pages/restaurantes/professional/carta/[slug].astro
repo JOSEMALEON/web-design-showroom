@@ -1,0 +1,24 @@
+---
+import Layout from '@/demos/restaurantes/professional/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import Plate from '@/components/demo/Plate.astro';
+import { allergens, courses, dishes, price, type Dish } from '@/data/restaurantes/menu';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => dishes.map((dish) => ({ params: { slug: dish.id }, props: { dish } }));
+const { dish } = Astro.props as { dish: Dish };
+const root = url('/restaurantes/professional/');
+const course = courses.find((c) => c.id === dish.course)!;
+const i = dishes.indexOf(dish); const next = dishes[(i + 1) % dishes.length]!;
+---
+<Layout active="carta/" title={dish.name} description={`${dish.text} Ficha demostrativa con elaboración, aceite y alérgenos ficticios.`}>
+  <article class="wrap dish">
+    <div class="dish-img">{!dish.img ? <div class="plate none big" aria-hidden="true"></div> : dish.r ? <Plate dish={dish} sizes="(max-width: 60rem) 90vw, 45vw" eager /> : <Pic name={dish.img} sizes="(max-width: 60rem) 90vw, 45vw" eager />}</div>
+    <div>
+      <nav aria-label="Ruta"><a href={`${root}carta/`}>Carta</a> / <a href={`${root}carta/#c-${course.id}`}>{course.name}</a></nav>
+      <h1>{dish.name}</h1><p class="lead">{dish.text}</p><p class="price big">{price(dish.price)}</p>
+      <p>{dish.story}</p>
+      <dl><div><dt>Fuego</dt><dd>{dish.fire}</dd></div><div><dt>Aceite</dt><dd>{dish.oil}</dd></div><div><dt>Alérgenos (demostrativos)</dt><dd>{dish.allergens.map((a, n) => <>{n > 0 && ', '}<span>{allergens[a]}</span></>)}</dd></div></dl>
+      <p class="acts"><a class="btn dark" href={`${root}reservas/`}>Reservar mesa</a><a class="link" href={`${root}carta/${next.id}/`}><span>Siguiente:</span> <span>{next.name}</span></a></p>
+    </div>
+  </article>
+</Layout>

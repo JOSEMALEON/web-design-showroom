@@ -1,0 +1,2 @@
+@font-face { font-family: 'Familjen Grotesk'; font-weight: 400 700; font-display: swap; src: url('@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Familjen Fallback'; src: local('Arial'); size-adjust: 97%; }

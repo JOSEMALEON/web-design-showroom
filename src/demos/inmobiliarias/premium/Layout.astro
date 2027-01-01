@@ -1,0 +1,31 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/AureaLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import { company as c, demoNotice } from '@/data/inmobiliarias/company';
+import { url } from '@/lib/url';
+import '@/styles/fonts-aurea.css';
+import './premium.css';
+import font from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+interface Props { title: string; description: string; active?: string; over?: boolean }
+const { title, description, active, over } = Astro.props;
+const root = url('/inmobiliarias/premium/');
+---
+<DemoLayout sector="inmobiliarias" level="premium" siteName={c.name} icon="/marcas/aurea.svg" themeColor={over ? '#35202b' : '#efe9e4'} preloadFonts={[font]} title={`${title} | Áurea Properties, demostración Premium`} description={description}>
+  <header class:list={['top', { over }]}><a class="brand" href={root} aria-label="Áurea Properties, inicio"><Logo /></a><nav aria-label="Principal"><a href={`${root}explorar/`} aria-current={active === 'explorar' ? 'page' : undefined}>Explorar</a><a href={`${root}visita/`} aria-current={active === 'visita' ? 'page' : undefined}>Visitar</a><LangLink /></nav></header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><Logo /><p>{c.contact.address}<br />{c.contact.phone}, {c.contact.email}</p><p>{demoNotice}</p></footer>
+  <div class="tray" data-tray hidden><p data-tray-text role="status"></p><a class="btn" href={`${root}comparar/`} data-tray-go>Comparar</a><button type="button" data-tray-x>Vaciar</button></div>
+</DemoLayout>
+<script>
+  import { compare } from '@/scripts/inmobiliarias/compare';
+  import { t } from '@/scripts/i18n';
+  const tray = document.querySelector<HTMLElement>('[data-tray]')!; const here = location.pathname.includes('/comparar/');
+  compare.watch((ids) => {
+    tray.hidden = !ids.length || here; document.body.classList.toggle('has-tray', !tray.hidden); tray.querySelector('[data-tray-text]')!.textContent = ids.length === 1 ? t('1 vivienda para comparar. Añade otra.') : t('{n} viviendas para comparar', { n: ids.length });
+    tray.querySelector<HTMLElement>('[data-tray-go]')!.hidden = ids.length < 2;
+    document.querySelectorAll<HTMLInputElement>('[data-cmp]').forEach((c) => { c.checked = ids.includes(c.value); c.disabled = !c.checked && ids.length >= 3; });
+  });
+  document.addEventListener('change', (e) => { const c = e.target as HTMLInputElement; if (c.matches('[data-cmp]')) compare.toggle(c.value); });
+  tray.querySelector('[data-tray-x]')!.addEventListener('click', () => compare.clear());
+</script>

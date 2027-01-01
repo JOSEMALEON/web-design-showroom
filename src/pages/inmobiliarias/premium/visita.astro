@@ -1,0 +1,29 @@
+---
+import Layout from '@/demos/inmobiliarias/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { homes, zones, euros } from '@/data/inmobiliarias/homes';
+---
+<Layout active="visita" title="Solicitar una visita" description="Solicitud simulada de visita a una vivienda ficticia en cuatro pasos. No se envía ningún dato.">
+  <div class="ask" data-ask><div><h1>Ven a verla</h1><ol class="prog" role="list" aria-label="Pasos">{['Vivienda', 'Cómo y cuándo', 'Tus datos', 'Resumen'].map((s) => <li>{s}</li>)}</ol></div>
+    <form novalidate><section data-step><h2 tabindex="-1">¿Qué casa quieres visitar?</h2><div class="pick">{homes.map((h) => <label><input type="radio" name="v" value={h.id} data-t-name={h.name} /><span><Pic name={h.pics[0]!} sizes="(max-width: 48rem) 45vw, 15rem" widths={[360, 640]} alt="" /><strong>{h.name}</strong><span>{zones[h.zone]}</span><span>{euros(h.price)}</span></span></label>)}</div></section>
+      <section data-step hidden><h2 tabindex="-1">¿Cómo y cuándo te viene bien?</h2><fieldset><legend>Visita</legend><div class="chips">{[['p', 'En persona'], ['v', 'Por videollamada']].map(([v, l], i) => <label><input type="radio" name="modo" value={v} checked={i === 0} /><span>{l}</span></label>)}</div></fieldset><fieldset><legend>Día</legend><div class="chips" data-days></div></fieldset><fieldset><legend>Hora</legend><div class="chips">{['10:00', '11:30', '13:00', '16:30', '18:00'].map((h) => <label><input type="radio" name="hora" value={h} /><span>{h}</span></label>)}</div></fieldset></section>
+      <section data-step hidden><h2 tabindex="-1">¿A quién esperamos?</h2><p data-field><label for="a-n">Nombre</label><input id="a-n" name="nombre" required data-required="Escribe tu nombre." autocomplete="off" /></p><p data-field><label for="a-m">Correo</label><input id="a-m" name="correo" type="email" required data-required="Escribe un correo de ejemplo." autocomplete="off" /></p><p data-field><label for="a-t">¿Algo que quieras comprobar? (opcional)</label><textarea id="a-t" name="nota" rows="3"></textarea></p></section>
+      <section data-step hidden><h2 tabindex="-1" data-end>Revisa tu solicitud</h2><dl data-sum></dl><p>Es una demostración: la visita no se agenda y tus datos no salen de este navegador.</p></section>
+      <p class="field-error" data-err role="alert"></p><p class="acts"><button type="button" class="link" data-back hidden>Atrás</button><button class="btn" data-next>Continuar</button></p></form></div>
+</Layout>
+<script>
+  import { firstInvalid, wireValidation } from '@/scripts/demo-form';
+  import { t, longDate } from '@/scripts/i18n';
+  const root = document.querySelector<HTMLElement>('[data-ask]')!; const form = root.querySelector('form')!; const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!; const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')]; const marks = [...root.querySelectorAll('.prog li')]; let at = 0, done = false;
+  const days = q('[data-days]'); for (let i = 1, n = 0; n < 6; i++) { const d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() === 0) continue; n++; const iso = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); const l = document.createElement('label'); const r = document.createElement('input'); r.type = 'radio'; r.name = 'dia'; r.value = iso; const s = document.createElement('span'); s.textContent = longDate(iso); l.append(r, s); days.append(l); }
+  const v = (k: string) => form.querySelector<HTMLInputElement>(`[name=${k}]:checked`); const pre = new URLSearchParams(location.search).get('v'); const p0 = [...form.querySelectorAll<HTMLInputElement>('[name=v]')].find((x) => x.value === pre); if (p0) p0.checked = true;
+  const show = (i: number, focus = true) => { at = i; steps.forEach((s, k) => (s.hidden = k !== i)); marks.forEach((m, k) => { m.classList.toggle('done', k < i); if (k === i) m.setAttribute('aria-current', 'step'); else m.removeAttribute('aria-current'); }); q('[data-back]').hidden = !i || done; q('[data-next]').textContent = done ? t('Hacer otra prueba') : i === 3 ? t('Enviar solicitud de prueba') : t('Continuar'); q('[data-err]').textContent = ''; if (focus) { root.scrollIntoView(); steps[i]!.querySelector('h2')!.focus({ preventScroll: true }); } };
+  wireValidation(form); q('[data-back]').addEventListener('click', () => show(at - 1)); form.addEventListener('change', () => (q('[data-err]').textContent = ''));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); if (done) { done = false; form.reset(); q('[data-end]').textContent = t('Revisa tu solicitud'); show(0); return; }
+    const err = at === 0 && !v('v') ? t('Elige una vivienda.') : at === 1 && !v('dia') ? t('Elige un día.') : at === 1 && !v('hora') ? t('Elige una hora.') : ''; if (err) { q('[data-err]').textContent = err; return; }
+    if (at === 2) { const bad = firstInvalid(steps[2]!); if (bad) { bad.focus(); return; } const rows = [[t('Vivienda'), v('v')!.dataset.tName!], [t('Visita'), v('modo')!.nextElementSibling!.textContent!], [t('Día'), longDate(v('dia')!.value)], [t('Hora'), v('hora')!.value], [t('Nombre'), (form.elements.namedItem('nombre') as HTMLInputElement).value]]; q('[data-sum]').replaceChildren(...rows.map(([a, b]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = a!; const dd = document.createElement('dd'); dd.textContent = b!; d.append(dt, dd); return d; })); }
+    if (at < 3) { show(at + 1); return; } done = true; q('[data-end]').textContent = t('Solicitud de prueba completada'); show(3);
+  });
+  show(0, false);
+</script>
