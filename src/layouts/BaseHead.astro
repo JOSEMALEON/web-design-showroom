@@ -31,6 +31,7 @@ const connect = ["'self'", target ? new URL(target).origin : '', site.analytics.
 const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`;
 ---
 <meta charset="utf-8" />
+<style is:inline>body{margin:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
 <meta name="referrer" content="strict-origin-when-cross-origin" />
