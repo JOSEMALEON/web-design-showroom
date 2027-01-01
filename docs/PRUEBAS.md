@@ -7,10 +7,12 @@ Resultados del 1 de enero de 2027, fase 2. Playwright y Lighthouse se ejecutaron
 | `astro check` | 0 errores, 0 avisos |
 | Enlaces, anclas y recursos internos | 291 páginas, 29166 referencias, 0 errores |
 | Textos sin traducir | Ninguno en 146 páginas |
-| Playwright en escritorio, tableta y móvil | 1111 superadas, 2 omitidas (prueba de teclado, solo se ejecuta en escritorio) |
+| Playwright en escritorio, tableta y móvil | 1635 superadas. Otras 1050 combinaciones se omiten porque ya se recorren en escritorio |
 | Valdecal antes y después | 36 capturas sin diferencias visibles, con el botón flotante y la maqueta 3D ocultos |
 
 Las pruebas de página comprueban carga, consola sin errores, ausencia de desbordamiento horizontal y metadatos. En las páginas principales se pasa axe con las reglas WCAG 2.2 AA. Las automáticas no cubren todos los criterios, así que no equivalen a una certificación.
+
+`texto.spec.ts` busca, en español e inglés y a seis anchos de pantalla, palabras partidas en los titulares y fotografías que tapen texto.
 
 Los recorridos prueban reservas, visitas, carritos y compras simuladas, y que ninguna demostración envía datos. También recomendador, configurador, comparador, simulador, favoritos, presentación, presupuesto e inglés.
 

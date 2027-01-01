@@ -65,7 +65,7 @@ const acts = [
   const infos = [...wheel.querySelectorAll<HTMLElement>('[data-info]')]; const plates = [...wheel.querySelectorAll<HTMLElement>('[data-plate]')]; const dots = [...wheel.querySelectorAll<HTMLElement>('[data-to]')]; let at = 0;
   const go = (i: number, say = true) => {
     at = Math.max(0, Math.min(infos.length - 1, i)); stage.style.setProperty('--at', String(at));
-    infos.forEach((x, k) => (x.hidden = k !== at)); plates.forEach((p, k) => { p.classList.toggle('far', Math.abs(k - at) > 1); if (Math.abs(k - at) < 3) p.querySelector('img')!.loading = 'eager'; });
+    infos.forEach((x, k) => (x.hidden = k !== at)); plates.forEach((p, k) => { p.classList.toggle('far', Math.abs(k - at) > 1); p.classList.toggle('past', k < at); p.classList.toggle('on', k === at); if (Math.abs(k - at) < 3) p.querySelector('img')!.loading = 'eager'; });
     dots.forEach((d, k) => (k === at ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     wheel.querySelector<HTMLButtonElement>('[data-turn="-1"]')!.disabled = at === 0; wheel.querySelector<HTMLButtonElement>('[data-turn="1"]')!.disabled = at === infos.length - 1;
     if (say) wheel.querySelector('[data-live]')!.textContent = `${infos[at]!.querySelector('h3')!.textContent}, ${t('{a} de {b}', { a: at + 1, b: infos.length })}`;
