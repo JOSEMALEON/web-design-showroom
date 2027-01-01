@@ -1,0 +1,7 @@
+---
+/** Datos del catálogo para el navegador (el middleware los traduce en /en/) y miniaturas del carrito. */
+import Pic from './Pic.astro';
+import { products, shopData } from '@/data/tiendas/products';
+---
+<script is:inline type="application/json" data-t-json id="catalogo" set:html={JSON.stringify(products.map(shopData))} />
+<template id="miniaturas">{products.map((p) => <span data-thumb={p.id}><Pic name={p.img} sizes="7rem" widths={[360]} alt="" /></span>)}</template>

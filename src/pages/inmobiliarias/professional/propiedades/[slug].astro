@@ -1,0 +1,29 @@
+---
+import Layout from '@/demos/inmobiliarias/professional/Layout.astro';
+import HomeCard from '@/demos/inmobiliarias/professional/HomeCard.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { homes, types, zones, extras, euros, type Home } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => homes.map((home) => ({ params: { slug: home.id }, props: { home } }));
+const { home: h } = Astro.props as { home: Home };
+const root = url('/inmobiliarias/professional/');
+const near = homes.filter((x) => x !== h).sort((a, b) => Number(b.zone === h.zone) - Number(a.zone === h.zone) || Math.abs(a.price - h.price) - Math.abs(b.price - h.price)).slice(0, 3);
+---
+<Layout active="propiedades/" title={h.name} description={`${h.short} Ficha demostrativa de una vivienda ficticia.`}>
+  <nav class="crumb" aria-label="Ruta"><a href={`${root}propiedades/`}>Propiedades</a> / <a href={`${root}propiedades/?zona=${h.zone}`}>{zones[h.zone]}</a></nav>
+  <div class="gallery" data-gallery role="group" aria-label="Galería">{h.pics.map((p, i) => <button type="button" data-i={i} aria-label="Ampliar fotografía"><Pic name={p} sizes={i ? '(max-width: 48rem) 85vw, 38vw' : '(max-width: 48rem) 85vw, 62vw'} eager={i === 0} /></button>)}</div>
+  <dialog class="big-pic" aria-label="Galería"><button type="button" data-x aria-label="Cerrar">×</button><div data-slot></div><p><button type="button" data-go="-1" aria-label="Anterior">‹</button><span data-pos></span><button type="button" data-go="1" aria-label="Siguiente">›</button></p></dialog>
+  <div class="detail"><div>
+      <p class="where"><span>{types[h.type]}</span>, <span>{zones[h.zone]}</span></p><h1>{h.name}</h1><p class="lead">{h.short}</p>{h.text.map((x) => <p>{x}</p>)}
+      <h2>Datos principales</h2><dl class="facts"><div><dt>Superficie</dt><dd>{h.m2} m²</dd></div><div><dt>Dormitorios</dt><dd>{h.beds}</dd></div><div><dt>Baños</dt><dd>{h.baths}</dd></div><div><dt>Precio por m²</dt><dd>{euros(Math.round(h.price / h.m2))}</dd></div></dl>
+      <h2>Lo que incluye</h2><ul class="has">{h.extras.map((e) => <li>{extras[e]}</li>)}</ul></div>
+    <aside class="visit"><p class="price">{euros(h.price)}</p><button type="button" class="save" data-fav={h.id} aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.200-8.500 11.200Z" /></svg><span data-fav-label>Guardar</span></button>
+      <h2>Solicitar una visita</h2><form data-demo-form><p data-field><label for="v-d">Día</label><input id="v-d" type="date" name="dia" required data-required="Elige un día." data-min-today /></p><fieldset><legend>Franja</legend><div class="chips"><label><input type="radio" name="franja" value="m" checked /><span>Mañana</span></label><label><input type="radio" name="franja" value="t" /><span>Tarde</span></label></div></fieldset><p data-field><label for="v-n">Nombre</label><input id="v-n" name="nombre" required data-required="Escribe tu nombre." autocomplete="off" /></p><p data-field><label for="v-m">Correo</label><input id="v-m" type="email" name="correo" required data-required="Escribe un correo de ejemplo." autocomplete="off" /></p><button class="btn">Solicitar visita de prueba</button><p class="result" data-form-result role="status" tabindex="-1" hidden></p></form></aside></div>
+  <section class="sec" aria-labelledby="r-t"><h2 id="r-t">También podrían encajarte</h2><div class="trio">{near.map((x) => <HomeCard home={x} />)}</div></section>
+</Layout>
+<script>
+  import '@/scripts/demo-form';
+  import { gallery } from '@/scripts/gallery';
+  gallery(document.querySelector<HTMLElement>('[data-gallery]')!, document.querySelector<HTMLDialogElement>('.big-pic')!);
+  const d = document.querySelector<HTMLInputElement>('[data-min-today]')!; d.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+</script>

@@ -1,0 +1,42 @@
+---
+import Layout from '@/demos/inmobiliarias/professional/Layout.astro';
+import HomeCard from '@/demos/inmobiliarias/professional/HomeCard.astro';
+import { homes, types, zones, extras, euros, searchData } from '@/data/inmobiliarias/homes';
+---
+<Layout active="propiedades/" title="Propiedades" description="Buscador de viviendas ficticias con filtros por tipo, precio, zona, superficie y dormitorios, y ordenación de resultados.">
+  <div class="list" data-list>
+    <form class="side" aria-label="Filtros" role="search"><h1>Propiedades</h1>
+      <details open data-filters><summary>Filtros</summary><div class="fs">
+        <fieldset><legend>Tipo</legend><div class="chips">{Object.entries(types).map(([k, v]) => <label><input type="checkbox" name="tipo" value={k} /><span>{v}</span></label>)}</div></fieldset>
+        <p><label for="l-z">Zona</label><select id="l-z" name="zona"><option value="">Todas las zonas</option>{Object.entries(zones).map(([k, v]) => <option value={k}>{v}</option>)}</select></p>
+        <p><label for="l-p">Precio máximo</label><select id="l-p" name="precio"><option value="">Sin límite</option>{[300000, 500000, 750000, 1000000, 1500000, 2000000].map((n) => <option value={n}>{euros(n)}</option>)}</select></p>
+        <p><label for="l-m">Superficie mínima</label><select id="l-m" name="m2"><option value="">Cualquiera</option>{[75, 100, 150, 200, 300].map((n) => <option value={n}>{`${n} m²`}</option>)}</select></p>
+        <p><label for="l-h">Dormitorios</label><select id="l-h" name="hab"><option value="">Cualquiera</option>{[1, 2, 3, 4, 5].map((n) => <option value={n}>{`${n} o más`}</option>)}</select></p>
+        <fieldset><legend>Imprescindible</legend><div class="chips">{Object.entries(extras).map(([k, v]) => <label><input type="checkbox" name="extra" value={k} /><span>{v}</span></label>)}</div></fieldset>
+        <button type="reset" class="link">Quitar filtros</button></div></details></form>
+    <div><div class="bar"><p role="status" data-count></p><p><label for="l-o">Ordenar por</label><select id="l-o" data-sort><option value="">Recomendadas</option><option value="precio">Precio, de menor a mayor</option><option value="precio-desc">Precio, de mayor a menor</option><option value="m2">Superficie</option><option value="hab">Dormitorios</option></select></p></div>
+      <div class="grid" data-grid>{homes.map((h) => <div data-home={h.id}><HomeCard home={h} level={2} /></div>)}</div>
+      <div class="none" data-none hidden><h2>No hay viviendas con esas condiciones</h2><p>Amplía el precio o quita algún filtro para ver más.</p></div></div>
+  </div>
+  <script is:inline type="application/json" id="casas" set:html={JSON.stringify(homes.map(searchData))} />
+</Layout>
+<script>
+  import { t } from '@/scripts/i18n';
+  import { matches, readQuery, sorters, type HomeData } from '@/scripts/inmobiliarias/search';
+  const root = document.querySelector<HTMLElement>('[data-list]')!; const form = root.querySelector('form')!; const grid = root.querySelector('[data-grid]')!; const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const data = JSON.parse(document.getElementById('casas')!.textContent!) as HomeData[]; const el = new Map([...grid.children].map((c) => [(c as HTMLElement).dataset.home!, c as HTMLElement]));
+  const params = new URLSearchParams(location.search);
+  form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]').forEach((f) => { const v = params.getAll(f.name); if (f instanceof HTMLInputElement) f.checked = v.includes(f.value); else if (v[0] && [...f.options].some((o) => o.value === v[0])) f.value = v[0]; });
+  if (params.get('orden') && sorters[params.get('orden')!]) sort.value = params.get('orden')!;
+  const apply = (push = true) => {
+    const q = readQuery(new FormData(form)); const s = sorters[sort.value]; const list = s ? [...data].sort(s) : data; let n = 0;
+    for (const h of list) { const e = el.get(h.id)!; e.hidden = !matches(h, q); if (!e.hidden) n++; grid.append(e); }
+    root.querySelector('[data-count]')!.textContent = n === 1 ? t('1 vivienda') : t('{n} viviendas', { n }); root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+    // La búsqueda queda en la dirección: se puede compartir y sobrevive al volver atrás.
+    if (push) { const p = new URLSearchParams(); new FormData(form).forEach((v, k) => v && p.append(k, String(v))); if (sort.value) p.set('orden', sort.value); history.replaceState(null, '', p.size ? `?${p}` : location.pathname); }
+  };
+  form.addEventListener('input', () => apply()); sort.addEventListener('input', () => apply()); form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('reset', () => setTimeout(() => apply()));
+  if (matchMedia('(max-width: 60rem)').matches) root.querySelector<HTMLDetailsElement>('[data-filters]')!.open = false;
+  apply(false);
+</script>

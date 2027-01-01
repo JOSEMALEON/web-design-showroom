@@ -1,0 +1,35 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Logo from '@/components/demo/AureaLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import { company as c, demoNotice } from '@/data/inmobiliarias/company';
+import { url } from '@/lib/url';
+import '@/styles/fonts-aurea.css';
+import './professional.css';
+import font from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+interface Props { title: string; description: string; active?: string }
+const { title, description, active } = Astro.props;
+const root = url('/inmobiliarias/professional/');
+const nav = [['propiedades/', 'Propiedades'], ['firma/', 'La firma'], ['contacto/', 'Contacto']] as const;
+const heart = 'M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.200-8.500 11.200Z';
+---
+<DemoLayout sector="inmobiliarias" level="professional" siteName={c.name} icon="/marcas/aurea.svg" themeColor="#35202b" preloadFonts={[font]} title={`${title} | Áurea Properties, demostración Professional`} description={description}>
+  <header class="top"><a class="brand" href={root} aria-label="Áurea Properties, inicio"><Logo /></a>
+    <nav class="main" aria-label="Principal">{nav.map(([h, l]) => <a href={root + h} aria-current={active === h ? 'page' : undefined}>{l}</a>)}</nav>
+    <LangLink class="lang" /><a class="favs" href={`${root}favoritas/`} aria-current={active === 'favoritas/' ? 'page' : undefined}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={heart} /></svg><span class="sr-only">Favoritas</span><span data-fav-count></span></a>
+    <details class="menu" data-menu><summary aria-label="Menú"><span></span></summary><nav aria-label="Menú móvil">{nav.map(([h, l]) => <a href={root + h}>{l}</a>)}</nav></details>
+  </header>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><div><Logo /><p>{c.contact.address}<br />{c.contact.phone}<br />{c.contact.email}</p></div><nav aria-label="Pie">{nav.map(([h, l]) => <a href={root + h}>{l}</a>)}<a href={`${root}favoritas/`}>Favoritas</a></nav><p class="note">{demoNotice}</p></footer>
+</DemoLayout>
+<script>
+  import { favs } from '@/scripts/inmobiliarias/favs';
+  import { t } from '@/scripts/i18n';
+  const m = document.querySelector<HTMLDetailsElement>('[data-menu]')!;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.open = false; }); document.addEventListener('pointerdown', (e) => { if (!m.contains(e.target as Node)) m.open = false; }); addEventListener('pageshow', () => (m.open = false));
+  favs.watch((ids) => {
+    document.querySelector('[data-fav-count]')!.textContent = ids.length ? String(ids.length) : '';
+    document.querySelectorAll<HTMLElement>('[data-fav]').forEach((b) => { const on = ids.includes(b.dataset.fav!); b.setAttribute('aria-pressed', String(on)); const l = b.querySelector('[data-fav-label]'); if (l) l.textContent = on ? t('Guardada') : t('Guardar'); });
+  });
+  document.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-fav]'); if (b) { e.preventDefault(); favs.toggle(b.dataset.fav!); } });
+</script>

@@ -1,0 +1,38 @@
+---
+import Layout from '@/demos/inmobiliarias/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { homes, types, zones, extras, euros, type Home } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+export const getStaticPaths = () => homes.map((home) => ({ params: { slug: home.id }, props: { home } }));
+const { home: h } = Astro.props as { home: Home }; const root = url('/inmobiliarias/premium/');
+const cells = h.plan.rooms.reduce((s, r) => s + r[3] * r[4], 0); const area = (r: Home['plan']['rooms'][number]) => Math.round(r[3] * r[4] / cells * h.m2 * .92);
+/** Nombre de la estancia que enseña cada foto: sale del plano. */
+const roomOf = h.pics.map((_, i) => h.plan.rooms.find((r) => r[5] === i)?.[0] ?? (i === 0 ? 'Exterior' : 'Interior'));
+const next = homes[(homes.indexOf(h) + 1) % homes.length]!;
+---
+<Layout over title={h.name} description={`${h.short} Presentación interactiva de una vivienda ficticia con plano y paseo fotográfico.`}>
+  <section class="hero home"><Pic name={h.pics[0]!} sizes="100vw" eager /><div><p class="where"><span>{types[h.type]}</span>, <span>{zones[h.zone]}</span></p><h1>{h.name}</h1><p class="price">{euros(h.price)}</p></div></section>
+  <section class="intro"><h2>{h.short}</h2><div>{h.text.map((x) => <p>{x}</p>)}<ul class="figs" role="list"><li><strong>{h.m2}</strong><span>m²</span></li><li><strong>{h.beds}</strong><span>{h.beds === 1 ? 'dormitorio' : 'dormitorios'}</span></li><li><strong>{h.baths}</strong><span>{h.baths === 1 ? 'baño' : 'baños'}</span></li></ul><p>{h.extras.map((e, i) => <>{i > 0 && ', '}<span>{extras[e]}</span></>)}</p></div></section>
+  <section class="tour" data-tour aria-labelledby="p-t"><div class="tour-h"><h2 id="p-t">Paseo fotográfico</h2><p>Arrastra para mirar alrededor y cambia de estancia. Son fotografías ampliadas, no una visita de 360 grados.</p></div>
+    <div class="look" data-look tabindex="0" role="group" aria-roledescription="paseo fotográfico" aria-label="Imagen que se puede desplazar con las flechas">{h.pics.map((p, i) => <div class:list={['view', { on: !i }]} data-view><Pic name={p} sizes="180vw" /></div>)}<span class="hint" data-hint>Arrastra</span></div>
+    <div class="rooms" role="group" aria-label="Estancias">{h.pics.map((_, i) => <button type="button" data-room={i} aria-pressed={i === 0 ? 'true' : 'false'}>{roomOf[i]}</button>)}</div></section>
+  <section class="plan-s" data-plan aria-labelledby="pl-t"><div><h2 id="pl-t">Recorre el plano</h2><p>Toca una estancia para ver su superficie. Las marcadas con un punto tienen fotografía.</p><div class="p-info" aria-live="polite"><strong data-p-name>{h.plan.rooms[0]![0]}</strong><span data-p-area>{area(h.plan.rooms[0]!)} m²</span><button type="button" class="link" data-p-go>Ver en el paseo</button></div></div>
+    <div class="plan" style={`--w:${h.plan.w};--h:${h.plan.h}`}>{h.plan.rooms.map((r, i) => <button type="button" style={`grid-area:${r[2] + 1} / ${r[1] + 1} / span ${r[4]} / span ${r[3]}`} data-r={i} data-photo={r[5]} data-area={area(r)} aria-pressed={i === 0 ? 'true' : 'false'} class:list={[{ pic: r[5] !== undefined, out: /Terraza|Jardín|Piscina|Patio|Porche|Balcón/.test(r[0]) }]}><span>{r[0]}</span></button>)}</div></section>
+  <section class="end"><label class="cmp"><input type="checkbox" data-cmp value={h.id} />Añadir al comparador</label><a class="btn" href={`${root}visita/?v=${h.id}`}>Solicitar una visita</a><a class="next" href={`${root}vivienda/${next.id}/`}><span>Siguiente vivienda</span><strong>{next.name}</strong></a></section>
+</Layout>
+<script>
+  const look = document.querySelector<HTMLElement>('[data-look]')!; const views = [...look.querySelectorAll<HTMLElement>('[data-view]')]; const btns = [...document.querySelectorAll<HTMLElement>('[data-room]')]; let at = 0, px = 50, py = 50, from: [number, number, number, number] | null = null;
+  const pan = () => { const i = views[at]!.querySelector('img')!; i.style.objectPosition = `${px}% ${py}%`; i.style.setProperty('--tx', `${(50 - px) * .44}%`); i.style.setProperty('--ty', `${(50 - py) * .16}%`); };
+  const room = (i: number) => { at = i; px = py = 50; views.forEach((v, k) => { v.classList.toggle('on', k === i); if (k === i) v.querySelector('img')!.loading = 'eager'; }); btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); pan(); };
+  const move = (dx: number, dy: number) => { px = Math.min(100, Math.max(0, px + dx)); py = Math.min(100, Math.max(0, py + dy)); pan(); look.querySelector('[data-hint]')?.remove(); };
+  look.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY, px, py]; look.setPointerCapture(e.pointerId); });
+  look.addEventListener('pointermove', (e) => { if (!from) return; const nx = from[2] - (e.clientX - from[0]) / look.clientWidth * 130, ny = from[3] - (e.clientY - from[1]) / look.clientHeight * 130; move(nx - px, ny - py); });
+  const up = () => (from = null); look.addEventListener('pointerup', up); look.addEventListener('pointercancel', up);
+  look.addEventListener('keydown', (e) => { const d = ({ ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] } as Record<string, [number, number]>)[e.key]; if (d) { e.preventDefault(); move(...d); } });
+  btns.forEach((b, i) => b.addEventListener('click', () => room(i)));
+  const plan = document.querySelector<HTMLElement>('[data-plan]')!; const go = plan.querySelector<HTMLElement>('[data-p-go]')!; let photo = '';
+  const sel = (b: HTMLElement) => { plan.querySelectorAll('[data-r]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); plan.querySelector('[data-p-name]')!.textContent = b.textContent; plan.querySelector('[data-p-area]')!.textContent = `${b.dataset.area} m²`; photo = b.dataset.photo ?? ''; go.hidden = photo === ''; };
+  plan.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-r]'); if (b) sel(b); });
+  go.addEventListener('click', () => { room(Number(photo)); document.querySelector('[data-tour]')!.scrollIntoView(); look.focus({ preventScroll: true }); });
+  sel(plan.querySelector('[data-r]')!);
+</script>

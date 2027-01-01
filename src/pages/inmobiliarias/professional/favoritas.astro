@@ -1,0 +1,18 @@
+---
+import Layout from '@/demos/inmobiliarias/professional/Layout.astro';
+import HomeCard from '@/demos/inmobiliarias/professional/HomeCard.astro';
+import { homes } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+---
+<Layout active="favoritas/" title="Favoritas" description="Las viviendas ficticias que has guardado en este navegador durante la demostración.">
+  <section class="sec first"><h1>Tus favoritas</h1><p class="lead">Se guardan solo en este navegador.</p>
+    <div class="trio" data-fav-list>{homes.map((h) => <div data-home={h.id} hidden><HomeCard home={h} level={2} /></div>)}</div>
+    <div class="none" data-none><h2>Todavía no has guardado ninguna</h2><p>Pulsa el corazón de una vivienda para encontrarla aquí.</p><a class="btn" href={url('/inmobiliarias/professional/propiedades/')}>Ver propiedades</a></div>
+    <button type="button" class="link" data-clear hidden>Vaciar favoritas</button></section>
+</Layout>
+<script>
+  import { favs } from '@/scripts/inmobiliarias/favs';
+  const list = [...document.querySelectorAll<HTMLElement>('[data-fav-list] > *')]; const clear = document.querySelector<HTMLElement>('[data-clear]')!;
+  favs.watch((ids) => { list.forEach((e) => (e.hidden = !ids.includes(e.dataset.home!))); document.querySelector<HTMLElement>('[data-none]')!.hidden = ids.length > 0; clear.hidden = !ids.length; });
+  clear.addEventListener('click', () => favs.clear());
+</script>

@@ -1,0 +1,35 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import Logo from '@/components/demo/AureaLogo.astro';
+import LangLink from '@/components/demo/LangLink.astro';
+import { company as c, demoNotice } from '@/data/inmobiliarias/company';
+import { homes, types, zones, euros } from '@/data/inmobiliarias/homes';
+import '@/styles/fonts-aurea.css';
+import '@/demos/inmobiliarias/essential/essential.css';
+import font from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+const list = ['casa-del-pinar', 'loft-la-fabrica', 'principal-del-ensanche', 'casa-del-patio', 'duplex-del-jardin', 'estudio-del-mirador'].map((id) => homes.find((h) => h.id === id)!);
+---
+<DemoLayout sector="inmobiliarias" level="essential" siteName={c.name} icon="/marcas/aurea.svg" themeColor="#ffffff" preloadFonts={[font]}
+  title="Áurea Properties, viviendas contemporáneas. Demostración Essential"
+  description="Demostración Essential: la web de una sola página de Áurea Properties, una inmobiliaria ficticia, con selección de viviendas, servicios y solicitud simulada.">
+  <header class="top"><a class="brand" href="#contenido" aria-label="Áurea Properties, inicio"><Logo /></a><nav aria-label="Principal"><a href="#viviendas">Viviendas</a><a href="#servicios">Servicios</a><a href="#contacto">Contacto</a><LangLink /></nav></header>
+  <main id="contenido">
+    <section class="hero" aria-labelledby="t"><Pic name="inmobiliarias/pinar" sizes="(max-width: 56rem) 100vw, 62vw" eager /><div><h1 id="t">{c.claim}</h1><p>{c.intro}</p><a class="btn" href="#viviendas">Ver viviendas</a></div></section>
+    <section id="viviendas" class="homes" aria-labelledby="v-t"><h2 id="v-t">Seis viviendas disponibles</h2>
+      <ul role="list">{list.map((h) => <li><Pic name={h.pics[0]!} sizes="(max-width: 48rem) 100vw, 60vw" /><div><h3>{h.name}</h3><p class="where"><span>{types[h.type]}</span>, <span>{zones[h.zone]}</span></p><p>{h.short}</p><p class="nums"><span>{h.m2} m²</span><span>{h.beds} {h.beds === 1 ? 'dormitorio' : 'dormitorios'}</span><span>{h.baths} {h.baths === 1 ? 'baño' : 'baños'}</span></p><p class="price">{euros(h.price)}</p><a href="#contacto" data-ask={h.id}>Pedir información<span class="sr-only"> sobre <span>{h.name}</span></span></a></div></li>)}</ul>
+    </section>
+    <section id="servicios" class="serv" aria-labelledby="s-t"><h2 id="s-t">Cómo podemos ayudarte</h2><dl>{c.services.map((s) => <div><dt>{s.title}</dt><dd>{s.text}</dd></div>)}</dl></section>
+    <section id="contacto" class="ask" aria-labelledby="c-t"><Pic name="inmobiliarias/oficina" sizes="(max-width: 56rem) 100vw, 38vw" /><div><h2 id="c-t">Hablemos de tu próxima casa</h2><p>{c.contact.phone}<br />{c.contact.email}<br />{c.contact.address}<br />{c.hours}</p>
+      <form data-demo-form><p data-field class="full"><label for="f-v">Vivienda</label><select id="f-v" name="vivienda"><option value="">Todavía no lo sé</option>{list.map((h) => <option value={h.id}>{h.name}</option>)}</select></p>
+        <p data-field><label for="f-n">Nombre</label><input id="f-n" name="nombre" required data-required="Escribe tu nombre." autocomplete="off" /></p><p data-field><label for="f-m">Correo</label><input id="f-m" type="email" name="correo" required data-required="Escribe un correo de ejemplo." autocomplete="off" /></p>
+        <p data-field class="full"><label for="f-t">¿Qué buscas? (opcional)</label><textarea id="f-t" name="mensaje" rows="3"></textarea></p>
+        <p class="full"><button class="btn">Enviar solicitud de prueba</button></p><p class="full result" data-form-result role="status" tabindex="-1" hidden></p></form></div></section>
+  </main>
+  <footer class="foot"><Logo /><p>{demoNotice}</p></footer>
+</DemoLayout>
+<script>
+  import '@/scripts/demo-form';
+  const sel = document.querySelector<HTMLSelectElement>('#f-v')!;
+  document.querySelectorAll<HTMLElement>('[data-ask]').forEach((a) => a.addEventListener('click', () => (sel.value = a.dataset.ask!)));
+</script>

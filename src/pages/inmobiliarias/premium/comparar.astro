@@ -1,0 +1,23 @@
+---
+import Layout from '@/demos/inmobiliarias/premium/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { homes, types, zones, extras, euros } from '@/data/inmobiliarias/homes';
+import { url } from '@/lib/url';
+const root = url('/inmobiliarias/premium/'); const dots = (n: number) => '●'.repeat(n) + '○'.repeat(5 - n);
+---
+<Layout title="Comparar viviendas" description="Comparador de viviendas ficticias: precio, superficie, distribución, luz, silencio y características lado a lado.">
+  <section class="compare" data-compare><h1>Frente a frente</h1><p class="lead" data-empty>Elige dos o tres viviendas en el mapa y vuelve aquí. <a href={`${root}explorar/`}>Ir al mapa</a></p>
+    <div class="cols" data-cols>{homes.map((h) => <article data-id={h.id} hidden><Pic name={h.pics[0]!} sizes="(max-width: 48rem) 70vw, 33vw" widths={[420, 720, 1080]} /><h2><a href={`${root}vivienda/${h.id}/`}>{h.name}</a></h2>
+      <dl><div data-k="price" data-v={-h.price}><dt>Precio</dt><dd>{euros(h.price)}</dd></div><div data-k="m2" data-v={h.m2}><dt>Superficie</dt><dd>{h.m2} m²</dd></div><div data-k="ppm" data-v={-Math.round(h.price / h.m2)}><dt>Precio por m²</dt><dd>{euros(Math.round(h.price / h.m2))}</dd></div><div data-k="beds" data-v={h.beds}><dt>Dormitorios</dt><dd>{h.beds}</dd></div><div data-k="baths" data-v={h.baths}><dt>Baños</dt><dd>{h.baths}</dd></div><div><dt>Tipo y zona</dt><dd><span>{types[h.type]}</span>, <span>{zones[h.zone]}</span></dd></div>
+        {([['Luz', h.light], ['Silencio', h.calm], ['Vida de barrio', h.city]] as const).map(([k, n]) => <div data-k={k} data-v={n}><dt>{k}</dt><dd><span aria-hidden="true" class="dots">{dots(n)}</span><span class="sr-only">{n} de 5</span></dd></div>)}<div class="ex"><dt>Incluye</dt><dd>{h.extras.map((e, i) => <>{i > 0 && ', '}<span>{extras[e]}</span></>)}</dd></div></dl>
+      <p><a class="btn" href={`${root}visita/?v=${h.id}`}>Visitar</a><button type="button" class="link" data-out={h.id} aria-label={`Quitar ${h.name}`}>Quitar</button></p></article>)}</div><p class="tiny" data-key hidden>En negrita, el valor más favorable de cada fila.</p></section>
+</Layout>
+<script>
+  import { compare } from '@/scripts/inmobiliarias/compare';
+  const root = document.querySelector<HTMLElement>('[data-compare]')!; const cols = root.querySelector<HTMLElement>('[data-cols]')!; const all = [...cols.children] as HTMLElement[];
+  compare.watch((ids) => {
+    all.forEach((a) => (a.hidden = !ids.includes(a.dataset.id!))); cols.style.setProperty('--n', String(ids.length)); root.querySelector<HTMLElement>('[data-empty]')!.hidden = ids.length >= 2; root.querySelector<HTMLElement>('[data-key]')!.hidden = ids.length < 2;
+    const on = all.filter((a) => !a.hidden); new Set([...root.querySelectorAll<HTMLElement>('[data-k]')].map((d) => d.dataset.k!)).forEach((k) => { const cells = on.map((a) => a.querySelector<HTMLElement>(`[data-k="${k}"]`)!); const v = cells.map((c) => Number(c.dataset.v)); const best = Math.max(...v); cells.forEach((c, i) => c.classList.toggle('best', on.length > 1 && v[i] === best && Math.min(...v) !== best)); });
+  });
+  root.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-out]'); if (b) compare.toggle(b.dataset.out!); });
+</script>

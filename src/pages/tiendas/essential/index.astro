@@ -1,0 +1,17 @@
+---
+import Layout from '@/demos/tiendas/essential/Layout.astro';
+import Pic from '@/components/demo/Pic.astro';
+import { company as c } from '@/data/tiendas/company';
+import { products, categories, eur } from '@/data/tiendas/products';
+import { url } from '@/lib/url';
+const root = url('/tiendas/essential/');
+---
+<Layout title="NÓRDIK, muebles y objetos para casa. Demostración Essential" description="Demostración Essential de NÓRDIK, una tienda online ficticia: catálogo por categorías, fichas de producto, carrito funcional y compra simulada.">
+  <section class="hero" aria-labelledby="t"><div><h1 id="t">{c.claim}</h1><p>{c.intro}</p><a class="btn" href="#tienda">Ver la tienda</a></div><Pic name="tiendas/mesa" sizes="(max-width: 52rem) 100vw, 64vw" eager /></section>
+  <section id="tienda" class="shop" aria-labelledby="s-t" data-shop><div class="shop-h"><h2 id="s-t">Tienda</h2><div class="tabs" role="group" aria-label="Categorías"><button type="button" data-cat="" aria-pressed="true">Todo</button>{Object.entries(categories).map(([k, v]) => <button type="button" data-cat={k} aria-pressed="false">{v}</button>)}</div></div>
+    <ul role="list">{products.map((p) => <li data-c={p.category}><a href={`${root}producto/${p.id}/`}><Pic name={p.img} sizes="(max-width: 40rem) 50vw, (max-width: 64rem) 33vw, 25vw" widths={[360, 640, 960]} /><h3>{p.name}</h3></a><p>{eur(p.price)}</p><form data-add={p.id}><button aria-label={`Añadir ${p.name} al carrito`}>Añadir</button></form></li>)}</ul></section>
+  <section id="nosotros" class="us" aria-labelledby="u-t"><Pic name="tiendas/taller" sizes="(max-width: 52rem) 100vw, 50vw" /><div><h2 id="u-t">Hechos para durar más que la mudanza</h2><dl>{c.values.map((v) => <div><dt>{v.title}</dt><dd>{v.text}</dd></div>)}</dl></div></section>
+</Layout>
+<script>
+  const s = document.querySelector('[data-shop]')!; s.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cat]'); if (!b) return; s.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); s.querySelectorAll<HTMLElement>('[data-c]').forEach((l) => (l.hidden = !!b.dataset.cat && l.dataset.c !== b.dataset.cat)); });
+</script>

@@ -1,0 +1,16 @@
+---
+import Layout from '@/demos/inmobiliarias/professional/Layout.astro';
+import { company as c } from '@/data/inmobiliarias/company';
+---
+<Layout active="contacto/" title="Contacto" description="Formulario de contacto de demostración de Áurea Properties para comprar, vender o alquilar. No se envía ningún dato.">
+  <section class="sec first contact"><div><h1>Cuéntanos qué necesitas</h1><p>{c.contact.address}<br />{c.contact.phone}<br />{c.contact.email}<br />{c.hours}</p></div>
+    <form data-demo-form data-contact><fieldset class="full"><legend>Quiero</legend><div class="chips">{[['comprar', 'Comprar'], ['vender', 'Vender'], ['alquilar', 'Alquilar'], ['otra', 'Otra cosa']].map(([v, l], i) => <label><input type="radio" name="motivo" value={v} checked={i === 0} /><span>{l}</span></label>)}</div></fieldset>
+      <p data-field class="full" data-when="vender" hidden><label for="k-d">Zona y superficie aproximada de tu vivienda</label><input id="k-d" name="vivienda" required data-required="Danos una idea de la vivienda." autocomplete="off" /></p>
+      <p data-field><label for="k-n">Nombre</label><input id="k-n" name="nombre" required data-required="Escribe tu nombre." autocomplete="off" /></p><p data-field><label for="k-m">Correo</label><input id="k-m" type="email" name="correo" required data-required="Escribe un correo de ejemplo." autocomplete="off" /></p><p data-field class="full"><label for="k-t">Mensaje</label><textarea id="k-t" name="mensaje" rows="5" required minlength="10" data-required="Cuéntanos un poco más."></textarea></p>
+      <p class="full"><button class="btn">Enviar mensaje de prueba</button></p><p class="full result" data-form-result role="status" tabindex="-1" hidden></p></form></section>
+</Layout>
+<script>
+  import '@/scripts/demo-form';
+  const f = document.querySelector<HTMLFormElement>('[data-contact]')!; const sync = () => f.querySelectorAll<HTMLElement>('[data-when]').forEach((e) => (e.hidden = e.dataset.when !== (f.elements.namedItem('motivo') as RadioNodeList).value));
+  f.addEventListener('change', sync); f.addEventListener('reset', () => setTimeout(sync)); sync();
+</script>

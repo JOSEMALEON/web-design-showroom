@@ -19,20 +19,19 @@ const wordy = (/** @type {string} */ s) => /\p{L}{2}/u.test(s);
 
 /**
  * @param {string} html
- * @param {{ text: (s: string) => string, href?: (s: string) => string }} fn
+ * @param {{ text: (s: string) => string, href?: (s: string) => string, amounts?: (s: string) => string }} fn
  */
-export function transform(html, { text, href }) {
+export function transform(html, { text, href, amounts = (s) => s }) {
   /** @param {string} raw */
   const tr = (raw) => {
     const plain = decode(raw).replace(/[ \n\t\r]+/g, ' ');
     const core = plain.trim();
-    if (!wordy(core)) return raw;
-    const out = text(core);
+    const out = amounts(wordy(core) ? text(core) : core);
     return out === core ? raw : encode(plain.replace(core, () => out));
   };
   /** @param {unknown} v @returns {unknown} */
   const json = (v) => typeof v === 'string' ? (wordy(v) ? text(v) : v) : Array.isArray(v) ? v.map(json) : v && typeof v === 'object'
-    ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'inLanguage' ? 'en' : /^(@|url$|id$|href$)/.test(k) ? x : json(x)])) : v;
+    ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'inLanguage' ? 'en' : /^(@|url$|id$|href$|category$|material$|course$|has$)/.test(k) ? x : json(x)])) : v;
   return html.replace(TOKEN, (tok, raw) => {
     if (tok.startsWith('<!--')) return tok;
     if (raw) {
