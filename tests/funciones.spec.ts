@@ -54,7 +54,7 @@ test('marca LWS: titular, metadatos, logotipo e iconos', async ({ page, request 
   await expect(page.locator('h1')).toHaveText('Tu negocio merece una web a su altura.');
   await expect(page.getByRole('link', { name: 'LWS, León Web Studio, inicio' })).toBeVisible();
   const logo = (await page.locator('.top .logo').boundingBox())!;
-  const boton = (await page.locator('.top .btn').boundingBox())!;
+  const boton = (await page.locator('.top .lang').boundingBox())!;
   expect(logo.x + logo.width).toBeLessThan(boton.x);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /brand\/og-image\.png$/);
   for (const f of ['og-image.png', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'logo-primary.svg', 'logo-horizontal.svg', 'logo-compact.svg', 'isotype.svg'])

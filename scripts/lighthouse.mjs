@@ -7,7 +7,9 @@ import { launch } from 'chrome-launcher';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const base = process.env.TEST_URL || 'http://localhost:4321/web-design-showroom/';
 const paths = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const targets = paths.length ? paths : ['', 'arquitectura/essential/', 'arquitectura/professional/', 'arquitectura/premium/', 'arquitectura/premium/obras/atico-levante/', 'arquitectura/premium/encargo/'];
+const targets = paths.length ? paths : ['', 'recomendador/', 'configurador/', 'comparar/', 'simulador/', 'en/',
+  ...['arquitectura', 'restaurantes', 'inmobiliarias', 'tiendas'].flatMap((x) => ['essential', 'professional', 'premium'].map((n) => `${x}/${n}/`)),
+  'arquitectura/premium/encargo/', 'restaurantes/professional/carta/', 'inmobiliarias/premium/explorar/', 'tiendas/premium/configurador/'];
 const modes = process.argv.includes('--movil') ? ['movil'] : process.argv.includes('--escritorio') ? ['escritorio'] : ['movil', 'escritorio'];
 const chrome = await launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ['--headless=new', '--no-sandbox'] });
 mkdirSync('reports', { recursive: true });

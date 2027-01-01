@@ -24,11 +24,12 @@ test('simulador: carga la web real, cambia de pantalla, gira y no repite los con
 test('comparador: dos webs, cambio de sector y solo una cargada en móvil', async ({ page }) => {
   await page.goto('comparar/?sector=inmobiliarias&a=essential&b=professional');
   const estrecha = page.viewportSize()!.width <= 896;
-  await expect(page.locator('[data-side] iframe')).toHaveCount(estrecha ? 1 : 2);
+  const cargadas = page.locator('[data-side] iframe[src*="/inmobiliarias/"]');
+  await expect(cargadas).toHaveCount(estrecha ? 1 : 2);
   if (estrecha) {
     await page.locator('[data-tab=b]').click();
     await expect(page.locator('[data-side=b] iframe')).toBeVisible();
-    await expect(page.locator('[data-side] iframe')).toHaveCount(1);
+    await expect(cargadas).toHaveCount(1);
   }
   await page.locator('[data-s]').selectOption('tiendas');
   await expect(page).toHaveURL(/sector=tiendas&a=essential&b=professional/);

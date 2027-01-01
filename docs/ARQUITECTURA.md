@@ -1,0 +1,79 @@
+# Cómo está construida la web
+
+Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni servidor. Todo lo que ve el visitante sale de este repositorio: no hay recursos de terceros, cookies ni base de datos.
+
+## Rutas
+
+| Ruta | Contenido |
+| --- | --- |
+| `/` | Catálogo: sectores, niveles, tabla de diferencias, servicios y presupuesto |
+| `/recomendador/` | Trece preguntas y una recomendación explicada |
+| `/configurador/` | Proyecto a medida con resumen |
+| `/comparar/` | Dos niveles del mismo sector, abiertos a la vez |
+| `/simulador/` | Una demostración en móvil, tablet u ordenador |
+| `/favoritos/`, `/servicios/`, `/privacidad/` | Lista guardada, servicios y privacidad |
+| `/<sector>/<nivel>/` | Doce demostraciones: `arquitectura`, `restaurantes`, `inmobiliarias` y `tiendas`, en `essential`, `professional` y `premium` |
+| `/en/…` | Todas las anteriores en inglés ([IDIOMAS.md](IDIOMAS.md)) |
+
+## Dónde se cambia cada cosa
+
+| Quiero cambiar | Archivo |
+| --- | --- |
+| Marca, contacto, fundador, formulario y analítica | `src/config/site.ts` |
+| Nombre y público de los niveles | `src/config/levels.ts` |
+| Textos del catálogo y tabla de diferencias de cada sector | `src/config/catalog.ts` |
+| Preguntas, puntos, motivos y funciones | `src/config/advisor.ts` |
+| Servicios | `src/config/services.ts` |
+| Lista de sectores | `src/config/sectors.ts` |
+| Contenido de una empresa ficticia | `src/data/<sector>/` |
+| Diseño de una demostración | `src/demos/<sector>/<nivel>/` |
+
+## Herramientas
+
+**Botón flotante** (`DemoDock.astro`, `demo-dock.ts`). Cambia de nivel y sector, guarda, comparte y abre las demás herramientas. Dentro de un marco se retira, para que el simulador y el comparador no lo repitan.
+
+**Presentación.** Oculta el botón y deja solo un punto discreto en la esquina. Se mantiene al navegar (memoria de la pestaña) y se sale con ese punto o con Escape. No usa la API de pantalla completa, así que funciona igual en iPad.
+
+**Simulador y comparador** (`frame.ts`). Cargan la web real en un marco a 390, 768 o 1440 px y la reducen para que quepa. En pantallas estrechas, el comparador solo carga la web visible. El simulador enseña el tamaño de pantalla, no el navegador de cada aparato.
+
+**Recomendador** (`advisor.ts`, `recommend.ts`). Cada respuesta suma entre 0 y 5 puntos y puede aportar un motivo, funciones y servicios. Con menos de 4 puntos, Essential; de 4 a 9, Professional; desde 10, Premium. Las respuestas marcadas con `top` llevan a Premium si coinciden dos. El visitante ve la regla y su puntuación.
+
+**Configurador** (`project.ts`). Muestra las funciones que tienen sentido en cada sector y prepara un resumen sin importes. Recuerda sector, nivel, tipo y funciones; nunca lo que se escribe a mano.
+
+**Presupuesto** (`QuoteForm.astro`). Dos campos obligatorios y detalles opcionales. Recoge el contexto de la dirección: `?sector=&nivel=`, `?proyecto=1` o `?servicio=`. La solicitud se abre en WhatsApp o en el correo del visitante: la envía él.
+
+## Memoria del navegador
+
+| Clave | Dónde | Qué guarda |
+| --- | --- | --- |
+| `lws-favoritas` | local | Demostraciones guardadas |
+| `lws-proyecto` | local | Sector, nivel, tipo y funciones |
+| `lws-presentacion` | pestaña | Si la presentación está activa |
+| `brasa-menu` | pestaña | Platos de la degustación |
+| `aurea-*` | local | Viviendas favoritas y a comparar |
+| `nordik-*` | local; en Essential, pestaña | Carritos, favoritos y productos a comparar |
+
+Ninguna guarda nombres, correos ni mensajes. Si el navegador bloquea la memoria, todo funciona hasta cerrar la página.
+
+## Datos de las demostraciones
+
+Son inventados: empresas, platos, viviendas, productos, precios, alérgenos y opiniones. Los correos terminan en `.example` y los teléfonos son ceros. Las horas ocupadas se calculan con una regla fija a partir de la fecha, para que la demostración sea repetible.
+
+Las reservas, visitas y compras terminan en la pantalla del visitante. No hay pasarela de pago ni campos de tarjeta o contraseña.
+
+| Lo que parece | Lo que es |
+| --- | --- |
+| Butaca configurable de NÓRDIK | Una fotografía con dos zonas coloreadas, no un modelo 3D |
+| Paseo de Áurea | Fotografías ampliadas que se arrastran, no una visita de 360 grados |
+| Mapa de Áurea | Dibujo propio, sin servicio cartográfico |
+| Maqueta de Valdecal | Modelo 3D propio en WebGL |
+
+## Seguridad
+
+Las páginas llevan una política de seguridad de contenido que solo permite recursos propios. Los textos del visitante se insertan siempre como texto, nunca como HTML. El repositorio es público: no debe contener claves privadas.
+
+## Límites
+
+- **GitHub Pages** es adecuado para enseñar este catálogo, pero sus condiciones no lo permiten como alojamiento de un negocio en línea, una tienda o un servicio comercial. Antes de usar la web como canal comercial habitual conviene revisar esas condiciones y valorar otro alojamiento y un dominio propio. El código no cambia: basta con definir `SITE_URL` y `BASE_PATH`.
+- GitHub Pages no permite configurar cabeceras, así que la política de seguridad va en el HTML.
+- No hay envío automático de formularios mientras no se configure un servicio.
