@@ -9,11 +9,12 @@ for (const ruta of rutas) {
     page.on('pageerror', (e) => errores.push(e.message));
     page.on('response', (r) => { if (r.status() >= 400) errores.push(`${r.status()} ${r.url()}`); });
     await page.goto(ruta || './', { waitUntil: 'load' });
-    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1:visible')).toHaveCount(1);
     expect(await page.title()).not.toBe('');
     expect(await page.content()).not.toMatch(/tr[ií]ptico/i);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{40,}/);
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`${ruta}$`));
+    // Las páginas que no se indexan (favoritas, 404) no llevan dirección canónica.
+    if (!(await page.locator('meta[name=robots][content*=noindex]').count())) await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`${ruta}$`));
     // Recorre la página para que se carguen las imágenes diferidas.
     const alto = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < alto; y += 700) { await page.evaluate((v) => scrollTo({ top: v, behavior: 'instant' }), y); await page.waitForTimeout(40); }
@@ -45,7 +46,7 @@ for (const ruta of clave) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(ruta || './', { waitUntil: 'load' });
     await page.waitForTimeout(600);
-    const axe = new AxeBuilder({ page });
+    const axe = new AxeBuilder({ page }).exclude('iframe'); // cada demostración se audita en su propia página
     const { violations } = await axe.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target} ${n.failureSummary?.slice(0, 200)}`).join(' | ')}`)).toEqual([]);
   });

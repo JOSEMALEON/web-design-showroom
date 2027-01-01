@@ -6,4 +6,4 @@ const alt = alternates(Astro.url.pathname);
 interface Props { class?: string; full?: boolean }
 const { class: cls, full } = Astro.props;
 ---
-<a class={cls} href={en ? alt.es : alt.en} hreflang={en ? 'es' : 'en'} lang={en ? 'es' : 'en'} translate="no" data-lang-link aria-label={en ? 'Ver en español' : 'View in English'}>{full ? (en ? 'Español' : 'English') : (en ? 'ES' : 'EN')}</a>
+<a class={cls} href={en ? alt.es : alt.en} hreflang={en ? 'es' : 'en'} lang={en ? 'es' : 'en'} translate="no" data-lang-link aria-label={full ? undefined : en ? 'ES, ver en español' : 'EN, view in English'}>{full ? (en ? 'Español' : 'English') : (en ? 'ES' : 'EN')}</a>

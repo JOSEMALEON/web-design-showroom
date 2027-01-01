@@ -3,7 +3,6 @@
  "Explorar {x}": "Explore {x}",
  "Quiero una web como {x}": "I want a website like {x}",
  "Web de {x}": "{x} website",
- "Añadir {x} a mi proyecto": "Add {x} to my project",
  "Tu navegador recuerda, solo en este dispositivo, lo que tú eliges: las demostraciones favoritas, las opciones del configurador y, en las webs ficticias, las viviendas o productos guardados y los carritos de prueba.": "Your browser remembers, on this device only, what you choose: favourite demos, project builder options and, on the fictional websites, saved homes or products and test baskets.",
  "Ahí nunca guardamos tu nombre, tu correo ni tus mensajes. Para borrarlo, vacía cada lista o elimina los datos de este sitio en los ajustes del navegador.": "We never keep your name, email or messages there. To erase it, clear each list or delete this site's data in your browser settings.",
  "Medición de uso": "Usage measurement",
@@ -513,5 +512,9 @@
  "Comprueba cómo se ve cada demostración en ordenador, tablet y móvil, con la web real funcionando dentro.": "See how each demo looks on desktop, tablet and mobile, with the real website running inside.",
  "Web": "Website",
  "Girar": "Rotate",
- "Abrir a pantalla completa": "Open full screen"
+ "Abrir a pantalla completa": "Open full screen",
+ "Abrir la web de {x}": "Open the website of {x}",
+ "Quiero una así, como {x}": "I want one like this, like {x}",
+ "Añadir a mi proyecto: {x}": "Add to my project: {x}",
+ "Contacto rápido": "Quick contact"
 }

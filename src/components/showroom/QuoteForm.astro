@@ -38,12 +38,14 @@ const kinds = ['Web nueva', 'Renovar mi web actual', 'Tienda online', 'Página p
 </form>
 <script>
   import { firstInvalid, wireValidation } from '@/scripts/demo-form';
-  import { t } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  import { t, lang } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
   import { channels, openChannel, copyText, type Channel } from '@/scripts/showroom/channels';
   import { getProject } from '@/scripts/showroom/project';
   const form = document.querySelector<HTMLFormElement>('[data-quote]')!; const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
   const out = q('[data-quote-result]'), button = q<HTMLButtonElement>('[type=submit]'); const { target, provider, key } = form.dataset;
   wireValidation(form);
+  // La solicitud se redacta en el idioma de la página: los valores pasan a ser lo que se lee.
+  if (lang === 'en') { form.querySelectorAll('option').forEach((o) => { if (o.value) o.value = o.textContent!; }); form.querySelectorAll<HTMLInputElement>('[name=necesidades]').forEach((c) => (c.value = c.parentElement!.textContent!.trim())); }
 
   // Contexto: la demostración de origen, el recomendador o el configurador dejan rellenos el sector, el nivel y las funciones.
   const pick = (name: string, id: string) => { const s = q<HTMLSelectElement>(`[name=${name}]`); const o = [...s.options].find((x) => x.dataset.id === id); s.value = o ? o.value : ''; return o?.textContent ?? ''; };

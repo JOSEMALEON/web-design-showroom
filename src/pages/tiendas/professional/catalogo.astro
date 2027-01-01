@@ -11,7 +11,7 @@ import { products, categories, materials, eur } from '@/data/tiendas/products';
         <label>Precio máximo<select name="max"><option value="">Sin límite</option>{[10000, 20000, 50000, 100000].map((n) => <option value={n}>{eur(n)}</option>)}</select></label>
         <label class="chk"><input type="checkbox" name="new" value="1" />Solo novedades</label><button type="reset" class="link">Quitar filtros</button></div></details>
       <div class="bar"><p role="status" data-count></p><label>Ordenar por<select name="sort"><option value="">Recomendados</option><option value="up">Precio, de menor a mayor</option><option value="down">Precio, de mayor a menor</option><option value="az">Nombre</option></select></label></div></form>
-    <div class="results"><ul class="grid" role="list" data-list>{products.map((p) => <Card p={p} />)}</ul><p data-none hidden>Nada coincide con esa búsqueda. Prueba con otra palabra o quita algún filtro.</p></div></section>
+    <div class="results"><h2 class="sr-only">Productos</h2><ul class="grid" role="list" data-list>{products.map((p) => <Card p={p} />)}</ul><p data-none hidden>Nada coincide con esa búsqueda. Prueba con otra palabra o quita algún filtro.</p></div></section>
 </Layout>
 <script>
   import { catalog } from '@/scripts/tiendas/professional'; import { t } from '@/scripts/i18n';

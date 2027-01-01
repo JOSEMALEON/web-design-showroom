@@ -29,7 +29,7 @@ const wa = c.whatsapp && `https://wa.me/${c.whatsapp}?text=`;
       <div class="wrap">
         <a class="top-brand" href={home} aria-label={`${site.brand.name}, ${site.brand.fullName}, inicio`}><Logo withName /></a>
         <nav class="top-nav" aria-label="Principal">{links.map(([h, l]) => <a href={h} aria-current={h === here ? 'page' : undefined}>{l}</a>)}</nav>
-        <a class="lang" href={en ? alt.es : alt.en} hreflang={en ? 'es' : 'en'} lang={en ? 'es' : 'en'} data-lang aria-label={en ? 'Ver en español' : 'View in English'} translate="no">{en ? 'ES' : 'EN'}</a>
+        <a class="lang" href={en ? alt.es : alt.en} hreflang={en ? 'es' : 'en'} lang={en ? 'es' : 'en'} data-lang aria-label={en ? 'ES, ver en español' : 'EN, view in English'} translate="no">{en ? 'ES' : 'EN'}</a>
         <a class="btn gold" href={`${home}#presupuesto`}>Pedir presupuesto</a>
         <details class="menu"><summary aria-label="Menú"><span></span></summary><nav aria-label="Menú">{[...links.slice(0, 1), ...tools, links[3]].map(([h, l]) => <a href={h} aria-current={h === here ? 'page' : undefined}>{l}</a>)}</nav></details>
       </div>
@@ -52,7 +52,7 @@ const wa = c.whatsapp && `https://wa.me/${c.whatsapp}?text=`;
         <p class="foot-note">{sectors.slice(0, -1).map((s) => s.company).join(', ')} y {sectors.at(-1)!.company} son empresas ficticias creadas para estas demostraciones. Sus productos, precios, opiniones y datos de contacto no son reales.</p>
       </div>
     </footer>}
-    {!tool && !quiet && wa && <a class="wa" href={wa} data-wa data-t-msg="Hola, he visto vuestras demostraciones y me gustaría hablar de una web para mi negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 0 0-7.300 12.800L3.500 20.500l4.300-1.100A8.500 8.500 0 1 0 12 3.500Z" /><path d="M8.800 8.300c.2 3.800 3 6.700 6.900 7l.8-1.900-2.100-1.100-1 1c-1.400-.5-2.300-1.500-2.800-2.800l1-1-1-2.100Z" fill="currentColor" stroke="none" /></svg><span>Hablar por WhatsApp</span></a>}
+    {!tool && !quiet && wa && <aside aria-label="Contacto rápido"><a class="wa" href={wa} data-wa data-t-msg="Hola, he visto vuestras demostraciones y me gustaría hablar de una web para mi negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 0 0-7.300 12.800L3.500 20.500l4.300-1.100A8.500 8.500 0 1 0 12 3.500Z" /><path d="M8.800 8.300c.2 3.800 3 6.700 6.900 7l.8-1.900-2.100-1.100-1 1c-1.400-.5-2.300-1.500-2.800-2.800l1-1-1-2.100Z" fill="currentColor" stroke="none" /></svg><span>Hablar por WhatsApp</span></a></aside>}
   </body>
 </html>
 <script>

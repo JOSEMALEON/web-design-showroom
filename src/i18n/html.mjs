@@ -66,7 +66,7 @@ export function translator(dict, miss = () => {}) {
     return out === undefined ? undefined : (out || es.replace(NUM, '#')).replace(/#/g, () => nums?.shift() ?? '');
   };
   // «Guardar {x}»: el hueco admite cualquier texto y también se traduce.
-  const open = Object.keys(dict).filter((k) => k.includes('{x}')).map((k) => /** @type {const} */ ([new RegExp(`^${k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{x}', '(.+)')}$`), dict[k] || k]));
+  const open = Object.keys(dict).filter((k) => k.includes('{x}')).sort((a, b) => b.length - a.length).map((k) => /** @type {const} */ ([new RegExp(`^${k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{x}', '(.+)')}$`), dict[k] || k]));
   /** @param {string} es @returns {string} */
   const tr = (es) => {
     const hit = exact(es); if (hit !== undefined) return hit;
