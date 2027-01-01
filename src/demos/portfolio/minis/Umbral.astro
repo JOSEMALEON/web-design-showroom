@@ -1,0 +1,39 @@
+---
+/** Barrio inventado. Cada calle tiene minutos, escalones y un tipo que se puede evitar. Ruta con Dijkstra. */
+const nodes: Record<string, [number, number]> = { A: [70, 330], B: [200, 250], C: [340, 290], D: [470, 200], E: [610, 90], F: [230, 110], G: [400, 70], H: [520, 340], I: [670, 260], J: [90, 170] };
+const edges: [string, string, number, 'llano' | 'escalera' | 'cuesta' | 'adoquin', number][] = [['A', 'B', 2, 'llano', 0], ['B', 'D', 3, 'escalera', 42], ['D', 'E', 2, 'escalera', 28], ['B', 'C', 2, 'adoquin', 0], ['C', 'D', 2, 'cuesta', 0], ['C', 'H', 3, 'llano', 0], ['H', 'I', 3, 'llano', 0], ['I', 'E', 4, 'llano', 0], ['D', 'I', 3, 'adoquin', 0], ['A', 'J', 3, 'llano', 0], ['J', 'F', 3, 'cuesta', 0], ['F', 'G', 3, 'llano', 0], ['G', 'E', 4, 'adoquin', 0], ['B', 'F', 2, 'escalera', 30], ['A', 'H', 9, 'llano', 0], ['G', 'D', 2, 'cuesta', 0]];
+const blocks = ['20,20 190,20 60,140', '110,190 200,130 180,225 120,260', '250,130 380,100 440,185 340,260 230,230', '430,60 580,30 590,85 480,170', '620,130 760,40 760,240 690,230', '490,220 610,130 650,240 530,310', '230,285 325,310 480,350 440,400 90,400 100,345', '560,350 680,290 760,290 760,400 540,400', '10,190 70,195 60,300 10,380'];
+const style = { llano: 'Calle llana', escalera: 'Escaleras', cuesta: 'Cuesta', adoquin: 'Adoquín' };
+---
+<div class="m-umbral" data-umbral>
+  <svg viewBox="0 0 770 410" role="img" aria-label="Mapa de un barrio inventado con la ruta marcada entre la plaza y el mirador">
+    {blocks.map((p) => <polygon points={p} class="b" />)}
+    {edges.map(([a, b, , k]) => <line class={`e ${k}`} data-e={`${a}${b}`} x1={nodes[a]![0]} y1={nodes[a]![1]} x2={nodes[b]![0]} y2={nodes[b]![1]} />)}
+    <polyline class="route" data-route pathLength="1" />
+    <circle cx="70" cy="330" r="13" class="p" /><circle cx="610" cy="90" r="13" class="p end" />
+  </svg>
+  <div class="side"><p class="big" data-big role="status">7 minutos</p><p data-sub>70 escalones, por el camino más corto</p>
+    <fieldset><legend>Quiero evitar</legend>{(['escalera', 'cuesta', 'adoquin'] as const).map((k) => <label><input type="checkbox" value={k} /><span class="k" ><svg viewBox="0 0 40 8" aria-hidden="true"><line class={`e ${k}`} x1="2" y1="4" x2="38" y2="4" /></svg>{style[k]}</span></label>)}</fieldset></div>
+  <script is:inline type="application/json" data-net set:html={JSON.stringify({ nodes, edges })} />
+</div>
+<style>
+  .m-umbral { container-type: inline-size; color-scheme: light; background: #dfe8c6; color: #24401f; display: flex; flex-wrap: wrap; } .m-umbral > svg { flex: 3 1 28rem; min-width: 0; width: 100%; background: #f4f6ea; } .b { fill: #cfdcb0; } .e { stroke: #8b9a72; stroke-width: 5; stroke-linecap: round; transition: opacity .3s; } .escalera { stroke: #c2502b; stroke-dasharray: 2 9; } .cuesta { stroke: #a87a12; stroke-dasharray: 16 9; } .adoquin { stroke: #5a6f8f; stroke-dasharray: 1 7; stroke-width: 6; } .e.off { opacity: .18; } .route { fill: none; stroke: #1d5b2a; stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; opacity: .85; } .p { fill: #fff; stroke: #1d5b2a; stroke-width: 6; } .end { fill: #ffb52e; }
+  .m-umbral > svg { align-self: center; } .m-umbral { background: linear-gradient(#f4f6ea, #f4f6ea) 0 0 / 100% no-repeat; } .side { background: #dfe8c6; flex: 1 1 16rem; padding: clamp(1.25rem, 4cqw, 2.25rem); display: grid; gap: .5rem; align-content: center; } .big { font-weight: 800; font-size: clamp(2.2rem, 8cqw, 3.4rem); line-height: 1; font-family: 'Anybody', sans-serif; font-stretch: 75%; } fieldset { border: 0; padding: 0; margin: 1rem 0 0; } legend { font-weight: 650; padding: 0; } label { display: flex; align-items: center; gap: .75rem; min-height: 2.9rem; cursor: pointer; } input { width: 1.5rem; height: 1.5rem; accent-color: #1d5b2a; flex: none; } .k { display: flex; align-items: center; gap: .75rem; } .k svg { width: 2.5rem; height: .6rem; } :focus-visible { outline: 3px solid #1d5b2a; outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) { .route.go { stroke-dasharray: 1; animation: traza .8s var(--ease); } @keyframes traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } }
+</style>
+<script>
+  import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-umbral]');
+  if (r) {
+    type Edge = [string, string, number, string, number]; const { nodes, edges }: { nodes: Record<string, [number, number]>; edges: Edge[] } = JSON.parse(r.querySelector('[data-net]')!.textContent!); const line = r.querySelector<SVGPolylineElement>('[data-route]')!; const START = 'A', END = 'E';
+    const route = (avoid: string[]) => {
+      const best: Record<string, { min: number; steps: number; path: string[] }> = { [START]: { min: 0, steps: 0, path: [START] } }; const todo = new Set(Object.keys(nodes));
+      while (todo.size) { const at = [...todo].filter((n) => best[n]).sort((a, b) => best[a]!.min - best[b]!.min)[0]; if (!at || at === END) break; todo.delete(at); for (const [a, b, m, k, s] of edges) { if (avoid.includes(k) || (a !== at && b !== at)) continue; const to = a === at ? b : a, min = best[at]!.min + m; if (min < (best[to]?.min ?? Infinity)) best[to] = { min, steps: best[at]!.steps + s, path: [...best[at]!.path, to] }; } }
+      return best[END]!;
+    };
+    const short = route([]).min;
+    const paint = () => { const avoid = [...r.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value), w = route(avoid); line.setAttribute('points', w.path.map((n) => nodes[n]!.join(',')).join(' ')); line.classList.remove('go'); void line.getBoundingClientRect(); line.classList.add('go'); edges.forEach(([a, b, , k]) => r.querySelector(`[data-e="${a}${b}"]`)!.classList.toggle('off', avoid.includes(k)));
+      r.querySelector('[data-big]')!.textContent = t('{n} minutos', { n: w.min }); const more = w.min - short; r.querySelector('[data-sub]')!.textContent = `${w.steps ? t('{n} escalones', { n: w.steps }) : t('Sin escalones')}, ${more ? t('{n} minutos más que el camino más corto', { n: more }) : t('por el camino más corto')}`; };
+    r.addEventListener('change', paint); paint();
+  }
+</script>

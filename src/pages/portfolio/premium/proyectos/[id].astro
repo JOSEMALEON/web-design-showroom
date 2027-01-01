@@ -1,0 +1,23 @@
+---
+import Layout from '@/demos/portfolio/Layout.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images'; import { projects, type Project } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
+import Marea from '@/demos/portfolio/minis/Marea.astro'; import Anden from '@/demos/portfolio/minis/Anden.astro'; import Telar from '@/demos/portfolio/minis/Telar.astro'; import Compas from '@/demos/portfolio/minis/Compas.astro'; import Faro from '@/demos/portfolio/minis/Faro.astro'; import Umbral from '@/demos/portfolio/minis/Umbral.astro';
+export const getStaticPaths = () => projects.map((p, i) => ({ params: { id: p.id }, props: { p, next: projects[(i + 1) % projects.length]! } }));
+const { p, next } = Astro.props as { p: Project; next: Project }; const root = url('/portfolio/premium/'); const k = (v = '') => `portfolio/${p.id}${v}` as PicKey;
+---
+<Layout title={`${p.name} | Daniel Vega, demostración Premium`} description={`${p.line} ${p.tryIt}`} page="work" ogType="article" jsonLd={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, abstract: p.line, dateCreated: p.year, creator: { '@type': 'Person', name: 'Daniel Vega' }, url: new URL(`${root}proyectos/${p.id}/`, Astro.site).href }}>
+  <article style={`--bg-p:${p.bg};--ink-p:${p.ink}`}>
+    <header class="w-head"><p><a href={`${root}#proyectos`}>Todos los proyectos</a></p><h1 translate="no">{p.name}</h1><p class="big-p">{p.line}</p>
+      <dl><div><dt>Tipo</dt><dd>{p.category}</dd></div><div><dt>Año</dt><dd>{p.year}</dd></div><div><dt>Mi trabajo</dt><dd>{p.role}</dd></div><div><dt>Tecnologías</dt><dd translate="no">{p.tech.join(', ')}</dd></div></dl></header>
+    <div class="w-photo" style={`view-transition-name:v-${p.id}`}><Pic name={k()} sizes="100vw" eager /></div>
+    <div class="w-text"><section><h2>El problema</h2><p>{p.problem}</p></section><section><h2>La solución</h2><p>{p.solution}</p></section></div>
+    <section class="w-try" aria-labelledby="t-t"><div class="sec-h"><h2 id="t-t">Pruébalo</h2><p>{p.tryIt}</p></div>
+      <div class="mini" data-mini>{p.id === 'marea' && <Marea />}{p.id === 'anden' && <Anden />}{p.id === 'telar' && <Telar />}{p.id === 'compas' && <Compas />}{p.id === 'faro' && <Faro />}{p.id === 'umbral' && <Umbral />}</div><noscript><p>Esta pieza necesita JavaScript para funcionar.</p></noscript></section>
+    <section class="w-feat" aria-labelledby="f-t"><h2 id="f-t">Qué hace bien</h2><dl>{p.features.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+    <section class="w-gal" aria-labelledby="g-t"><h2 id="g-t">En pantalla</h2><div data-gal><button type="button" aria-label="Ampliar la vista de ordenador"><Pic name={k('-pantalla')} sizes="(max-width: 48rem) 94vw, 66vw" /></button><button type="button" aria-label="Ampliar la vista de teléfono"><Pic name={k('-movil')} sizes="(max-width: 48rem) 60vw, 26vw" widths={[360, 640, 780]} /></button></div><blockquote>{p.learned}</blockquote></section>
+  </article>
+  <nav class="w-next" aria-label="Siguiente proyecto" style={`--bg-p:${next.bg};--ink-p:${next.ink}`}><a href={`${root}proyectos/${next.id}/`}><span>Siguiente proyecto</span><strong translate="no">{next.name}</strong><span>{next.line}</span></a></nav>
+  <dialog class="zoom" data-zoom-dlg aria-label="Imagen ampliada"><div data-slot></div><p><button type="button" data-go="-1">Anterior</button><span data-pos></span><button type="button" data-go="1">Siguiente</button><button type="button" data-x>Cerrar</button></p></dialog>
+</Layout>
+<script>
+  import { gallery } from '@/scripts/gallery'; gallery(document.querySelector<HTMLElement>('[data-gal]')!, document.querySelector<HTMLDialogElement>('[data-zoom-dlg]')!);
+</script>

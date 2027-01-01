@@ -1,0 +1,36 @@
+---
+/** Dibuja un tejido cruce a cruce: el ligamento decide qué hilo pasa por encima. */
+const yarn = [['#8f2a1c', 'Granza'], ['#e0a32e', 'Gualda'], ['#f4e6c8', 'Lino'], ['#234a5c', 'Añil'], ['#4f6136', 'Oliva']];
+---
+<div class="m-telar" data-telar>
+  <canvas width="960" height="720" role="img" aria-label="Muestra del tejido con los colores elegidos" data-cv></canvas>
+  <form class="ctl">
+    <fieldset><legend>Ligamento</legend><div>{[['tafetan', 'Tafetán'], ['sarga', 'Sarga'], ['espiga', 'Espiga'], ['rombo', 'Rombo']].map(([v, l]) => <label class="t"><input type="radio" name="lig" value={v} checked={v === 'rombo'} /><span>{l}</span></label>)}</div></fieldset>
+    {[['a', 'Urdimbre', 0], ['b', 'Trama', 2], ['c', 'Franja', 1]].map(([n, l, d]) => <fieldset><legend>{l}</legend><div>{yarn.map(([c, name], i) => <label class="c" style={`--c:${c}`}><input type="radio" name={n as string} value={c} checked={i === d} aria-label={name} /><span></span></label>)}</div></fieldset>)}
+    <label class="r"><span>Anchura de la franja</span><input type="range" name="w" min="0" max="14" value="8" /></label>
+    <button type="button" data-save>Descargar tela</button>
+  </form>
+</div>
+<style>
+  .m-telar { container-type: inline-size; background: #f0d9a8; color: #4d150e; } .m-telar > * { width: 100%; } canvas { height: auto; aspect-ratio: 16 / 9; object-fit: cover; } .m-telar { color-scheme: light; } @container (min-width: 700px) { canvas { aspect-ratio: 5 / 2; } }
+  .ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.1rem 2rem; padding: clamp(1.25rem, 4cqw, 2.25rem); align-items: end; } fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } legend, .r span { font-weight: 650; padding: 0; margin-bottom: .4rem; display: block; } fieldset div { display: flex; flex-wrap: wrap; gap: .4rem; }
+  label:not(.r) { position: relative; } label:not(.r) input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; } .t span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 .9rem; border: 2px solid #4d150e; } .t input:checked + span { background: #4d150e; color: #f0d9a8; } .c span { display: block; width: 2.75rem; height: 2.75rem; background: var(--c); border: 2px solid #4d150e; } .c input:checked + span { box-shadow: 0 0 0 3px #f0d9a8, 0 0 0 6px #4d150e; } label input:focus-visible + span { outline: 3px solid #1a5b78; outline-offset: 7px; } .c + .c { margin-left: .35rem; }
+  .r input { width: 100%; height: 2.75rem; accent-color: #8f2a1c; } button { min-height: 2.9rem; background: #8f2a1c; color: #fff; font-weight: 650; padding: 0 1.25rem; justify-self: start; } :focus-visible { outline: 3px solid #1a5b78; outline-offset: 3px; }
+</style>
+<script>
+  const r = document.querySelector<HTMLElement>('[data-telar]');
+  if (r) {
+    const cv = r.querySelector<HTMLCanvasElement>('[data-cv]')!, g = cv.getContext('2d')!, f = r.querySelector('form')!; const S = 12;
+    const over: Record<string, (x: number, y: number) => boolean> = { tafetan: (x, y) => (x + y) % 2 === 0, sarga: (x, y) => (x + y) % 4 < 2, espiga: (x, y) => ((Math.floor(x / 8) % 2 ? x : -x) + y + 800) % 4 < 2, rombo: (x, y) => { const a = Math.abs((x % 20) - 10), b = Math.abs((y % 20) - 10); return (a + b) % 5 < 2; } };
+    const shade = (hex: string, k: number) => `rgb(${[1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)))).join(' ')})`;
+    const paint = () => {
+      const d = new FormData(f); const [a, b, c] = ['a', 'b', 'c'].map((n) => String(d.get(n))) as [string, string, string], w = +d.get('w')!; const up = over[String(d.get('lig'))]!;
+      for (let y = 0; y < cv.height / S; y++) for (let x = 0; x < cv.width / S; x++) {
+        const warp = up(x, y); const col = warp ? a : (y % 20) < w ? c : b; g.fillStyle = shade(col, .66); g.fillRect(x * S, y * S, S, S); g.fillStyle = shade(col, .97 + ((x * 7 + y * 13) % 5) * .018);
+        if (warp) { g.fillRect(x * S + 1.5, y * S, S - 3, S); g.fillStyle = shade(col, 1.14); g.fillRect(x * S + 3.5, y * S, 2, S); } else { g.fillRect(x * S, y * S + 1.5, S, S - 3); g.fillStyle = shade(col, 1.14); g.fillRect(x * S, y * S + 3.5, S, 2); }
+      }
+    };
+    f.addEventListener('input', paint); f.addEventListener('submit', (e) => e.preventDefault()); paint();
+    r.querySelector('[data-save]')!.addEventListener('click', () => cv.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'telar.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }));
+  }
+</script>

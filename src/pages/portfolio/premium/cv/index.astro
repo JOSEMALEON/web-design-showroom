@@ -1,0 +1,15 @@
+---
+/** Currículum en página. scripts/cv.mjs lo imprime en PDF en los dos idiomas. */
+import Layout from '@/demos/portfolio/Layout.astro'; import { person as p, stages, skillGroups, strengths, demoNotice } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { isEnglish } from '@/i18n'; import { url } from '@/lib/url';
+const cv = url(`/portfolio/cv-daniel-vega-${isEnglish(Astro.url.pathname) ? 'en' : 'es'}.pdf`);
+---
+<Layout title="Currículum | Daniel Vega, demostración Premium" description="Currículum ficticio de Daniel Vega: trabajo, formación, herramientas y proyectos en una sola página." page="cv">
+  <article class="paper"><header><h1 translate="no">{p.name}</h1><p>{p.role}</p><p><span translate="no">{p.email}</span><br />{p.city}</p></header>
+    <div class="cols"><div><section><h2>Trabajo</h2>{stages.filter((s) => s.kind === 'Trabajo').map((s) => <div class="it"><h3>{s.title}</h3><p class="w">{s.place}<br />{s.years}</p><p>{s.text}</p></div>)}</section>
+      <section><h2>Proyectos</h2><dl>{projects.map((x) => <div><dt translate="no">{x.name}</dt><dd>{x.line}</dd></div>)}</dl></section></div>
+      <div><section><h2>Formación</h2>{stages.filter((s) => s.kind !== 'Trabajo').map((s) => <div class="it"><h3>{s.title}</h3><p class="w">{s.place}<br />{s.years}</p></div>)}</section>
+        <section><h2>Herramientas</h2><dl>{skillGroups.map((g) => <div><dt>{g.title}</dt><dd translate="no">{g.items.map(([n]) => n).join(', ')}</dd></div>)}</dl></section>
+        <section><h2>Forma de trabajar</h2><ul>{strengths.map(([t]) => <li>{t}</li>)}</ul></section></div></div>
+    <p class="fic">{demoNotice}</p></article>
+  <p class="cv-go"><a class="btn" href={cv} download>Descargar en PDF</a></p>
+</Layout>

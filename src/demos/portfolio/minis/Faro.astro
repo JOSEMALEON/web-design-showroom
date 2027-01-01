@@ -1,0 +1,35 @@
+---
+/** Vigilancia simulada: la caída y su recuperación siguen un guion fijo. */
+const services = ['Web pública', 'Pagos', 'Correo', 'Buscador', 'Copias'];
+---
+<div class="m-faro" data-faro data-state="ok">
+  <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="beam" d="M120 110 620 -40V300z" /><path d="M104 300l8-180h16l8 180z" fill="#fff" /><path d="M108 120v-22h24v22z" fill="#ffe9a6" /><path d="M104 98l16-16 16 16z" fill="#fff" /></svg>
+  <div class="head"><p class="big" data-big role="status">Todo en calma</p><p data-sub>Cinco servicios vigilados, datos simulados</p></div>
+  <ul role="list">{services.map((s, i) => <li data-s={i}><span class="dot"></span><strong>{s}</strong><span data-st>Bien</span></li>)}</ul>
+  <ol role="list" data-log aria-label="Historia del incidente"></ol>
+  <button type="button" data-go>Provocar una caída</button>
+</div>
+<style>
+  .m-faro { container-type: inline-size; position: relative; overflow: hidden; background: #0a173d; color: #fff; min-height: 30rem; padding: clamp(1.25rem, 4cqw, 2.5rem); display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; align-content: space-between; } svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: .42; } .beam { fill: #ffe9a6; opacity: .45; transition: fill .5s; transform-origin: 120px 110px; } [data-state='mal'] .beam { fill: #ff6b5e; opacity: .9; } .m-faro > :not(svg) { position: relative; }
+  .head { grid-column: 1 / -1; } .big { font-weight: 800; font-size: clamp(2.2rem, 9cqw, 4.5rem); line-height: 1; font-family: 'Anybody', sans-serif; font-stretch: 80%; letter-spacing: -.02em; max-width: 13ch; } .head p + p { margin-top: .5rem; }
+  ul, ol { align-self: end; } li { display: flex; gap: .75rem; align-items: center; min-height: 2.5rem; border-top: 1px solid #40508a; background: #0a173dcc; } li strong { flex: 1; font-weight: 600; } .dot { width: .8rem; height: .8rem; border-radius: 50%; background: #7fe0b2; flex: none; } li.mal .dot { background: #ff6b5e; border-radius: 0; rotate: 45deg; } li.mal [data-st] { color: #ffb0a8; font-weight: 650; }
+  ol:empty { display: none; } ol :global(li) { display: grid; grid-template-columns: 4rem 1fr; gap: .5rem; padding-block: .5rem; border-top: 1px solid #40508a; background: #0a173dcc; } button { justify-self: start; min-height: 3rem; padding: 0 1.5rem; background: #ffe9a6; color: #0a173d; font-weight: 650; border-radius: .3rem; } button:disabled { background: #40508a; color: #fff; cursor: default; } :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) { .beam { animation: gira 14s ease-in-out infinite alternate; } @keyframes gira { from { transform: rotate(-9deg); } to { transform: rotate(14deg); } } }
+  @container (max-width: 620px) { ul, ol { grid-column: 1 / -1; } }
+</style>
+<script>
+  import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-faro]');
+  if (r) {
+    const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!; const log = q('[data-log]'), go = q<HTMLButtonElement>('[data-go]'); const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const line = (h: string, s: string) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = h; b.textContent = s; li.append(a, b); log.append(li); };
+    const set = (i: number, bad: boolean) => { const li = q(`[data-s="${i}"]`); li.classList.toggle('mal', bad); li.querySelector('[data-st]')!.textContent = bad ? t('No responde') : t('Bien'); };
+    const steps: [number, () => void][] = [
+      [0, () => { log.replaceChildren(); r.dataset.state = 'mal'; set(1, true); q('[data-big]').textContent = t('Pagos no responde'); q('[data-sub]').textContent = t('Un solo aviso enviado a quien está de guardia'); line('03:12', t('Pagos deja de responder.')); }],
+      [1400, () => { set(2, true); line('03:13', t('Correo falla por la misma causa. No se avisa otra vez.')); }],
+      [1600, () => line('03:15', t('Se reinicia la base de datos de Pagos.'))],
+      [1800, () => { set(1, false); set(2, false); r.dataset.state = 'ok'; line('03:16', t('Todo vuelve a funcionar.')); q('[data-big]').textContent = t('Todo en calma'); q('[data-sub]').textContent = t('Cuatro minutos, un aviso y dos servicios afectados'); go.disabled = false; go.textContent = t('Provocar otra caída'); }],
+    ];
+    go.addEventListener('click', () => { go.disabled = true; let d = 0; for (const [ms, f] of steps) { d += still ? ms / 4 : ms; setTimeout(f, d); } });
+  }
+</script>

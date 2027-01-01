@@ -1,0 +1,33 @@
+---
+/** Panel de estación con datos inventados. */
+const trains = [['Xàtiva', '18:42', '2', 6, 'Sube por la rampa de la izquierda'], ['Costa Norte', '18:50', '1', 14, 'Es este mismo andén'], ['Aeropuerto', '19:05', '3', 29, 'Cruza por el paso inferior'], ['Sierra Alta', '19:20', '2', 44, 'Sube por la rampa de la izquierda']] as const;
+---
+<div class="m-anden" data-anden data-size="0">
+  <div class="bar"><p>Próximos trenes</p><div><button type="button" data-zoom aria-pressed="false">Letra grande</button><button type="button" data-read aria-pressed="false">Aviso escrito</button></div></div>
+  <ul role="list" data-list>{trains.map(([to, at, track, min, way]) => <li><button type="button" data-train data-way={way} data-t-way={way} data-to={to} data-min={min} data-track={track}><span class="at">{at}</span><strong translate="no">{to}</strong><span class="tr"><span>Vía</span> {track}</span></button></li>)}</ul>
+  <div class="one" data-one tabindex="-1" hidden><button type="button" data-back>Volver a todos los trenes</button><p class="to" data-o-to translate="no"></p><p class="via"><span>Vía</span><strong data-o-track></strong></p><p class="min" data-o-min></p><p data-o-way></p></div>
+  <p class="aviso" data-aviso role="status" hidden></p>
+</div>
+<style>
+  .m-anden { container-type: inline-size; background: #101d3b; color: #fff; min-height: 30rem; padding: clamp(1rem, 3.5cqw, 2rem); --s: 1; display: flex; flex-direction: column; } .m-anden[data-size='1'] { --s: 1.45; }
+  .bar { display: flex; flex-wrap: wrap; gap: .75rem 1rem; justify-content: space-between; align-items: center; padding-bottom: 1rem; } .bar p { font-size: 1.2rem; } .bar div { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .bar button, .one button { min-height: 2.75rem; padding: .3rem 1rem; border: 2px solid #ffd257; border-radius: .25rem; color: #ffd257; font-weight: 600; } button[aria-pressed='true'] { background: #ffd257; color: #101d3b; }
+  li { border-top: 2px solid #33456f; } [data-train] { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em .8em; text-align: left; padding: .55em 0; font-size: calc(clamp(1.35rem, 4.6cqw, 2.3rem) * var(--s)); line-height: 1.1; } [data-train] strong { flex: 1 1 auto; color: #ffd257; font-weight: 700; } .at { font-variant-numeric: tabular-nums; } @media (hover: hover) { [data-train]:hover strong { text-decoration: underline; text-underline-offset: .2em; } }
+  .one { display: grid; grid-template-columns: 1fr auto; gap: .5rem 2rem; align-content: start; outline: 0; } .one button { justify-self: start; grid-column: 1 / -1; } .to { font-weight: 800; font-size: calc(clamp(2.3rem, 10cqw, 5rem) * (.7 + .3 * var(--s))); line-height: 1; font-family: 'Anybody', sans-serif; font-stretch: 70%; color: #ffd257; align-self: end; margin-top: 1rem; } .via { display: grid; justify-items: center; background: #ffd257; color: #101d3b; padding: .75rem 1.5rem; border-radius: .3rem; } .via strong { font-weight: 900; font-size: clamp(4rem, 15cqw, 7rem); line-height: .9; font-family: 'Anybody', sans-serif; } .min, .one > p:last-child { grid-column: 1 / -1; font-size: calc(1.35rem * var(--s)); }
+  .aviso { margin-top: auto; background: #fff; color: #101d3b; padding: 1rem 1.25rem; font-size: calc(1.1rem * var(--s)); } :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style>
+<script>
+  import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-anden]');
+  if (r) {
+    const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!; const list = q('[data-list]'), one = q('[data-one]'), note = q('[data-aviso]'), read = q('[data-read]'); let now = q<HTMLButtonElement>('[data-train]');
+    const say = () => { const d = now.dataset; note.textContent = t('El próximo tren a {to} sale de la vía {v} en {n} minutos. {w}.', { to: d.to!, v: d.track!, n: d.min!, w: d.tWay! }); note.hidden = read.getAttribute('aria-pressed') !== 'true'; };
+    const flip = (b: HTMLElement) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); return on; };
+    r.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button'); if (!b) return;
+      if (b.hasAttribute('data-zoom')) r.dataset.size = flip(b) ? '1' : '0'; else if (b === read) { flip(b); say(); }
+      else if (b.hasAttribute('data-back')) { one.hidden = true; list.hidden = false; now.focus(); }
+      else { now = b; const d = b.dataset; q('[data-o-to]').textContent = d.to!; q('[data-o-track]').textContent = d.track!; q('[data-o-min]').textContent = t('Sale en {n} minutos', { n: d.min! }); q('[data-o-way]').textContent = d.tWay!; list.hidden = true; one.hidden = false; say(); one.focus({ preventScroll: true }); }
+    });
+  }
+</script>

@@ -1,0 +1,38 @@
+---
+/** Curva de marea simulada: dos pleamares al día. La hora se arrastra y el calado decide si el barco flota. */
+---
+<div class="m-marea" data-marea>
+  <div class="say"><p class="big" data-say role="status">Puedes salir</p><p data-until>Hasta las 11:40</p></div>
+  <svg viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true"><path class="water" data-water /><line class="need" x1="0" x2="800" data-need /></svg>
+  <svg class="boat" viewBox="0 0 120 84" aria-hidden="true" data-boat><path d="M6 46h108l-17 30H24z" fill="#e2523f" /><path d="M32 46V24h34l10 22z" fill="#0c3a44" /><path d="M40 30h18v9H40z" fill="#dff0ee" /><path d="M84 46V6" stroke="#0c3a44" stroke-width="4" /></svg>
+  <div class="ctl"><p><strong data-hour>08:00</strong><span data-height>2,4 m, subiendo</span></p>
+    <label><span>Hora del día</span><input type="range" min="0" max="1435" step="5" value="480" data-t /></label>
+    <label><span>Calado del barco</span><select data-draft><option value="0.8">0,8 m</option><option value="1.4" selected>1,4 m</option><option value="2.2">2,2 m</option></select></label></div>
+</div>
+<style>
+  .m-marea { container-type: inline-size; color-scheme: light; position: relative; overflow: hidden; background: #dff0ee; color: #0c3a44; min-height: 30rem; display: grid; grid-template-rows: auto 1fr auto; }
+  .say { padding: clamp(1.25rem, 5cqw, 2.5rem); position: relative; z-index: 2; } .big { font-weight: 800; font-size: clamp(2.4rem, 11cqw, 5.5rem); line-height: .95; font-family: 'Anybody', sans-serif; font-stretch: 75%; letter-spacing: -.02em; } .say p + p { font-size: 1.2rem; margin-top: .5rem; }
+  svg:not(.boat) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; } .water { fill: #69b7b5; } .need { stroke: #e2523f; stroke-width: 2; stroke-dasharray: 8 8; vector-effect: non-scaling-stroke; }
+  .boat { position: absolute; width: clamp(4.5rem, 14cqw, 8rem); left: 50%; top: 0; z-index: 1; margin-left: clamp(-4rem, -7cqw, -2.25rem); }
+  .ctl { grid-row: 3; position: relative; z-index: 2; background: #0c3a44; color: #fff; display: grid; grid-template-columns: auto 1fr auto; gap: .75rem 2rem; align-items: center; padding: 1rem clamp(1.25rem, 5cqw, 2.5rem); } .ctl strong { display: block; font-size: 1.7rem; font-variant-numeric: tabular-nums; } .ctl label > span { display: block; margin-bottom: .25rem; }
+  input { width: 100%; height: 2.75rem; accent-color: #ff8a76; } select { min-height: 2.75rem; padding: 0 .75rem; background: #fff; color: #0c3a44; border: 0; border-radius: .3rem; } :focus-visible { outline: 3px solid #ff8a76; outline-offset: 3px; }
+  @container (max-width: 560px) { .ctl { grid-template-columns: 1fr auto; } .ctl label:first-of-type { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<script>
+  import { t, locale } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-marea]');
+  if (r) {
+    const q = <T extends Element>(s: string) => r.querySelector<T>(s)!; const time = q<HTMLInputElement>('[data-t]'), draft = q<HTMLSelectElement>('[data-draft]');
+    const height = (m: number) => 2.1 + 1.5 * Math.sin(((m - 200) / 745) * 2 * Math.PI); const hm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; const num = (n: number) => n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const y = (h: number) => 236 - h * 35;
+    const paint = () => {
+      const now = +time.value, need = +draft.value + .3, h = height(now), ok = h >= need; let end = now; while (end < now + 1440 && height(end) >= need === ok) end += 5;
+      const pts = Array.from({ length: 41 }, (_, i) => `${i * 20},${y(height(now + (i - 20) * 9)).toFixed(1)}`); q('[data-water]').setAttribute('d', `M0,260 L${pts.join(' L')} L800,260Z`);
+      q('[data-need]').setAttribute('y1', String(y(need))); q('[data-need]').setAttribute('y2', String(y(need)));
+      const boat = q<SVGElement>('[data-boat]'); boat.style.top = `${(y(h) / 260) * 100}%`; boat.style.transform = `translateY(-78%) rotate(${ok ? Math.sin(now / 40) * 2 : -7}deg)`;
+      q('[data-say]').textContent = ok ? t('Puedes salir') : t('Espera'); q('[data-until]').textContent = end >= now + 1440 ? t('Sin límite con este calado') : ok ? t('Hasta las {h}', { h: hm(end % 1440) }) : t('Flotará a las {h}', { h: hm(end % 1440) });
+      q('[data-hour]').textContent = hm(now); const txt = `${num(h)} m, ${height(now + 5) > h ? t('subiendo') : t('bajando')}`; q('[data-height]').textContent = txt; time.setAttribute('aria-valuetext', `${hm(now)}, ${txt}`);
+    };
+    r.addEventListener('input', paint); paint();
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+/** Nombre en Anybody: cada letra se ensancha al acercarse el cursor o el dedo y las demás le hacen sitio. */
+const lines = ['Daniel', 'Vega'];
+---
+<h1 class="name" data-name><span class="sr-only">Daniel Vega</span>{lines.map((w) => <span class="ln" aria-hidden="true" translate="no">{[...w].map((c, i) => <span style={`--w:${[64, 128, 88, 140, 72, 112][(i + w.length) % 6]}`}>{c}</span>)}</span>)}</h1>
+<script>
+  const h = document.querySelector<HTMLElement>('[data-name]')!; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lines = [...h.querySelectorAll<HTMLElement>('.ln')].map((l) => { const el = [...l.children] as HTMLElement[]; const now = el.map((e) => +e.style.getPropertyValue('--w')); return { l, el, now, goal: [...now] }; }); let raf = 0, live = false;
+  const step = () => { let move = false; for (const { el, now, goal } of lines) el.forEach((e, i) => { const d = goal[i]! - now[i]!; if (Math.abs(d) > .4) { now[i]! += d * .14; move = true; } else now[i] = goal[i]!; e.style.setProperty('--w', now[i]!.toFixed(1)); }); raf = move ? requestAnimationFrame(step) : 0; };
+  /** x, y de 0 a 1 dentro de cada línea: la suma de anchuras se mantiene para que la línea no se desborde. */
+  const pull = (x: number, near: (n: number) => number) => { lines.forEach(({ el, goal }, n) => { const k = near(n), g = el.map((_, i) => Math.exp(-(((i + .5) / el.length - x) ** 2) / .03)), m = g.reduce((a, b) => a + b, 0) / g.length; g.forEach((v, i) => (goal[i] = Math.max(50, Math.min(150, 100 + (v - m) * 110 * k)))); }); if (!raf) raf = requestAnimationFrame(step); };
+  if (!still) {
+    h.parentElement!.addEventListener('pointermove', (e) => { live = true; const b = h.getBoundingClientRect(), y = (e.clientY - b.top) / b.height; pull((e.clientX - b.left) / b.width, (n) => Math.max(.15, 1 - Math.abs(y - (n + .5) / lines.length) * 1.3)); });
+    /* Un único gesto al entrar: la anchura recorre el nombre. */
+    let t = -.2; const wave = () => { if (live) return; t += .012; pull(t, () => 1); if (t < .8) requestAnimationFrame(wave); }; document.fonts.ready.then(() => setTimeout(wave, 250));
+  }
+</script>

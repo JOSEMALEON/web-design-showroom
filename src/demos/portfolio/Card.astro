@@ -1,0 +1,9 @@
+---
+import Pic from '@/components/demo/Pic.astro'; import type { Project } from '@/data/portfolio/projects'; import type { PicKey } from '@/data/images'; import { url } from '@/lib/url';
+interface Props { p: Project; eager?: boolean }
+const { p, eager } = Astro.props; const k = (v = '') => `portfolio/${p.id}${v}` as PicKey;
+---
+<a class="card" href={url(`/portfolio/premium/proyectos/${p.id}/`)} style={`--bg-p:${p.bg};--ink-p:${p.ink}`}>
+  <span class="cover" style={`view-transition-name:v-${p.id}`}><Pic name={k()} sizes="(max-width: 48rem) 94vw, 52vw" alt="" eager={eager} /><span class="dev"><Pic name={k('-pantalla')} sizes="(max-width: 48rem) 60vw, 34vw" alt="" eager={eager} widths={[360, 640, 960]} /></span><span class="mob"><Pic name={k('-movil')} sizes="(max-width: 48rem) 22vw, 11vw" alt="" widths={[180, 360]} eager={eager} /></span></span>
+  <span class="cap"><strong translate="no">{p.name}</strong><span>{p.line}</span></span>
+</a>
