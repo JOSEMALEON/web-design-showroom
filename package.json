@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "brand": "node scripts/brand.mjs",
     "previews": "node scripts/capture-previews.mjs",
     "test": "playwright test",
     "test:links": "node scripts/check-links.mjs",
