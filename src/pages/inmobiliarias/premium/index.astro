@@ -1,7 +1,7 @@
 ---
 import Layout from '@/demos/inmobiliarias/premium/Layout.astro';
 import Pic from '@/components/demo/Pic.astro';
-import { homes, types, zones, euros, searchData } from '@/data/inmobiliarias/homes';
+import { homes, zones, euros, searchData } from '@/data/inmobiliarias/homes';
 import { url } from '@/lib/url';
 const root = url('/inmobiliarias/premium/'); const get = (id: string) => homes.find((h) => h.id === id)!;
 const trio = ['casa-del-acantilado', 'principal-del-ensanche', 'masia-de-la-vina'].map(get);

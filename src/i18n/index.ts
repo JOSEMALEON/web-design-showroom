@@ -1,19 +1,21 @@
 /** Idiomas. El español es el original; el inglés se genera en /en/ a partir de src/i18n/en/*.json. */
-import { transform } from './html.mjs';
+import { transform, translator } from './html.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const files = import.meta.glob<{ default: Record<string, string> }>('./en/*.json', { eager: true });
-const dict: Record<string, string> = Object.assign({}, ...Object.values(files).map((f) => f.default));
 const client = import.meta.glob<{ default: Record<string, string> }>('./client/*.json', { eager: true });
 
-const NUM = /\d+(?:[.,]\d+)*/g;
-/** '' en el diccionario significa «se escribe igual en inglés». */
-const text = (es: string) => {
-  if (dict[es] !== undefined) return dict[es] || es;
-  // Las cifras no multiplican entradas: «5 dormitorios» se busca como «# dormitorios».
-  const nums = es.match(NUM); const out = nums && dict[es.replace(NUM, '#')];
-  return out ? out.replace(/#/g, () => nums!.shift()!) : es;
-};
+const origin = `${(import.meta.env.SITE ?? '').replace(/\/$/, '')}${base}/`;
+/** Cada página usa todos los diccionarios, pero manda el de su sector: «Mesa» no es lo mismo en un restaurante que en una tienda. */
+const cache = new Map<string, (s: string) => string>();
+function textFor(scope: string[]) {
+  const id = scope.join(' ');
+  if (!cache.has(id)) {
+    const tr = translator(Object.assign({}, ...Object.values(files).map((f) => f.default), ...scope.map((s) => files[`./en/${s}.json`]?.default ?? {})));
+    cache.set(id, (s) => (s.startsWith(origin) && s.endsWith('/') && !s.startsWith(`${origin}en/`) ? `${origin}en/${s.slice(origin.length)}` : tr(s)));
+  }
+  return cache.get(id)!;
+}
 /** 1.980.000 € → €1,980,000 · 14,50 € → €14.50. La cifra es la misma; cambia cómo se escribe. */
 const amounts = (s: string) => s.replace(/(\d+)(?:,(\d+))?\sM€/g, (_, a, b) => `€${a}${b ? `.${b}` : ''}M`).replace(/(\d{1,3}(?:\.\d{3})+|\d+)(,\d{1,2})?\s€/g, (_, n: string, d = '') => `€${n.replace(/\./g, ',')}${d.replace(',', '.')}`);
 /** Enlaces internos a páginas: pasan a su versión inglesa. Los recursos (_astro, imágenes) no cambian. */
@@ -33,7 +35,7 @@ export function alternates(pathname: string) {
 export function toEnglish(html: string): string {
   const scope = /data-i18n="([^"]*)"/.exec(html)?.[1]?.split(' ') ?? [];
   const words = Object.assign({}, ...['comun', ...scope].map((s) => client[`./client/${s}.json`]?.default ?? {}));
-  return transform(html, { text, href, amounts })
+  return transform(html, { text: textFor(scope), href, amounts })
     .replace('<html lang="es"', '<html lang="en"')
     .replace('content="es_ES"', 'content="en_GB"')
     .replace('</head>', () => `<script type="application/json" id="i18n">${JSON.stringify(words).replace(/</g, '\\u003c')}</script></head>`);

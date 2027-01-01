@@ -1,16 +1,19 @@
 ---
-import { comparison, levels } from '@/config/levels';
-import { featuredSector, demoPath } from '@/config/sectors';
+/** Tabla comparativa de un sector. */
+import { levels } from '@/config/levels';
+import { catalog } from '@/config/catalog';
+import { demoPath } from '@/config/sectors';
 import { url } from '@/lib/url';
+interface Props { sector: string; title?: string } const { sector, title = 'Qué cambia de un nivel a otro' } = Astro.props; const id = `cmp-${sector}`;
 ---
 <div data-compare-table>
   <div class="cmpr-head">
-    <h2 id="cmp-t">Qué cambia de un nivel a otro</h2>
+    <h2 id={id}>{title}</h2>
     <label class="toggle"><input type="checkbox" role="switch" data-only-diff />Ver solo las diferencias</label>
   </div>
-  <table class="tbl" role="table" aria-labelledby="cmp-t">
-    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Característica</th>{levels.map((l) => <th role="columnheader" scope="col" class={`w-${l.id}`}><a href={url(demoPath(featuredSector.id, l.id))}>{l.name}</a></th>)}</tr></thead>
-    {comparison.map((g) => (
+  <table class="tbl" role="table" aria-labelledby={id}>
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Característica</th>{levels.map((l) => <th role="columnheader" scope="col" class={`w-${l.id}`}><a href={url(demoPath(sector, l.id))}>{l.name}</a></th>)}</tr></thead>
+    {catalog[sector]!.comparison.map((g) => (
       <tbody role="rowgroup" class:list={{ shared: g.shared }}>
         <tr class="group" role="row"><th role="rowheader" scope="rowgroup" colspan="4">{g.title}{g.note && <span>{g.note}</span>}</th></tr>
         {g.rows.map((r) => (

@@ -20,7 +20,7 @@ const { title, description, active } = Astro.props; const root = url('/tiendas/p
 </DemoLayout>
 <script>
   import { cart, catalog, compare } from '@/scripts/tiendas/premium'; import { mountLines, paintTotals } from '@/scripts/tiendas/view'; import { t, money } from '@/scripts/i18n';
-  const d = document.querySelector<HTMLDialogElement>('[data-drawer]')!; const q = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!; const goes = JSON.parse(document.getElementById('combina')?.textContent ?? '{}') as Record<string, string[]>; let tip = '';
+  const d = document.querySelector<HTMLDialogElement>('[data-drawer]')!; const q = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!; let tip = '';
   mountLines(q('[data-lines]'), cart, catalog);
   cart.watch(() => {
     const x = cart.totals(); const n = cart.lines.length; document.querySelector('[data-units]')!.textContent = String(x.units); paintTotals(d, x); q('[data-none]').hidden = n > 0; q('[data-foot]').hidden = !n; q<HTMLProgressElement>('progress').value = Math.min(30000, x.subtotal); q('progress').hidden = !n; q('[data-free]').hidden = !n; q('[data-free]').textContent = x.subtotal >= 30000 ? t('El envío te sale gratis.') : t('Te faltan {m} para el envío gratis.', { m: money(30000 - x.subtotal) });

@@ -1,1 +1,13 @@
-{}
+{
+ "Guardada en tus favoritas": "Saved to your favourites",
+ "Quitada de tus favoritas": "Removed from your favourites",
+ "Modo presentación. Para salir, toca el punto de la esquina o pulsa Escape.": "Presentation mode. To leave, tap the dot in the corner or press Escape.",
+ "Has salido de la presentación": "You have left the presentation",
+ "Enlace copiado": "Link copied",
+ "Copia este enlace: {l}": "Copy this link: {l}",
+ "Completa este campo.": "Fill in this field.",
+ "Escribe un correo con este formato: nombre@dominio.com": "Enter an email in this format: name@domain.com",
+ "Cuéntanos un poco más.": "Tell us a little more.",
+ "Revisa este campo.": "Check this field.",
+ "El formulario funciona. Es una demostración, así que tus datos no han salido de este navegador.": "The form works. This is a demo, so your details have not left this browser."
+}

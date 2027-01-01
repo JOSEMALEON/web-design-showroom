@@ -1,11 +1,10 @@
 ---
 import Layout from '@/layouts/ShowroomLayout.astro';
 import { site } from '@/config/site';
-import { levels } from '@/config/levels';
-import { featuredSector, demoPath } from '@/config/sectors';
+import { sectors } from '@/config/sectors';
 import { url } from '@/lib/url';
 ---
 <Layout title={`Página no encontrada | ${site.brand.name} — ${site.brand.fullName}`} description="Esta dirección no existe en el showroom." noindex>
   <div class="wrap sec plain"><h1>Esta página no existe</h1><p class="lead">Puede que el enlace esté incompleto. Desde aquí llegas a todo lo demás:</p>
-    <p style="display:flex;flex-wrap:wrap;gap:.75rem"><a class="btn" href={url('/')}>Volver al catálogo</a>{levels.map((l) => <a class="btn line" href={url(demoPath(featuredSector.id, l.id))}>{l.name}</a>)}</p></div>
+    <p style="display:flex;flex-wrap:wrap;gap:.75rem"><a class="btn" href={url('/')}>Volver al catálogo</a>{sectors.map((s) => <a class="btn line" href={`${url('/')}#${s.id}`}>{s.name}</a>)}</p></div>
 </Layout>

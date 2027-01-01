@@ -1,0 +1,15 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '@/layouts/ShowroomLayout.astro'; import FavButton from '@/components/showroom/FavButton.astro'; import { sectors, demoPath } from '@/config/sectors'; import { levels } from '@/config/levels'; import { shot } from '@/lib/previews'; import { url } from '@/lib/url'; import { site } from '@/config/site';
+---
+<Layout noindex title={`Mis favoritas | ${site.brand.name} — ${site.brand.fullName}`} description="Las demostraciones que has guardado en este navegador.">
+  <section class="sec wrap favp" data-favp><h1>Mis favoritas</h1><div data-empty><p class="lead">Todavía no has guardado ninguna. Toca el corazón de una demostración y aparecerá aquí.</p><p><a class="btn big" href={`${url('/')}#sectores`}>Ver las demostraciones</a></p></div>
+    <p class="adv-go" data-acts hidden><a class="btn" href={url('/comparar/')} data-cmp hidden>Comparar estas dos</a><button type="button" class="link" data-clear>Quitar todas</button><span role="status" data-note></span></p>
+    <ul role="list">{sectors.map((s) => levels.map((l) => <li data-id={`${s.id}/${l.id}`} hidden><a href={url(demoPath(s.id, l.id))}><Picture src={shot(s.id, l.id, 'escritorio')} formats={['avif']} fallbackFormat="webp" quality={60} widths={[480, 900]} sizes="(max-width: 44rem) 92vw, 30vw" alt="" /><strong><span translate="no">{s.company}</span>, {l.name}</strong><span>{s.name}</span></a><FavButton id={`${s.id}/${l.id}`} name={`${s.company} ${l.name}`} /></li>))}</ul></section>
+</Layout>
+<script>
+  import { favs } from '@/scripts/showroom/favs'; import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-favp]')!; const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!; const cmp = q<HTMLAnchorElement>('[data-cmp]'); const base = cmp.href;
+  favs.watch((ids) => { const n = [...r.querySelectorAll<HTMLElement>('li')].filter((l) => !(l.hidden = !ids.includes(l.dataset.id!))).map((l) => l.dataset.id!.split('/')); q('[data-empty]').hidden = n.length > 0; q('[data-acts]').hidden = !n.length; const two = n.length === 2 && n[0]![0] === n[1]![0]; cmp.hidden = !two; if (two) cmp.href = `${base}?sector=${n[0]![0]}&a=${n[0]![1]}&b=${n[1]![1]}`; q('[data-note]').textContent = n.length > 1 && !two ? t('Para comparar, deja guardados dos niveles del mismo sector.') : ''; });
+  q('[data-clear]').addEventListener('click', () => { favs.clear(); q('[data-empty] a').focus(); });
+</script>

@@ -1,24 +1,28 @@
 ---
 import { site, formTarget } from '@/config/site';
 import { levels } from '@/config/levels';
+import { sectors } from '@/config/sectors';
+import { features } from '@/config/advisor';
 import { url } from '@/lib/url';
 const target = formTarget();
 /** Sin servicio de formularios, la solicitud sale por los canales de contacto configurados. */
 const { email, whatsapp } = site.contact;
 const direct = !target && !!(email || whatsapp);
-const kinds = ['Web nueva', 'Renovar mi web actual', 'Tienda online', 'Página para una campaña', 'Todavía no lo sé'];
-const needs = ['Logotipo e identidad', 'Textos', 'Fotografía', 'Reservas o citas', 'Varios idiomas', 'Blog', 'Mantenimiento'];
+const kinds = ['Web nueva', 'Renovar mi web actual', 'Tienda online', 'Página para una campaña', 'Aplicación web', 'Todavía no lo sé'];
 ---
-<form data-quote data-target={target ?? ''} data-provider={site.forms.provider} data-key={site.forms.accessKey} data-email={email} data-whatsapp={whatsapp}>
-  <div data-field><label for="q-nombre">Nombre</label><input id="q-nombre" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div>
-  <div data-field><label for="q-empresa">Empresa</label><input id="q-empresa" name="empresa" autocomplete="organization" /></div>
-  <div data-field><label for="q-sector">Sector</label><input id="q-sector" name="sector" placeholder="Por ejemplo, restauración" /></div>
-  <div data-field><label for="q-correo">Correo electrónico{direct && ' (opcional)'}</label><input id="q-correo" name="correo" type="email" autocomplete="email" required={!direct} data-required="Escribe tu correo para poder responderte." /></div>
-  <div data-field><label for="q-nivel">Nivel que te interesa</label><select id="q-nivel" name="nivel"><option>Aún no lo sé</option>{levels.map((l) => <option>{l.name}</option>)}</select></div>
-  <div data-field><label for="q-tipo">Tipo de proyecto</label><select id="q-tipo" name="tipo">{kinds.map((k) => <option>{k}</option>)}</select></div>
-  <fieldset class="full"><legend>¿Necesitas algo más?</legend><div class="chips">{needs.map((n, i) => <label><input type="checkbox" id={`q-n${i}`} name="necesidades" value={n} />{n}</label>)}</div></fieldset>
-  <div class="full" data-field><label for="q-mensaje">Cuéntanos tu proyecto</label><textarea id="q-mensaje" name="mensaje" maxlength="1500" required data-required="Escribe un par de frases sobre tu proyecto."></textarea></div>
-  <div class="trap" aria-hidden="true"><label for="q-web">No rellenar</label><input id="q-web" name="botcheck" tabindex="-1" autocomplete="off" /></div>
+<form data-quote data-target={target ?? ''} data-provider={site.forms.provider} data-key={site.forms.accessKey}>
+  <p class="full from" data-from hidden><span>Partimos de <strong data-from-text></strong></span><button type="button" data-from-x>Quitar</button></p>
+  <div data-field class="full"><label for="q-nombre">Nombre (obligatorio)</label><input id="q-nombre" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div>
+  <div class="full" data-field><label for="q-mensaje">Qué necesitas (obligatorio)</label><textarea id="q-mensaje" name="mensaje" maxlength="1500" required data-required="Escribe un par de frases sobre tu proyecto."></textarea></div>
+  <details class="full more" data-more open={!direct}><summary>Añadir más detalles (opcional)</summary><div>
+    <div data-field><label for="q-empresa">Empresa</label><input id="q-empresa" name="empresa" autocomplete="organization" /></div>
+    <div data-field><label for="q-correo">{direct ? 'Correo electrónico' : 'Correo electrónico (obligatorio)'}</label><input id="q-correo" name="correo" type="email" autocomplete="email" required={!direct} data-required="Escribe tu correo para poder responderte." /></div>
+    <div data-field><label for="q-sector">Sector</label><select id="q-sector" name="sector"><option value="">Otro o no lo sé</option>{sectors.map((x) => <option value={x.name} data-id={x.id}>{x.name}</option>)}</select></div>
+    <div data-field><label for="q-nivel">Nivel que te interesa</label><select id="q-nivel" name="nivel"><option value="">Aún no lo sé</option>{levels.map((l) => <option value={l.name} data-id={l.id}>{l.name}</option>)}</select></div>
+    <div data-field><label for="q-tipo">Tipo de proyecto</label><select id="q-tipo" name="tipo">{kinds.map((k) => <option value={k}>{k}</option>)}</select></div>
+    <div data-field><label for="q-web">Web actual</label><input id="q-web" name="web" inputmode="url" placeholder="www.tunegocio.com" autocomplete="url" /></div>
+    <fieldset class="full"><legend>¿Necesitas algo más?</legend><div class="chips">{features.map((n, i) => <label><input type="checkbox" id={`q-n${i}`} name="necesidades" value={n.name} data-id={n.id} />{n.name}</label>)}</div></fieldset></div></details>
+  <div class="trap" aria-hidden="true"><label for="q-bot">No rellenar</label><input id="q-bot" name="botcheck" tabindex="-1" autocomplete="off" /></div>
   {target
     ? <p class="full">Usaremos tus datos solo para responderte. <a href={url('/privacidad/')}>Más sobre privacidad</a>.</p>
     : direct
@@ -34,72 +38,51 @@ const needs = ['Logotipo e identidad', 'Textos', 'Fotografía', 'Reservas o cita
 </form>
 <script>
   import { firstInvalid, wireValidation } from '@/scripts/demo-form';
-  const form = document.querySelector<HTMLFormElement>('[data-quote]')!;
-  const out = form.querySelector<HTMLElement>('[data-quote-result]')!;
-  const button = form.querySelector<HTMLButtonElement>('[type=submit]')!;
-  const { target, provider, key, email, whatsapp } = form.dataset;
+  import { t } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  import { channels, openChannel, copyText, type Channel } from '@/scripts/showroom/channels';
+  import { getProject } from '@/scripts/showroom/project';
+  const form = document.querySelector<HTMLFormElement>('[data-quote]')!; const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const out = q('[data-quote-result]'), button = q<HTMLButtonElement>('[type=submit]'); const { target, provider, key } = form.dataset;
   wireValidation(form);
 
-  // Los botones «Pedir presupuesto» de cada nivel dejan el nivel ya elegido.
-  const pick = (name?: string | null) => { const s = form.querySelector<HTMLSelectElement>('[name=nivel]')!; const o = [...s.options].find((x) => x.value.toLowerCase() === name?.toLowerCase()); if (o) s.value = o.value; };
-  document.querySelectorAll<HTMLElement>('[data-pick-level]').forEach((a) => a.addEventListener('click', () => pick(a.dataset.pickLevel)));
-  pick(new URLSearchParams(location.search).get('nivel'));
-
-  const channels = {
-    whatsapp: { label: 'WhatsApp', on: whatsapp, href: (s: string) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, quiero pedir presupuesto para una web.\n\n${s}`)}` },
-    correo: { label: 'tu correo', on: email, href: (s: string) => `mailto:${email}?subject=${encodeURIComponent('Solicitud de presupuesto web')}&body=${encodeURIComponent(s.replace(/\n/g, '\r\n'))}` },
+  // Contexto: la demostración de origen, el recomendador o el configurador dejan rellenos el sector, el nivel y las funciones.
+  const pick = (name: string, id: string) => { const s = q<HTMLSelectElement>(`[name=${name}]`); const o = [...s.options].find((x) => x.dataset.id === id); s.value = o ? o.value : ''; return o?.textContent ?? ''; };
+  const from = (sector: string, level: string, feats: string[] = []) => {
+    const txt = [pick('sector', sector), pick('nivel', level)].filter(Boolean).join(', '); form.querySelectorAll<HTMLInputElement>('[name=necesidades]').forEach((c) => (c.checked = feats.includes(c.dataset.id!)));
+    const n = feats.length; q('[data-from]').hidden = !txt && !n; q('[data-from-text]').textContent = [txt, n ? (n === 1 ? t('1 función elegida') : t('{n} funciones elegidas', { n })) : ''].filter(Boolean).join(t(' y '));
   };
+  q('[data-from-x]').addEventListener('click', () => { from('', ''); q('#q-nombre').focus(); });
+  const p = new URLSearchParams(location.search); const saved = getProject(); const same = { web: 0, tienda: 2, campana: 3, app: 4, nose: 5 } as Record<string, number>;
+  if (p.has('proyecto')) { from(saved.sector, saved.level, saved.features); const k = saved.nuevo === 'no' ? 1 : same[saved.kind]; if (k !== undefined) q<HTMLSelectElement>('[name=tipo]').selectedIndex = k; } else if (p.has('sector') || p.has('nivel')) from(p.get('sector') ?? '', p.get('nivel') ?? '');
+  const serv = p.get('servicio'); if (serv) { const c = form.querySelector<HTMLInputElement>(`[name=necesidades][data-id="${CSS.escape(serv)}"]`); if (c) from('', '', [serv]); }
+  document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLElement>('[data-pick]'); if (!a || e.defaultPrevented) return; e.preventDefault(); const [s, l] = a.dataset.pick!.split('/'); from(s!, l!); history.pushState(null, '', '#presupuesto'); document.getElementById('presupuesto')!.scrollIntoView(); q('#q-nombre').focus({ preventScroll: true }); });
 
   const show = (title: string, text: string, summary?: string) => {
-    const h = document.createElement('h3'), p = document.createElement('p');
-    h.textContent = title; p.textContent = text;
-    out.replaceChildren(h, p);
+    const h = document.createElement('h3'), d = document.createElement('p'); h.textContent = title; d.textContent = text; out.replaceChildren(h, d);
     if (summary) {
-      const pre = document.createElement('pre'); pre.textContent = summary;
-      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn'; copy.textContent = 'Copiar solicitud';
-      copy.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(summary); copy.textContent = 'Solicitud copiada'; }
-        catch { getSelection()?.selectAllChildren(pre); copy.textContent = 'Texto seleccionado: usa Copiar'; }
-      });
-      out.append(pre);
-      const row = document.createElement('div'); row.className = 'send'; row.append(copy);
-      for (const c of Object.values(channels)) if (c.on) {
-        const a = document.createElement('a'); a.className = 'btn'; a.textContent = `Abrir ${c.label}`; a.href = c.href(summary);
-        if (a.protocol === 'https:') { a.target = '_blank'; a.rel = 'noopener'; }
-        row.append(a);
-      }
-      out.append(row);
+      const pre = document.createElement('pre'); pre.textContent = summary; const row = document.createElement('div'); row.className = 'send';
+      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn'; copy.textContent = t('Copiar solicitud'); copy.addEventListener('click', () => copyText(summary, copy, pre)); row.append(copy);
+      for (const c of Object.values(channels)) if (c.on) { const a = document.createElement('a'); a.className = 'btn'; a.textContent = t('Abrir {c}', { c: c.label }); a.href = c.href(summary); if (a.protocol === 'https:') { a.target = '_blank'; a.rel = 'noopener'; } row.append(a); }
+      out.append(pre, row);
     }
     out.hidden = false; out.focus();
   };
 
   form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const bad = firstInvalid(form);
-    if (bad) { bad.focus(); return; }
-    const d = new FormData(form);
-    if (d.get('botcheck')) return;
-    const labels: Record<string, string> = { nombre: 'Nombre', empresa: 'Empresa', sector: 'Sector', correo: 'Correo', nivel: 'Nivel de interés', tipo: 'Tipo de proyecto', necesidades: 'Necesidades', mensaje: 'Mensaje' };
-    const values = Object.fromEntries(Object.keys(labels).map((k) => [k, d.getAll(k).join(', ')]));
+    e.preventDefault(); const bad = firstInvalid(form); if (bad) { const d = bad.closest('details'); if (d) d.open = true; bad.focus(); return; }
+    const d = new FormData(form); if (d.get('botcheck')) return;
+    const labels: Record<string, string> = { nombre: t('Nombre'), empresa: t('Empresa'), correo: t('Correo'), sector: t('Sector'), nivel: t('Nivel de interés'), tipo: t('Tipo de proyecto'), web: t('Web actual'), necesidades: t('Funciones'), mensaje: t('Mensaje') };
+    const values = Object.fromEntries(Object.keys(labels).map((k) => [k, d.getAll(k).join(', ')])); if (!q<HTMLDetailsElement>('[data-more]').open && !values.sector && !values.nivel) delete values.tipo;
     const summary = Object.entries(labels).filter(([k]) => values[k]).map(([k, l]) => `${l}: ${values[k]}`).join('\n');
-    const channel = channels[(e.submitter as HTMLButtonElement | null)?.value as keyof typeof channels];
-    if (!target && channel?.on) {
-      show(`Termina el envío en ${channel.label}`, `Tu solicitud aún no se ha enviado: revísala en ${channel.label} y pulsa Enviar. Si no se ha abierto, usa estos botones.`, summary);
-      const href = channel.href(summary);
-      if (channel === channels.whatsapp) window.open(href, '_blank', 'noopener'); else location.href = href;
-      return;
-    }
-    if (!target) { show('Tu solicitud está lista', 'No se ha enviado a nadie. Cópiala y háznosla llegar por el canal que prefieras.', summary); return; }
-    const label = button.textContent;
-    button.disabled = true; button.textContent = 'Enviando…';
+    const id = (e.submitter as HTMLButtonElement | null)?.value as Channel; const channel = channels[id];
+    if (!target && channel?.on) { track('quote_open', { channel: id }); show(t('Termina el envío en {c}', { c: channel.label }), t('Tu solicitud aún no se ha enviado: revísala en {c} y pulsa Enviar. Si no se ha abierto, usa estos botones.', { c: channel.label }), summary); openChannel(id, summary); return; }
+    if (!target) { show(t('Tu solicitud está lista'), t('No se ha enviado a nadie. Cópiala y háznosla llegar por el canal que prefieras.'), summary); return; }
+    const label = button.textContent; button.disabled = true; button.textContent = t('Enviando…');
     try {
       const payload = provider === 'web3forms' ? { access_key: key, subject: 'Solicitud de presupuesto', email: values.correo, name: values.nombre, ...values } : { email: values.correo, ...values };
-      const r = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
-      if (!r.ok) throw new Error(String(r.status));
-      form.reset();
-      show('Solicitud enviada', 'La hemos recibido. Te responderemos al correo que nos has dejado.');
-    } catch {
-      show('No se ha podido enviar', 'El servicio de formularios no responde. Tus datos siguen aquí: inténtalo de nuevo o copia la solicitud.', summary);
-    } finally { button.disabled = false; button.textContent = label; }
+      const r = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) }); if (!r.ok) throw new Error(String(r.status));
+      form.reset(); show(t('Solicitud enviada'), t('La hemos recibido. Te responderemos al correo que nos has dejado.'));
+    } catch { show(t('No se ha podido enviar'), t('El servicio de formularios no responde. Tus datos siguen aquí: inténtalo de nuevo o copia la solicitud.'), summary); }
+    finally { button.disabled = false; button.textContent = label; }
   });
 </script>

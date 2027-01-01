@@ -1,6 +1,5 @@
 ---
 /** Compra simulada por pasos. No pide tarjeta ni contraseña y no guarda ni envía ningún dato. */
-import { url } from '@/lib/url';
 interface Props { root: string; personal?: boolean } const { root, personal } = Astro.props;
 ---
 <section class="pay" data-pay><div><h1>Pedido de prueba</h1><p class="note">Nada de lo que escribas sale de este navegador. Puedes usar datos inventados.</p><ol class="steps" role="list" aria-label="Pasos"><li>Entrega</li><li>Envío</li><li>Revisar</li></ol>

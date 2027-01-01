@@ -22,11 +22,11 @@ const spots: [string, number, number][] = [['Costa Norte', 31, 9], ['Puerto Viej
   import { t, money } from '@/scripts/i18n';
   import { matches, readQuery, type HomeData } from '@/scripts/inmobiliarias/search';
   const root = document.querySelector<HTMLElement>('[data-explore]')!; const form = root.querySelector<HTMLFormElement>('[data-form]')!; const data = JSON.parse(document.getElementById('casas')!.textContent!) as HomeData[]; const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const map = q('[data-map]'), world = q('[data-world]'); let z = 1, x = 0, y = 0, sel = '';
+  const map = q('[data-map]'), world = q('[data-world]'); let z = 1, x = 0, y = 0;
   const place = () => { const w = map.clientWidth, h = map.clientHeight; x = Math.min(0, Math.max(w - w * z, x)); y = Math.min(0, Math.max(h - h * z, y)); world.style.transform = `translate(${x}px,${y}px) scale(${z})`; world.style.setProperty('--iz', String(1 / z)); q<HTMLButtonElement>('[data-zoom="1"]').disabled = z >= 3; q<HTMLButtonElement>('[data-zoom="-1"]').disabled = z <= 1; };
   const zoom = (to: number, cx = map.clientWidth / 2, cy = map.clientHeight / 2) => { to = Math.min(3, Math.max(1, to)); x = cx - ((cx - x) / z) * to; y = cy - ((cy - y) / z) * to; z = to; place(); };
   const pick = (id: string, scroll = true) => {
-    sel = id; root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pin === id))); root.querySelectorAll<HTMLElement>('[data-results] > li').forEach((l) => l.classList.toggle('on', l.dataset.id === id));
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pin === id))); root.querySelectorAll<HTMLElement>('[data-results] > li').forEach((l) => l.classList.toggle('on', l.dataset.id === id));
     if (scroll) { const li = q(`[data-id="${id}"]`); const ul = li.parentElement!; if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: li.offsetLeft - ul.offsetLeft - 16, behavior: 'smooth' }); else ul.scrollTo({ top: li.offsetTop - ul.offsetTop - 8, behavior: 'smooth' }); }
   };
   const apply = () => {

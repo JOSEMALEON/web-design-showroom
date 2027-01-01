@@ -1,0 +1,12 @@
+---
+/** Marca personal. Solo muestra lo que está escrito en site.founder. */
+import { site } from '@/config/site'; import { url } from '@/lib/url';
+const f = site.founder; const wa = site.contact.whatsapp;
+---
+{f.name && <section class="sec founder" id="quien" aria-labelledby="fou-t"><div class="wrap">
+  {f.photo && <img src={url(f.photo)} alt={`Retrato de ${f.name}`} loading="lazy" width="640" height="800" />}
+  <div><h2 id="fou-t">{f.name}</h2><p class="role">{f.role}</p></div>
+  <div><p class="lead">Un estudio pequeño tiene una ventaja: hablas siempre con la persona responsable de tu proyecto, desde la primera idea hasta después de publicar.</p>
+    {f.experience && <p>{f.experience}</p>}{f.technologies.length > 0 && <p>{f.technologies.join(', ')}</p>}
+    <p class="links">{wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener">Escribir por WhatsApp</a>}{site.contact.email && <a href={`mailto:${site.contact.email}`}>Escribir un correo</a>}{f.portfolio && <a href={f.portfolio} rel="noopener">Portfolio</a>}{f.linkedin && <a href={f.linkedin} rel="noopener">LinkedIn</a>}</p></div>
+</div></section>}

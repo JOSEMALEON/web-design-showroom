@@ -24,10 +24,10 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 const og = new URL(url(ogImage), Astro.site).href;
 
 /** Se ejecuta antes de pintar: activa los estilos que dependen de JavaScript. */
-const boot = `document.documentElement.classList.add('js')`;
+const boot = `document.documentElement.classList.add('js');if(self!==top)document.documentElement.classList.add('sr-embed')`;
 const hash = createHash('sha256').update(boot).digest('base64');
 const target = formTarget();
-const connect = ["'self'", target ? new URL(target).origin : ''].filter(Boolean).join(' ');
+const connect = ["'self'", target ? new URL(target).origin : '', site.analytics.provider !== 'none' && site.analytics.endpoint ? new URL(site.analytics.endpoint).origin : ''].filter(Boolean).join(' ');
 const csp = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connect}; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`;
 ---
 <meta charset="utf-8" />

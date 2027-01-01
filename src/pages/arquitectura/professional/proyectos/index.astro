@@ -16,6 +16,7 @@ import { projects, categories } from '@/data/arquitectura/projects';
   </div></section>
 </Layout>
 <script>
+  import { t } from '@/scripts/i18n';
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const list = document.querySelector<HTMLElement>('[data-list]')!;
   const cards = [...list.querySelectorAll<HTMLElement>('[data-category]')];
@@ -27,7 +28,7 @@ import { projects, categories } from '@/data/arquitectura/projects';
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === valid)));
     const visible = cards.filter((c) => valid === 'todos' || c.dataset.category === valid);
     list.replaceChildren(...visible);
-    count.textContent = visible.length === 1 ? '1 proyecto' : `${visible.length} proyectos`;
+    count.textContent = visible.length === 1 ? t('1 proyecto') : t('{n} proyectos', { n: visible.length });
   };
   const select = (id: string) => {
     const u = new URL(location.href);
