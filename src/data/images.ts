@@ -1,7 +1,32 @@
 /** Catálogo de fotografías de los sectores nuevos. Procedencia y licencia: docs/RECURSOS.md */
 import type { ImageMetadata } from 'astro';
-const files = import.meta.glob<{ default: ImageMetadata }>(['/src/assets/restaurantes/*.webp', '/src/assets/inmobiliarias/*.webp', '/src/assets/tiendas/*.webp'], { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>(['/src/assets/restaurantes/*.webp', '/src/assets/inmobiliarias/*.webp', '/src/assets/tiendas/*.webp', '/src/assets/portfolio/*.webp', '/src/assets/marca-personal/*.webp'], { eager: true });
 const alts = {
+  'portfolio/daniel': 'Retrato de Daniel Vega sentado, con camisa verde petróleo, ante un fondo del mismo color',
+  'portfolio/marea': 'Puerto pequeño con la marea baja al amanecer y los barcos apoyados en la arena',
+  'portfolio/anden': 'Andén de una estación regional al anochecer con un tren acercándose',
+  'portfolio/telar': 'Telar de madera con un tejido de rombos en rojo, ocre y crudo',
+  'portfolio/compas': 'Manos tocando cajas de madera en un aula de música, junto a una tableta',
+  'portfolio/faro': 'Faro encendido sobre un cabo rocoso, con el haz de luz cruzando la niebla',
+  'portfolio/umbral': 'Casco antiguo visto desde el aire, con una rampa soleada entre escaleras y plazas',
+  'portfolio/marea-pantalla': 'Marea en la pantalla de un ordenador',
+  'portfolio/marea-movil': 'Marea en un teléfono',
+  'portfolio/anden-pantalla': 'Andén en la pantalla de un ordenador',
+  'portfolio/anden-movil': 'Andén en un teléfono',
+  'portfolio/telar-pantalla': 'Telar en la pantalla de un ordenador',
+  'portfolio/telar-movil': 'Telar en un teléfono',
+  'portfolio/compas-pantalla': 'Compás en la pantalla de un ordenador',
+  'portfolio/compas-movil': 'Compás en un teléfono',
+  'portfolio/faro-pantalla': 'Faro en la pantalla de un ordenador',
+  'portfolio/faro-movil': 'Faro en un teléfono',
+  'portfolio/umbral-pantalla': 'Umbral en la pantalla de un ordenador',
+  'portfolio/umbral-movil': 'Umbral en un teléfono',
+  'marca-personal/elena': 'Retrato de Elena Martín con americana de color camel, apoyada en una pared de yeso con luz de ventana',
+  'marca-personal/manos': 'Manos de Elena corrigiendo a lápiz una página impresa',
+  'marca-personal/charla': 'Elena, de espaldas, conversando con un cliente en una mesa redonda junto a una ventana',
+  'marca-personal/caso1': 'Cirujana de pelo gris junto a un ventanal de hospital',
+  'marca-personal/caso2': 'Ingeniero en su taller de madera, sentado ante una libreta con dibujos',
+  'marca-personal/caso3': 'Abogada sentada en la escalera de una biblioteca con un libro cerrado',
   'restaurantes/brasas': 'Un rodaballo en su besuguera sobre las brasas encendidas, junto a ramas de olivo',
   'restaurantes/sala': 'Comedor con azulejo verde, mesas de nogal y un olivo centenario bajo un lucernario',
   'restaurantes/terraza': 'Terraza de piedra al anochecer, con una mesa larga y velas bajo los olivos',
