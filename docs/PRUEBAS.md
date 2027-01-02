@@ -1,6 +1,6 @@
 # Pruebas
 
-Resultados del 2 de enero de 2027, rama `feature/personal-portfolio-and-brand-landing`. Todo se ejecutó sobre la compilación local; aún no está publicada.
+Resultados del 2 de enero de 2027, con las catorce demostraciones. Todo se ejecutó sobre la compilación local. Tras publicar se repitió `portfolio-y-marca.spec.ts` sobre la web pública: 65 superadas, 16 omitidas por repetidas.
 
 | Prueba | Resultado |
 | --- | --- |
