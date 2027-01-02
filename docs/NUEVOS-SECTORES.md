@@ -13,4 +13,4 @@ El botón flotante, el simulador, el comparador, los favoritos, el SEO y la publ
 9. **Capturas.** `npm run previews -- <sector>` genera las imágenes del catálogo y las de compartir.
 10. **Pruebas.** Añade las páginas principales a `tests/rutas.ts` y los recorridos a `tests/demos.spec.ts`.
 
-Para añadir un **nivel nuevo**, empieza por `src/config/levels.ts`. El tipo de datos obliga a completarlo en el catálogo de cada sector; las reglas del recomendador se ajustan en `src/scripts/showroom/recommend.ts`.
+Para añadir un **nivel nuevo**, empieza por `src/config/levels.ts`. El tipo de datos obliga a completarlo en el catálogo de cada sector; las reglas del recomendador se ajustan en `src/lib/recommend.ts`.

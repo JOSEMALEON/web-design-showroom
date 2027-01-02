@@ -12,7 +12,7 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 | `/comparar/` | Dos niveles del mismo sector, abiertos a la vez |
 | `/simulador/` | Una demostración en móvil, tablet u ordenador |
 | `/favoritos/`, `/servicios/`, `/privacidad/` | Lista guardada, servicios y privacidad |
-| `/<sector>/<nivel>/` | Doce demostraciones: `arquitectura`, `restaurantes`, `inmobiliarias` y `tiendas`, en `essential`, `professional` y `premium` |
+| `/<sector>/<nivel>/` | Portadas de `arquitectura`, `restaurantes`, `inmobiliarias` y `tiendas`, en `essential`, `professional` y `premium` |
 | `/portfolio/essential/` | Portfolio de Daniel Vega en una página |
 | `/portfolio/professional/`, `…/proyectos/`, `…/proyectos/<proyecto>/`, `…/trayectoria/`, `…/contacto/` | Portfolio con casos de estudio |
 | `/portfolio/premium/`, `…/proyectos/<proyecto>/`, `…/cv/` | Portfolio con seis proyectos interactivos, currículum y buscador |
@@ -30,6 +30,9 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 | Servicios | `src/config/services.ts` |
 | Lista de sectores | `src/config/sectors.ts` |
 | Contenido de una empresa ficticia | `src/data/<sector>/` |
+| Diagnóstico y recomendación de Elena Premium | `src/data/marca-personal/elena.ts` |
+| Frases hechas que marca el corrector | `src/scripts/marca-personal/pencil.ts` |
+| Órdenes del buscador de Daniel Premium | `src/demos/portfolio/premium/Search.astro` |
 | Diseño de una demostración | `src/demos/<sector>/<nivel>/` |
 
 ## Herramientas

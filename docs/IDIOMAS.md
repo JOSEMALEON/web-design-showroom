@@ -23,7 +23,7 @@ Si falta una traducción, la página inglesa muestra el texto en español: no se
 - Los párrafos pueden traducirse frase a frase, y los títulos con `|`, por partes.
 - Si una palabra cambia según el sector, manda el diccionario del sector.
 
-En JavaScript, los textos pasan por `t('…')`; los importes, por `money()`, y las fechas, por `longDate()`.
+En JavaScript, los textos pasan por `t('…')`, con la frase escrita dentro: si llega en una variable, la prueba no la ve y en inglés saldría en español. Los importes pasan por `money()` y las fechas, por `longDate()`.
 
 ## Importes, fechas y enlaces
 

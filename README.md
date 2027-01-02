@@ -58,7 +58,7 @@ La política de seguridad de la página permite automáticamente solo el dominio
 
 - **Astro**: genera HTML estático, encaja con GitHub Pages y no envía JavaScript salvo donde hay interacción.
 - **TypeScript** sin frameworks de interfaz. La maqueta 3D es WebGL 2 propio (sin Three.js) y se dibuja en un *worker*.
-- **Tipografías** Archivo, Albert Sans, Young Serif, Imbue, Mulish, Yeseva One, Hanken Grotesk, Marcellus y Familjen Grotesk, alojadas en el propio sitio con licencia SIL OFL.
+- **Tipografías** Archivo, Albert Sans, Young Serif, Imbue, Mulish, Yeseva One, Hanken Grotesk, Marcellus, Familjen Grotesk, Anybody, Instrument Sans, Ysabeau y Newsreader, alojadas en el propio sitio con licencia SIL OFL.
 - **Playwright, axe y Lighthouse** para las pruebas.
 
 ## Estructura
@@ -78,7 +78,7 @@ tests/          pruebas funcionales y de accesibilidad
 docs/           guías y procedencia de recursos
 ```
 
-Documentación: [cómo está construida](docs/ARQUITECTURA.md), [diseño](DESIGN.md), [marca](docs/MARCA.md), [idiomas](docs/IDIOMAS.md), [analítica](docs/ANALITICA.md), [nuevos sectores](docs/NUEVOS-SECTORES.md), [recursos y licencias](docs/RECURSOS.md), [pruebas](docs/PRUEBAS.md) y [estado del proyecto](docs/FASE-2.md).
+Documentación: [cómo está construida](docs/ARQUITECTURA.md), [diseño](DESIGN.md), [marca](docs/MARCA.md), [idiomas](docs/IDIOMAS.md), [analítica](docs/ANALITICA.md), [nuevos sectores](docs/NUEVOS-SECTORES.md), [recursos y licencias](docs/RECURSOS.md), [pruebas](docs/PRUEBAS.md) y [estado del proyecto](docs/ESTADO.md).
 
 ## Desarrollo
 
@@ -92,7 +92,7 @@ npm run test:links  # enlaces, anclas y recursos
 npm run test:i18n   # textos sin traducir
 npm run lighthouse  # auditoría (requiere Chrome)
 npm run brand       # regenera las variantes del logotipo en public/brand
-npm run previews    # regenera las capturas del catálogo
+npm run previews    # regenera las capturas del catálogo (con la vista previa en marcha)
 ```
 
 ## Publicación
