@@ -2,7 +2,7 @@
 
 «Tu negocio merece una web a su altura.»
 
-Catálogo de catorce webs de demostración: cuatro sectores con tres niveles cada uno, y un portfolio y una marca personal en una sola versión Premium. El visitante las recorre, las compara y prepara su proyecto, en español o en inglés.
+Catálogo de dieciocho webs de demostración: seis sectores con tres niveles cada uno. El visitante las recorre, las compara y prepara su proyecto, en español o en inglés.
 
 **[Abrir el catálogo](https://josemaleon.github.io/web-design-showroom/)** · [English](https://josemaleon.github.io/web-design-showroom/en/)
 
@@ -12,6 +12,8 @@ Catálogo de catorce webs de demostración: cuatro sectores con tres niveles cad
 | Restaurantes | Brasa & Olivo | [Essential](https://josemaleon.github.io/web-design-showroom/restaurantes/essential/) | [Professional](https://josemaleon.github.io/web-design-showroom/restaurantes/professional/) | [Premium](https://josemaleon.github.io/web-design-showroom/restaurantes/premium/) |
 | Inmobiliarias | Áurea Properties | [Essential](https://josemaleon.github.io/web-design-showroom/inmobiliarias/essential/) | [Professional](https://josemaleon.github.io/web-design-showroom/inmobiliarias/professional/) | [Premium](https://josemaleon.github.io/web-design-showroom/inmobiliarias/premium/) |
 | Tiendas online | NÓRDIK | [Essential](https://josemaleon.github.io/web-design-showroom/tiendas/essential/) | [Professional](https://josemaleon.github.io/web-design-showroom/tiendas/professional/) | [Premium](https://josemaleon.github.io/web-design-showroom/tiendas/premium/) |
+| Portfolio personal | Daniel Vega | [Essential](https://josemaleon.github.io/web-design-showroom/portfolio/essential/) | [Professional](https://josemaleon.github.io/web-design-showroom/portfolio/professional/) | [Premium](https://josemaleon.github.io/web-design-showroom/portfolio/premium/) |
+| Marca personal | Elena Martín | [Essential](https://josemaleon.github.io/web-design-showroom/marca-personal/essential/) | [Professional](https://josemaleon.github.io/web-design-showroom/marca-personal/professional/) | [Premium](https://josemaleon.github.io/web-design-showroom/marca-personal/premium/) |
 
 Herramientas: [recomendador](https://josemaleon.github.io/web-design-showroom/recomendador/), [configurador](https://josemaleon.github.io/web-design-showroom/configurador/), [comparador](https://josemaleon.github.io/web-design-showroom/comparar/), [simulador de pantallas](https://josemaleon.github.io/web-design-showroom/simulador/), [favoritos](https://josemaleon.github.io/web-design-showroom/favoritos/) y [servicios](https://josemaleon.github.io/web-design-showroom/servicios/).
 

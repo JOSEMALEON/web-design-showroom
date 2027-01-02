@@ -16,7 +16,7 @@
 | `configurator` | `sector`, `level` | Se usa el resumen del configurador |
 | `service_cta` | `service` | Se añade un servicio |
 | `quote_open` | `channel` | Se abre WhatsApp o el correo |
-| `demo_action` | `sector`, `action` | Se descarga el currículum de Daniel (`cv`) o se confirma la agenda de Elena (`agenda`) |
+| `demo_action` | `sector`, `action` | Daniel: se descarga el currículum (`cv`) o se abre el buscador (`buscador`). Elena: se corrige una frase (`frase`), se termina el diagnóstico (`diagnostico`) o se confirma la agenda (`agenda`). Nunca se registra lo escrito |
 | `share`, `language` | `sector`, `level`; `to` | Se comparte o se cambia de idioma |
 
 Abrir WhatsApp o el correo no significa que la solicitud se haya enviado: la web no puede saberlo.

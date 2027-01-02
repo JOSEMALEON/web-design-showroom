@@ -13,8 +13,10 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 | `/simulador/` | Una demostración en móvil, tablet u ordenador |
 | `/favoritos/`, `/servicios/`, `/privacidad/` | Lista guardada, servicios y privacidad |
 | `/<sector>/<nivel>/` | Doce demostraciones: `arquitectura`, `restaurantes`, `inmobiliarias` y `tiendas`, en `essential`, `professional` y `premium` |
-| `/portfolio/premium/`, `…/proyectos/<proyecto>/`, `…/cv/` | Portfolio de Daniel Vega, sus seis proyectos y su currículum |
-| `/marca-personal/premium/` | Página de Elena Martín |
+| `/portfolio/essential/` | Portfolio de Daniel Vega en una página |
+| `/portfolio/professional/`, `…/proyectos/`, `…/proyectos/<proyecto>/`, `…/trayectoria/`, `…/contacto/` | Portfolio con casos de estudio |
+| `/portfolio/premium/`, `…/proyectos/<proyecto>/`, `…/cv/` | Portfolio con seis proyectos interactivos, currículum y buscador |
+| `/marca-personal/<nivel>/` | Una página de Elena Martín por nivel |
 | `/en/…` | Todas las anteriores en inglés ([IDIOMAS.md](IDIOMAS.md)) |
 
 ## Dónde se cambia cada cosa
@@ -44,11 +46,13 @@ Web estática generada con **Astro** y **TypeScript**, sin marco de interfaz ni 
 
 **Presupuesto** (`QuoteForm.astro`). Dos campos obligatorios y detalles opcionales. Recoge el contexto de la dirección: `?sector=&nivel=`, `?proyecto=1` o `?servicio=`. La solicitud se abre en WhatsApp o en el correo del visitante: la envía él.
 
-**Categorías únicas.** Un sector con un solo nivel en `available` no entra en el comparador ni muestra tabla. `levelIn(sector, nivel)` devuelve el nivel más cercano que exista: lo usan el botón flotante, el recomendador y el configurador.
-
 **Portfolio.** El tema se decide antes de pintar con `boot`, una propiedad de `DemoLayout` que se suma al código inicial y a su huella en la CSP. Las pantallas de los proyectos y los dos PDF salen de la propia web: `node scripts/capture-portfolio.mjs`, con la vista previa en marcha. Hay que repetirlo si cambian las miniaturas o el currículum.
 
-**Agenda simulada.** `src/scripts/slots.ts` inventa la disponibilidad a partir de la fecha. La usan Elena y las reservas del restaurante.
+Lo que comparten los niveles está en `src/demos/portfolio/` (formulario, redes, filtros y enlace al currículum). Cada nivel tiene su carpeta. El buscador de Premium es `premium/Search.astro`: el índice va escrito en la página, así que se traduce como el resto y no pide nada al servidor.
+
+**Marca personal.** `thread.ts` guarda en memoria lo que se responde en Premium (frase, diagnóstico y cita) y avisa a las demás secciones; se borra al cerrar la página. `pencil.ts` corrige la frase con listas de expresiones a la vista, una por idioma: no usa inteligencia artificial ni servicios externos. Las preguntas, sus pesos y las explicaciones del diagnóstico están en `src/data/marca-personal/elena.ts`.
+
+**Agenda simulada.** `src/scripts/slots.ts` inventa la disponibilidad a partir de la fecha. La usan las reservas del restaurante y, a través de `src/scripts/marca-personal/agenda.ts`, las dos agendas de Elena. Premium convierte las horas de Madrid a la zona elegida y crea el archivo `.ics` en el navegador.
 
 ## Memoria del navegador
 

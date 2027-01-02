@@ -55,17 +55,36 @@ Azul niebla, tinta y ocre. Familjen Grotesk en todo, con titulares muy grandes. 
 | Composición | Cuadrícula desigual en una página | Catálogo denso con filtros | Una butaca ocupa la portada |
 | Gesto propio | Carrito inmediato | Variantes y compra por pasos | Cambiar la tela cambia la página |
 
-## Daniel Vega: portfolio personal (demostración única)
+## Daniel Vega: portfolio personal
 
-Petróleo y rosa, los dos tonos de la luz de su retrato, con tema claro. Anybody en titulares e Instrument Sans para leer.
+Petróleo y rosa, los dos tonos de la luz de su retrato. Anybody en titulares e Instrument Sans para leer. Cada nivel reparte esos colores de otra manera.
+
+| | Essential | Professional | Premium |
+| --- | --- | --- | --- |
+| Fondo | Bruma clara | Rosa, o vino en oscuro | Petróleo, o bruma en claro |
+| Composición | Media pantalla para el retrato y media para leer | Cartel tipográfico e índice de casos, por páginas | Mosaico en portada y fichas que alternan anchos |
+| Letra de titulares | Anchura normal | Muy estrecha y enorme | De estrecha a muy ancha |
+| Gesto propio | El retrato no se va | El índice enseña la foto del caso que señalas | La letra se ensancha al tocarla; «/» abre la consola |
+
+En Premium:
 
 - **Gesto propio.** La anchura de la letra. El nombre se estira al pasar el dedo, los nombres de proyecto se ensanchan al apuntarlos y cada habilidad es más ancha cuantos más proyectos la usan. No hay porcentajes inventados.
 - **Composición.** Mosaico moderado solo en la portada. Las fichas alternan anchos.
-- **Proyectos.** Cada uno trae su color y una miniatura que funciona en `src/demos/portfolio/minis/`. Su paleta no cambia con el tema.
+- **Proyectos.** Cada uno trae su color y una miniatura que funciona en `src/demos/portfolio/premium/minis/`. Su paleta no cambia con el tema.
 
-## Elena Martín: marca personal (demostración única)
+## Elena Martín: marca personal
 
-La pared de yeso de su retrato es el fondo de la página. Chocolate para leer; camel solo para el lápiz y el botón final. Ysabeau en titulares y Newsreader para leer.
+| | Essential | Professional | Premium |
+| --- | --- | --- | --- |
+| Color | Salvia y verde profundo | Yeso, chocolate y camel | Papel frío, tinta y azul de lápiz |
+| Fotografía | En color, al margen | En color, a sangre | En blanco y negro: el único color es el del lápiz |
+| Composición | Una carta | Página editorial asimétrica | Campos a toda pantalla y cuerpos de letra muy grandes |
+| Titulares | Newsreader | Ysabeau | Newsreader ligera |
+| Gesto propio | Presentarse escribiendo | Ver cómo se corrige un texto ajeno | Que te corrijan el tuyo |
+
+**Premium.** El azul (`#2340d0`) solo señala: tacha, rodea, recomienda o indica dónde estás. Las fotografías se pasan a blanco y negro con CSS, así que son los mismos archivos. El hilo de tres pasos de la barra sustituye al menú habitual; el índice completo está detrás de un botón.
+
+**Professional.** La pared de yeso de su retrato es el fondo de la página. Chocolate para leer; camel solo para el lápiz y el botón final. Ysabeau en titulares y Newsreader para leer.
 
 - **Gesto propio.** El método se explica corrigiendo una biografía floja en cinco fases: subrayar, decidir, tachar, reescribir y volver.
 - **Composición.** Asimetría con aire: fotos que salen del margen, servicios escalonados y casos que cambian de lado.
