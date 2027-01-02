@@ -1,13 +1,15 @@
 # Pruebas
 
-Resultados del 2 de enero de 2027, con las catorce demostraciones. Todo se ejecutó sobre la compilación local. Tras publicar se repitió `portfolio-y-marca.spec.ts` sobre la web pública: 65 superadas, 16 omitidas por repetidas.
+Resultados del 2 de enero de 2027, con las dieciocho demostraciones. Todo se ejecutó sobre la compilación local.
 
 | Prueba | Resultado |
 | --- | --- |
 | `astro check` | 0 errores, 0 avisos |
-| Enlaces, anclas y recursos internos | 309 páginas, 30840 referencias, 0 errores |
-| Textos sin traducir | Ninguno en 155 páginas |
-| Playwright en escritorio, tableta y móvil | 1889 superadas. Otras 1282 combinaciones se omiten porque ya se recorren en escritorio |
+| Enlaces, anclas y recursos internos | 335 páginas, 33606 referencias, 0 errores |
+| Textos sin traducir | Ninguno en 168 páginas |
+| Playwright en escritorio, tableta y móvil | 2157 pruebas distintas, todas superadas. Otras 1500 combinaciones se omiten porque ya se recorren en escritorio. Once fallaron en la pasada completa: ocho se corrigieron y tres fueron ajenas a la web (máquina cargada o compilación en curso); se repitieron y pasaron |
+| Página original de Elena frente a la publicada | Idéntica, píxel a píxel, a 1440 y 390 |
+| Portfolio original de Daniel frente al publicado | Sin más cambios que el botón de búsqueda en la cabecera |
 | Valdecal antes y después | 36 capturas sin diferencias visibles, con el botón flotante y la maqueta 3D ocultos |
 
 Las pruebas de página comprueban carga, consola sin errores, ausencia de desbordamiento horizontal y metadatos. En las páginas principales se pasa axe con las reglas WCAG 2.2 AA. Las automáticas no cubren todos los criterios, así que no equivalen a una certificación.
@@ -16,18 +18,18 @@ Las pruebas de página comprueban carga, consola sin errores, ausencia de desbor
 
 Los recorridos prueban reservas, visitas, carritos y compras simuladas, y que ninguna demostración envía datos. También recomendador, configurador, comparador, simulador, favoritos, presentación, presupuesto e inglés.
 
-`portfolio-y-marca.spec.ts` cubre las dos demostraciones únicas: filtros, tema, currículum en los dos idiomas, las seis miniaturas, agenda, formularios, menú móvil, anchos de 320 a 1920 y su sitio en el catálogo.
+`portfolio-y-marca.spec.ts` cubre los seis niveles de Portfolio y Marca personal: filtros, tema, currículum, miniaturas, buscador y órdenes, corrector de frases, los cuatro resultados del diagnóstico, las dos agendas, zona horaria, archivo de calendario, casos, formularios, menús, anchos de 320 a 1920 y su sitio en el catálogo.
 
 ## Lighthouse
 
-Orden: rendimiento, accesibilidad, buenas prácticas, SEO. El rendimiento varía algunos puntos entre mediciones.
+Las páginas de Portfolio, Marca personal, inicio, comparador y simulador se midieron en esta entrega; el resto, en la anterior. Orden: rendimiento, accesibilidad, buenas prácticas, SEO. El rendimiento varía algunos puntos entre mediciones.
 
 | Página | Móvil | Escritorio |
 | --- | --- | --- |
 | `/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/recomendador/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/configurador/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/comparar/` | 100 / 100 / 100 / 100 | 92 / 100 / 100 / 100 |
+| `/comparar/` | 95 / 100 / 100 / 100 | 92 / 100 / 100 / 100 |
 | `/simulador/` | 92 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/en/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/arquitectura/essential/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
@@ -48,7 +50,13 @@ Orden: rendimiento, accesibilidad, buenas prácticas, SEO. El rendimiento varía
 | `/tiendas/premium/configurador/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/portfolio/premium/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/portfolio/premium/proyectos/marea/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/marca-personal/premium/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/marca-personal/premium/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/portfolio/essential/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/portfolio/professional/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/portfolio/professional/proyectos/telar/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/portfolio/professional/trayectoria/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/marca-personal/essential/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/marca-personal/professional/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
 El comparador y el simulador bajan porque la web que muestran se coloca mientras carga. Permanece oculta hasta que está lista.
 
