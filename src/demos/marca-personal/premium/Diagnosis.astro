@@ -1,0 +1,32 @@
+---
+/** Diagnóstico: cuatro preguntas, una por pantalla. Suma puntos por servicio (src/data/marca-personal/elena.ts) y explica el porqué. */
+import { diagnosis, services, firstStep } from '@/data/marca-personal/elena';
+---
+<section class="diag" id="diagnostico" aria-labelledby="d-t"><h2 id="d-t">Cuatro preguntas para saber por dónde empezar</h2>
+  <form data-diag novalidate><noscript><p>El diagnóstico necesita JavaScript. Puedes ver los cuatro servicios un poco más abajo.</p></noscript>
+    {diagnosis.map((d, i) => <fieldset data-q={i} hidden={i > 0} tabindex="-1"><legend>{d.q}</legend><div class="opts">{d.o.map((o, j) => <label><input type="radio" name={`q${i}`} value={j} data-w={JSON.stringify(o.w)} data-t-why={o.why} /><span>{o.l}</span></label>)}</div></fieldset>)}
+    <div class="d-nav"><button type="button" class="link" data-back hidden>Volver a la anterior</button><p data-pos role="status"></p><button type="button" class="btn" data-fwd>Siguiente</button></div><p class="field-error" data-diag-error role="alert"></p>
+  </form>
+  <div class="res" data-res tabindex="-1" hidden><p class="r-k">Yo empezaría por aquí</p>
+    {services.map((s) => <div data-r={s.id} hidden><h3>{s.name}</h3><p class="lead">{s.text}</p></div>)}
+    <div class="r-b"><div><h4>Por qué</h4><ul role="list" data-why></ul></div><div><h4>Lo que puedes hacer hoy, sin mí</h4>{services.map((s) => <p data-r={s.id} hidden>{firstStep[s.id]}</p>)}<p class="r-alt">También encajaría: <span data-alt></span>.</p></div></div>
+    <p class="go"><a class="btn" href="#agenda" data-go-book>Elegir día para hablarlo</a><button type="button" class="link" data-redo>Cambiar mis respuestas</button></p></div>
+</section>
+<script>
+  import { state } from '@/scripts/marca-personal/thread'; import { t } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  const root = document.querySelector<HTMLElement>('#diagnostico')!, f = root.querySelector<HTMLFormElement>('[data-diag]')!, res = root.querySelector<HTMLElement>('[data-res]')!; const qs = [...f.querySelectorAll<HTMLFieldSetElement>('[data-q]')]; const q = (s: string) => root.querySelector<HTMLElement>(s)!; let at = 0;
+  const show = (i: number, focus = true) => { at = i; qs.forEach((x, n) => (x.hidden = n !== i)); q('[data-back]').hidden = !i; q('[data-pos]').textContent = t('{a} de {b}', { a: i + 1, b: qs.length }); q('[data-fwd]').textContent = i < qs.length - 1 ? t('Siguiente') : t('Ver mi resultado'); q('[data-diag-error]').textContent = ''; f.style.setProperty('--at', String(i / qs.length)); if (focus) qs[i]!.focus({ preventScroll: true }); };
+  const picked = (i: number) => f.querySelector<HTMLInputElement>(`[name=q${i}]:checked`);
+  const end = () => {
+    const sum: Record<string, number> = {}, all = qs.map((_, i) => picked(i)!); all.forEach((o) => Object.entries(JSON.parse(o.dataset.w!) as Record<string, number>).forEach(([k, v]) => (sum[k] = (sum[k] ?? 0) + v)));
+    const rank = Object.entries(sum).sort((a, b) => b[1] - a[1]).map(([k]) => k), best = rank[0]!; const name = (id: string) => root.querySelector(`[data-r="${id}"] h3`)!.textContent!;
+    /* Primero, los motivos de las respuestas que más han pesado en el servicio elegido. */
+    const why = all.map((o) => ({ w: (JSON.parse(o.dataset.w!) as Record<string, number>)[best] ?? 0, x: o.dataset.tWhy! })).filter((o) => o.w).sort((a, b) => b.w - a.w).map((o) => o.x);
+    root.querySelectorAll<HTMLElement>('[data-r]').forEach((d) => (d.hidden = d.dataset.r !== best)); q('[data-why]').replaceChildren(...why.map((w) => { const li = document.createElement('li'); li.textContent = w; return li; })); const alt = rank[1] ? name(rank[1]) : ''; q('[data-alt]').textContent = alt; q('.r-alt').hidden = !alt;
+    f.hidden = true; res.hidden = false; res.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start' }); state.set({ service: best, serviceName: name(best), why }); track('demo_action', { sector: 'marca-personal', action: 'diagnostico' });
+  };
+  q('[data-fwd]').addEventListener('click', () => { if (!picked(at)) { q('[data-diag-error]').textContent = t('Elige una respuesta para continuar.'); qs[at]!.querySelector('input')!.focus(); return; } at < qs.length - 1 ? show(at + 1) : end(); });
+  f.addEventListener('submit', (e) => { e.preventDefault(); q('[data-fwd]').click(); }); f.addEventListener('change', () => (q('[data-diag-error]').textContent = ''));
+  q('[data-back]').addEventListener('click', () => show(at - 1)); q('[data-redo]').addEventListener('click', () => { res.hidden = true; f.hidden = false; show(0); });
+  show(0, false);
+</script>

@@ -14,13 +14,8 @@ import { services } from '@/data/marca-personal/elena';
   <div class="ticket" data-ticket tabindex="-1" role="status" hidden><h3>Consulta de prueba confirmada</h3><p class="when" data-when></p><p data-what></p><p>En una web real recibirías un correo con los detalles. Aquí no se ha guardado ni enviado nada.</p><button type="button" class="link" data-again>Cambiar día u hora</button></div>
 </section>
 <script>
-  import { dayISO, hash } from '@/scripts/slots'; import { firstInvalid, wireValidation } from '@/scripts/demo-form'; import { t, locale, longDate } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
-  const f = document.querySelector<HTMLFormElement>('[data-book]')!; const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(`#agenda ${s}`)!; wireValidation(f);
-  const radio = (name: string, value: string, label: string, aria: string, off: boolean) => { const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span'); i.type = 'radio'; i.name = name; i.value = value; i.disabled = off; i.setAttribute('aria-label', off ? t('{d}, completo', { d: aria }) : aria); s.textContent = label; l.append(i, s); return l; };
-  const hours = ['09:30', '10:30', '12:00', '13:00', '16:00', '17:30', '19:00']; const open = (d: string) => hours.filter((h) => hash(`${d} ${h}`) > .45);
-  /* Tres semanas completas desde mañana, de lunes a viernes. */
-  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); const first = dayISO(d); d.setDate(d.getDate() - (d.getDay() - 1));
-  for (let i = 0; i < 15; i++) { const iso = dayISO(d); const txt = new Intl.DateTimeFormat(locale, i === 0 || d.getDate() < 4 && d.getDay() === 1 || d.getDate() === 1 ? { day: 'numeric', month: 'short' } : { day: 'numeric' }).format(d); q('[data-days]').append(radio('dia', iso, txt, longDate(iso), iso < first || !open(iso).length)); d.setDate(d.getDate() + (d.getDay() === 5 ? 3 : 1)); }
+  import { fillDays, hours, open, radio } from '@/scripts/marca-personal/agenda'; import { firstInvalid, wireValidation } from '@/scripts/demo-form'; import { t, longDate } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  const f = document.querySelector<HTMLFormElement>('[data-book]')!; const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(`#agenda ${s}`)!; wireValidation(f); fillDays(q('[data-days]'));
   const err = q('[data-slot-error]');
   f.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'dia') { q('[data-hint]').textContent = longDate(i.value); q('[data-hours]').replaceChildren(...hours.map((h) => radio('hora', h, h, h, !open(i.value).includes(h)))); } if (i.name === 'dia' || i.name === 'hora') err.textContent = ''; });
   f.addEventListener('submit', (e) => {

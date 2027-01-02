@@ -1,0 +1,42 @@
+---
+/** Reserva por pasos: tema, momento y datos. Recoge el diagnóstico, enseña las horas en la zona de quien visita y crea un archivo para su calendario. */
+import { services } from '@/data/marca-personal/elena';
+const zones = [['Europe/Madrid', 'Madrid'], ['Atlantic/Canary', 'Canarias'], ['America/Mexico_City', 'Ciudad de México'], ['America/Bogota', 'Bogotá'], ['America/Argentina/Buenos_Aires', 'Buenos Aires'], ['Europe/London', 'Londres']] as const;
+---
+<section class="book" id="agenda" aria-labelledby="b-t"><div class="b-h"><h2 id="b-t">Hablemos cuarenta minutos</h2><p class="lead">Agenda de demostración: no se reserva ni se envía nada.</p>
+    <div class="brief" data-brief hidden><h3>Lo que ya sé de ti</h3><dl><div data-b-phrase hidden><dt>Tu presentación</dt><dd></dd></div><div data-b-service hidden><dt>Por dónde empezar</dt><dd></dd></div></dl></div></div>
+  <form data-book novalidate><noscript><p>La agenda necesita JavaScript. Puedes usar el formulario de contacto.</p></noscript>
+    <ol class="b-s" role="list" aria-label="Pasos de la reserva">{['El tema', 'El momento', 'Tus datos'].map((l, i) => <li data-mark={i}>{l}</li>)}</ol>
+    <div data-step-b="0" tabindex="-1"><div data-field><label for="b-s">Sobre qué quieres hablar</label><select id="b-s" name="tema">{services.map((s) => <option value={s.id}>{s.name}</option>)}<option value="nose">Todavía no lo sé</option></select></div>
+      <fieldset class="how"><legend>Cómo</legend>{['Videollamada', 'En persona, en Madrid'].map((l, i) => <label><input type="radio" name="modo" value={l} checked={!i} /><span>{l}</span></label>)}</fieldset></div>
+    <div data-step-b="1" tabindex="-1" hidden><div data-field class="zone"><label for="b-z">Ver las horas de</label><select id="b-z" name="zona">{zones.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+      <div class="when2"><fieldset class="days"><legend>Día</legend><div class="wk" aria-hidden="true">{['lun', 'mar', 'mié', 'jue', 'vie'].map((d) => <span>{d}</span>)}</div><div data-days></div></fieldset>
+        <fieldset class="hours"><legend>Hora</legend><p data-hint>Primero elige un día.</p><div data-hours></div></fieldset></div></div>
+    <div data-step-b="2" tabindex="-1" hidden><p class="sum" data-sum></p><div data-field><label for="b-n">Nombre</label><input id="b-n" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div><div data-field><label for="b-e">Correo electrónico</label><input id="b-e" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo." /></div>
+      <div data-field><label for="b-m">Algo que deba leer antes (opcional)</label><textarea id="b-m" name="nota" rows="3"></textarea></div></div>
+    <p class="field-error" data-slot-error role="alert"></p><div class="d-nav"><button type="button" class="link" data-b-back hidden>Volver</button><button class="btn" type="submit" data-b-next>Continuar</button></div>
+  </form>
+  <div class="ticket" data-ticket tabindex="-1" role="status" hidden><h3>Consulta de prueba confirmada</h3><p class="when" data-when></p><p data-what></p><p>En una web real recibirías un correo con los detalles. Aquí no se ha guardado ni enviado nada.</p><p class="go"><button type="button" class="btn" data-ics>Añadir a mi calendario</button><button type="button" class="link" data-again>Cambiar día u hora</button></p></div>
+</section>
+<script>
+  import { fillDays, hours, open, radio, madrid } from '@/scripts/marca-personal/agenda'; import { state } from '@/scripts/marca-personal/thread'; import { firstInvalid, wireValidation } from '@/scripts/demo-form'; import { t, locale, longDate } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  const f = document.querySelector<HTMLFormElement>('[data-book]')!; const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(`#agenda ${s}`)!; const topic = f.elements.namedItem('tema') as HTMLSelectElement, zone = f.elements.namedItem('zona') as HTMLSelectElement, err = q('[data-slot-error]'); wireValidation(f); fillDays(q('[data-days]')); let at = 0;
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone; if ([...zone.options].some((o) => o.value === mine)) zone.value = mine;
+  const day = () => f.querySelector<HTMLInputElement>('[name=dia]:checked')?.value, hour = () => f.querySelector<HTMLInputElement>('[name=hora]:checked')?.value;
+  const local = (d: string, h: string) => new Intl.DateTimeFormat(locale, { timeZone: zone.value, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(madrid(d, h)); const place = () => zone.selectedOptions[0]!.textContent!;
+  const paint = () => { const d = day(), was = hour(); if (!d) return; q('[data-hint]').textContent = t('{d}, hora de {z}', { d: longDate(d), z: place() }); q('[data-hours]').replaceChildren(...hours.map((h) => { const l = radio('hora', h, local(d, h), local(d, h), !open(d).includes(h)); if (h === was && open(d).includes(h)) l.querySelector('input')!.checked = true; return l; })); };
+  const show = (i: number, focus = true) => { at = i; f.querySelectorAll<HTMLElement>('[data-step-b]').forEach((s) => (s.hidden = +s.dataset.stepB! !== i)); f.querySelectorAll<HTMLElement>('[data-mark]').forEach((m) => { const n = +m.dataset.mark!; m.classList.toggle('done', n < i); n === i ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current'); }); q('[data-b-back]').hidden = !i; q('[data-b-next]').textContent = i < 2 ? t('Continuar') : t('Confirmar consulta de prueba'); err.textContent = ''; if (i === 2) q('[data-sum]').textContent = line(); if (focus) q(`[data-step-b="${i}"]`).focus({ preventScroll: true }); };
+  const line = () => t('{d}, a las {h} (hora de {z})', { d: longDate(day()!), h: local(day()!, hour()!), z: place() });
+  f.addEventListener('change', (e) => { const n = (e.target as HTMLInputElement).name; if (n === 'dia' || n === 'zona') paint(); if (n === 'dia' || n === 'hora') err.textContent = ''; });
+  f.addEventListener('submit', (e) => {
+    e.preventDefault(); if (at === 1 && !(day() && hour())) { err.textContent = day() ? t('Elige una hora para continuar.') : t('Elige un día para continuar.'); f.querySelector<HTMLInputElement>(`[name=${day() ? 'hora' : 'dia'}]:not(:disabled)`)?.focus(); return; } if (at < 2) { show(at + 1); return; }
+    const bad = firstInvalid(q('[data-step-b="2"]')); if (bad) { bad.focus(); return; } const mode = f.querySelector<HTMLInputElement>('[name=modo]:checked')!.nextElementSibling!.textContent!;
+    q('[data-when]').textContent = line(); q('[data-what]').textContent = `${(f.elements.namedItem('nombre') as HTMLInputElement).value}. ${topic.selectedOptions[0]!.textContent}. ${mode}.`; f.hidden = true; q('[data-ticket]').hidden = false; q('[data-ticket]').focus(); state.set({ booked: line() }); track('demo_action', { sector: 'marca-personal', action: 'agenda' });
+  });
+  q('[data-b-back]').addEventListener('click', () => show(at - 1)); q('[data-again]').addEventListener('click', () => { q('[data-ticket]').hidden = true; f.hidden = false; state.set({ booked: undefined }); show(1); });
+  q('[data-ics]').addEventListener('click', () => { const a = madrid(day()!, hour()!), z = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, ''); const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LWS//Demo//ES', 'BEGIN:VEVENT', `UID:${z(a)}@elenamartin.example`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(a)}`, `DTEND:${z(new Date(a.getTime() + 24e5))}`, `SUMMARY:${t('Consulta de prueba con Elena Martín')}`, `DESCRIPTION:${t('Cita ficticia creada en una web de demostración.')}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'); const u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); const l = document.createElement('a'); l.href = u; l.download = 'consulta-elena-martin.ics'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); });
+  /* Lo respondido antes aparece aquí y deja el tema elegido. */
+  let last = ''; state.on((s) => { const put = (k: string, v?: string) => { const d = q(`[data-b-${k}]`); d.hidden = !v; d.querySelector('dd')!.textContent = v ?? ''; }; put('phrase', s.phrase); put('service', s.serviceName); q('[data-brief]').hidden = !s.phrase && !s.service; if (s.service && s.service !== last) { topic.value = s.service; last = s.service; } });
+  document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLElement>('[data-topic]'); if (a) { topic.value = a.dataset.topic!; if (!f.hidden) show(0, false); } });
+  show(0, false);
+</script>

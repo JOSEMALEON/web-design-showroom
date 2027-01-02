@@ -1,0 +1,12 @@
+---
+/** Otras formas de contacto: correo para copiar, mensaje de WhatsApp editable y perfiles de demostración. */
+import { elena as e } from '@/data/marca-personal/elena';
+const nets = ['LinkedIn', 'Instagram', 'Substack'];
+---
+<ul class="ways" role="list"><li><span>Correo</span><span translate="no">{e.email}</span><button type="button" class="link" data-copy={e.email}>Copiar</button></li><li><span>WhatsApp</span><span>Mensaje ya preparado</span><button type="button" class="link" data-open="wa">Ver mensaje</button></li><li><span>Dónde</span><span>{e.city}</span></li></ul>
+        <ul class="nets" role="list">{nets.map((n) => <li><button type="button" class="link" data-t-note={`En una web real se abriría el perfil de ${n}. Elena es un personaje ficticio y no tiene uno.`}><span translate="no">{n}</span></button></li>)}</ul>
+<dialog id="wa" class="wa" aria-labelledby="w-t"><h2 id="w-t">Mensaje de WhatsApp</h2><p>Así llegaría tu mensaje. Elena no tiene un número real, pero puedes editarlo y copiarlo.</p><label for="w-m">Tu mensaje</label><textarea id="w-m" rows="4" data-wa>Hola, Elena. He visto tu web y me gustaría saber cómo sería una primera consulta.</textarea><p class="go"><button type="button" class="btn" data-wa-copy>Copiar mensaje</button><button type="button" class="link" data-close>Cerrar</button></p></dialog>
+<script>
+  import '@/scripts/dialogs'; import { copy } from '@/scripts/demo-note'; import { t } from '@/scripts/i18n';
+  const wa = document.querySelector<HTMLTextAreaElement>('[data-wa]')!; document.querySelector('[data-wa-copy]')!.addEventListener('click', () => { wa.closest('dialog')!.close(); void copy(wa.value, t('Mensaje copiado')); });
+</script>

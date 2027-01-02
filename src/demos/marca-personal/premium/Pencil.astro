@@ -1,0 +1,22 @@
+---
+/** Portada: quien visita escribe cómo se presenta y la web se lo corrige a lápiz. Todo ocurre en su navegador. */
+---
+<form class="pen" data-pen novalidate>
+  <label for="pen-t">Escribe cómo te presentas hoy</label>
+  <textarea id="pen-t" rows="3" maxlength="320" placeholder="Soy una profesional…" aria-describedby="pen-h"></textarea>
+  <p class="go"><button class="btn" type="submit">Corregir mi frase</button><button type="button" class="link" data-sample>Probar con un ejemplo</button></p>
+  <p class="hint" id="pen-h">Lo que escribas no sale de este navegador.</p><p class="field-error" data-pen-error role="alert"></p>
+</form>
+<div class="marked" data-marked tabindex="-1" hidden><p class="m-x" data-m-text></p><ul class="m-n" role="list" data-m-notes></ul><p class="m-v" data-m-verdict></p><p class="go"><a class="btn" href="#diagnostico">Seguir con el diagnóstico</a><button type="button" class="link" data-rewrite>Escribir otra frase</button></p></div>
+<script>
+  import { review } from '@/scripts/marca-personal/pencil'; import { state } from '@/scripts/marca-personal/thread'; import { t } from '@/scripts/i18n'; import { track } from '@/scripts/analytics';
+  const f = document.querySelector<HTMLFormElement>('[data-pen]')!, area = f.querySelector('textarea')!, out = document.querySelector<HTMLElement>('[data-marked]')!; const q = (s: string) => out.querySelector<HTMLElement>(s)!; const err = f.querySelector<HTMLElement>('[data-pen-error]')!;
+  f.addEventListener('submit', (e) => {
+    e.preventDefault(); const text = area.value.trim().replace(/\s+/g, ' '); if (text.split(' ').length < 4) { err.textContent = t('Escribe al menos una frase corta.'); area.setAttribute('aria-invalid', 'true'); area.focus(); return; } err.textContent = ''; area.removeAttribute('aria-invalid');
+    const r = review(text); q('[data-m-text]').replaceChildren(...r.parts.map((p) => { if (!p.kind) return document.createTextNode(p.text); const s = document.createElement('span'); s.className = p.kind; s.textContent = p.text; s.style.setProperty('--i', String(p.n)); return s; }));
+    q('[data-m-notes]').replaceChildren(...r.notes.map((n) => { const li = document.createElement('li'); if (n.word) { const b = document.createElement('strong'); b.textContent = `${n.word}. `; li.append(b); } li.append(n.text); return li; })); q('[data-m-verdict]').textContent = r.verdict;
+    f.hidden = true; out.hidden = false; out.focus({ preventScroll: true }); out.scrollIntoView({ block: 'nearest' }); state.set({ phrase: text, cut: r.cut }); track('demo_action', { sector: 'marca-personal', action: 'frase' });
+  });
+  f.querySelector('[data-sample]')!.addEventListener('click', () => { area.value = t('Soy una profesional apasionada con más de veinte años de experiencia, orientada a resultados y experta en soluciones integrales.'); f.requestSubmit(); });
+  q('[data-rewrite]').addEventListener('click', () => { out.hidden = true; f.hidden = false; area.focus(); area.select(); });
+</script>

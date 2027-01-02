@@ -1,0 +1,48 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro'; import LangLink from '@/components/demo/LangLink.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images';
+import Method from '@/demos/marca-personal/professional/Method.astro'; import Form from '@/demos/marca-personal/Form.astro'; import Ways from '@/demos/marca-personal/Ways.astro'; import Booking from '@/demos/marca-personal/professional/Booking.astro';
+import { elena as e, demoNotice, story, values, differences, services, cases, quotes, faqs } from '@/data/marca-personal/elena'; import { url } from '@/lib/url';
+import '@/styles/fonts-elena.css'; import '@/demos/marca-personal/professional/professional.css';
+import display from '@fontsource-variable/ysabeau/files/ysabeau-latin-wght-normal.woff2?url'; import text from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+const links = [['sobre-mi', 'Sobre mí'], ['servicios', 'Servicios'], ['metodo', 'Método'], ['casos', 'Casos'], ['preguntas', 'Preguntas'], ['contacto', 'Contacto']] as const; const page = new URL(url('/marca-personal/professional/'), Astro.site).href;
+---
+<DemoLayout sector="marca-personal" level="professional" siteName={e.name} icon="/marcas/elena.svg" themeColor="#a59888" preloadFonts={[display, text]} title="Elena Martín, estrategia y marca personal | Demostración Professional" description="Elena Martín ayuda a profesionales con mucha experiencia a explicar lo que hacen con sus propias palabras. Web ficticia con agenda de prueba."
+  jsonLd={{ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'ProfessionalService', name: e.name, description: e.role, url: page, email: e.email, areaServed: 'ES', founder: { '@type': 'Person', name: e.name, jobTitle: e.role }, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Servicios', itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.text } })) } },
+    { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }}>
+  <header class="top" data-top><a class="brand" href="#contenido" aria-label="Elena Martín, inicio"><span translate="no">Elena Martín</span></a><nav class="links" aria-label="Principal">{links.map(([id, l]) => <a href={`#${id}`} data-sec={id}>{l}</a>)}</nav><div class="acts"><LangLink class="lang" /><a class="btn small" href="#agenda">Reservar consulta</a><button type="button" class="menu-b" data-open="menu" aria-haspopup="dialog">Menú</button></div></header>
+  <dialog id="menu" class="menu" aria-label="Menú"><button type="button" class="menu-b" data-close>Cerrar</button><nav aria-label="Secciones">{links.map(([id, l]) => <a href={`#${id}`} data-close>{l}</a>)}</nav><a class="btn" href="#agenda" data-close>Reservar consulta</a></dialog>
+  <main id="contenido">
+    <section class="hero" aria-labelledby="t"><div class="h-pic"><Pic name="marca-personal/elena" sizes="(max-width: 56rem) 170vw, 100vw" eager /></div>
+      <div class="h-t"><h1 id="t">Que se entienda quién eres, sin tener que explicarlo</h1><p class="lead">Soy <span translate="no">Elena Martín</span>, consultora de estrategia, comunicación y marca personal. Ayudo a profesionales con mucha experiencia a contar lo que hacen con sus propias palabras.</p><p class="go"><a class="btn" href="#agenda">Reservar una consulta</a><a class="link" href="#servicios">Ver los servicios</a></p></div></section>
+
+    <section class="about" id="sobre-mi" aria-labelledby="a-t"><div class="a-pic"><Pic name="marca-personal/manos" sizes="(max-width: 56rem) 80vw, 36vw" /></div><div class="a-t"><h2 id="a-t">Antes escribía discursos. Ahora hago preguntas</h2>{story.map((p) => <p>{p}</p>)}</div>
+      <dl class="values">{values.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <div class="diff"><h3>En qué trabajo distinto</h3><ul role="list">{differences.map(([t, d]) => <li><strong>{t}</strong> {d}</li>)}</ul></div></section>
+
+    <section class="serv" id="servicios" aria-labelledby="s-t"><h2 id="s-t">Cuatro maneras de empezar</h2><div class="s-list">{services.map((s) => <article><h3>{s.name}</h3><p class="s-x">{s.text}</p><ul>{s.gains.map((g) => <li>{g}</li>)}</ul><p class="who"><strong>Para quién.</strong> {s.who}</p><a class="link" href="#agenda" data-topic={s.id}>{s.cta}</a></article>)}</div></section>
+
+    <figure class="wide"><Pic name="marca-personal/charla" sizes="100vw" /></figure>
+    <Method />
+
+    <section class="cases" id="casos" aria-labelledby="c-t"><div class="c-h"><h2 id="c-t">Tres historias, tres puntos de partida</h2><p>Casos ficticios para enseñar cómo trabajo. Los resultados son ilustrativos.</p></div>
+      {cases.map((c) => <article><div class="c-pic"><Pic name={`marca-personal/${c.pic}` as PicKey} sizes="(max-width: 56rem) 80vw, 32vw" widths={[360, 640, 960]} /></div><div class="c-t"><h3 translate="no">{c.name}</h3><p class="job">{c.job}</p><dl><div><dt>Punto de partida</dt><dd>{c.start}</dd></div><div><dt>Objetivo</dt><dd>{c.goals}</dd></div><div><dt>Estrategia</dt><dd>{c.plan}</dd></div><div><dt>Resultado ilustrativo</dt><dd>{c.result}</dd></div></dl></div></article>)}</section>
+
+    <section class="quotes" aria-labelledby="q-t"><h2 id="q-t">Lo que podrían decir de mí</h2><p class="q-n">Testimonios inventados para esta demostración.</p><div>{quotes.map(([q, w]) => <figure><blockquote>{q}</blockquote><figcaption>{w}</figcaption></figure>)}</div></section>
+
+    <Booking />
+
+    <section class="faq" id="preguntas" aria-labelledby="f-t"><h2 id="f-t">Antes de escribirme</h2><div>{faqs.map(([q, a]) => <details name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+
+    <section class="contact" id="contacto" aria-labelledby="k-t"><div class="k-t"><h2 id="k-t">¿No sabes por dónde empezar?</h2><p class="lead">Cuéntamelo con tus palabras. No hace falta que esté bien escrito: para eso estoy yo.</p>
+        <Ways /></div>
+      <Form /></section>
+  </main>
+  <footer class="foot"><p class="f-b" translate="no">Elena Martín</p><p>{demoNotice}</p><p><a class="link" href="#agenda">Reservar una consulta</a></p></footer>
+</DemoLayout>
+<script>
+  import '@/scripts/dialogs';
+  /* La barra se esconde al bajar y vuelve al subir o al entrar con el teclado. */
+  const top = document.querySelector<HTMLElement>('[data-top]')!; let y = scrollY; addEventListener('scroll', () => { const n = Math.max(0, scrollY), d = n - y; if (Math.abs(d) < 6) return; top.classList.toggle('up', d > 0 && n > 300 && !top.contains(document.activeElement)); top.classList.toggle('solid', n > 40); y = n; }, { passive: true }); top.classList.toggle('solid', y > 40); top.addEventListener('focusin', () => top.classList.remove('up'));
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-sec]')]; const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => (a.dataset.sec === e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }), { rootMargin: '-35% 0px -60%' }); document.querySelectorAll('main > section[id]').forEach((s) => io.observe(s));
+</script>

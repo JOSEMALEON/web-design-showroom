@@ -1,0 +1,21 @@
+---
+/** Casos: se elige una persona y su presentación pasa del antes al después con un deslizador. */
+import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images'; import { cases } from '@/data/marca-personal/elena';
+---
+<section class="cases" id="casos" aria-labelledby="c-t" data-cases><div class="c-h"><h2 id="c-t">De lo que decían a lo que dicen</h2><p>Casos ficticios. Los resultados son ilustrativos.</p></div>
+  <div class="c-tabs" role="tablist" aria-label="Casos">{cases.map((c, i) => <button type="button" role="tab" id={`ct-${i}`} aria-controls={`cp-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i ? -1 : 0} translate="no">{c.name}</button>)}</div>
+  {cases.map((c, i) => <div class="case" role="tabpanel" id={`cp-${i}`} aria-labelledby={`ct-${i}`} hidden={i > 0} data-panel style="--v:0"><div class="c-pic"><Pic name={`marca-personal/${c.pic}` as PicKey} sizes="(max-width: 56rem) 92vw, 40vw" widths={[360, 640, 960, 1152]} /></div>
+    <div class="c-x"><p class="job">{c.job}</p><div class="ba"><p class="was" data-was>{c.before}</p><p class="now" data-now aria-hidden="true">{c.after}</p></div>
+      <label class="sl"><span data-l-a>Antes</span><input type="range" min="0" max="100" value="0" step="1" data-ba aria-label={`Del antes al después de ${c.name}`} /><span>Después</span></label>
+      <ol class="c-s" role="list">{[['Punto de partida', c.start], ['Objetivo', c.goals], ['Estrategia', c.plan], ['Resultado ilustrativo', c.result]].map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol></div></div>)}
+</section>
+<script>
+  import { t } from '@/scripts/i18n';
+  const r = document.querySelector<HTMLElement>('[data-cases]')!, tabs = [...r.querySelectorAll<HTMLElement>('[role=tab]')], panels = [...r.querySelectorAll<HTMLElement>('[data-panel]')];
+  const pick = (i: number, focus = false) => { tabs.forEach((b, n) => { b.setAttribute('aria-selected', String(n === i)); b.tabIndex = n === i ? 0 : -1; }); panels.forEach((p, n) => (p.hidden = n !== i)); if (focus) tabs[i]!.focus(); };
+  r.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[role=tab]'); if (b) pick(tabs.indexOf(b)); });
+  r.addEventListener('keydown', (e) => { const i = tabs.indexOf(e.target as HTMLElement); if (i < 0) return; const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); } });
+  panels.forEach((p) => { const s = p.querySelector<HTMLInputElement>('[data-ba]')!; const paint = () => { const v = +s.value / 100; p.style.setProperty('--v', String(v)); s.setAttribute('aria-valuetext', v < .5 ? t('Antes') : t('Después')); p.querySelector('[data-was]')!.setAttribute('aria-hidden', String(v >= .5)); p.querySelector('[data-now]')!.setAttribute('aria-hidden', String(v < .5)); }; s.addEventListener('input', paint); paint();
+    /* Al llegar a la vista se insinúa el gesto una sola vez. */
+    if (p === panels[0] && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const io = new IntersectionObserver((es) => { if (!es[0]!.isIntersecting) return; io.disconnect(); let k = 0, stop = false; s.addEventListener('pointerdown', () => (stop = true), { once: true }); s.addEventListener('keydown', () => (stop = true), { once: true }); const go = () => { if (stop) return; k += .012; s.value = String(Math.round(Math.sin(Math.min(1, k) * Math.PI) * 34)); paint(); if (k < 1) requestAnimationFrame(go); }; go(); }, { threshold: .9 }); io.observe(p.querySelector('.sl')!); } });
+</script>

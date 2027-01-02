@@ -31,9 +31,9 @@ export const method = [
   { id: 'seguimiento', name: 'Seguimiento', text: 'Volvemos sobre el texto pasados unos meses y lo ajustamos a lo que ha ocurrido.', note: 'Añadimos lo nuevo sin perder el hilo.' },
 ];
 export const cases = [
-  { pic: 'caso1', name: 'Irene Salvat', job: 'Cirujana que quería hablar fuera del quirófano', start: 'La invitaban a congresos, pero sus charlas solo las entendían otros cirujanos.', goals: 'Llegar a pacientes y a medios sin perder rigor.', plan: 'Una idea central, «operar es la última opción», y tres historias contadas sin términos médicos.', result: 'En el ejemplo, Irene abre una sección mensual en una radio local y prepara su primer libro divulgativo.' },
-  { pic: 'caso2', name: 'Samuel Obando', job: 'Ingeniero que fundó su propio taller', start: 'Su web hablaba de procesos y tolerancias. Quien encargaba muebles no sabía si estaba en el lugar correcto.', goals: 'Atraer encargos de estudios de arquitectura.', plan: 'Cambiar el catálogo por el relato de cada pieza y enseñar el taller en lugar de la maquinaria.', result: 'En el ejemplo, los estudios empiezan a pedirle que participe desde el diseño, no solo en la fabricación.' },
-  { pic: 'caso3', name: 'Lucía Arce', job: 'Abogada que abría despacho con su nombre', start: 'Venía de una firma grande y todo el mundo la presentaba por su antiguo cargo.', goals: 'Que su nombre se asociara a una especialidad concreta.', plan: 'Un solo tema, los contratos de artistas, y una carta quincenal que lo explica con casos cotidianos.', result: 'En el ejemplo, las consultas que recibe ya llegan con la pregunta adecuada.' },
+  { pic: 'caso1', before: 'Cirujana especialista en cirugía mínimamente invasiva, con amplia trayectoria internacional.', after: 'Opero cuando ya no queda otra opción. El resto del tiempo te explico las demás.', name: 'Irene Salvat', job: 'Cirujana que quería hablar fuera del quirófano', start: 'La invitaban a congresos, pero sus charlas solo las entendían otros cirujanos.', goals: 'Llegar a pacientes y a medios sin perder rigor.', plan: 'Una idea central, «operar es la última opción», y tres historias contadas sin términos médicos.', result: 'En el ejemplo, Irene abre una sección mensual en una radio local y prepara su primer libro divulgativo.' },
+  { pic: 'caso2', before: 'Soluciones integrales de fabricación en madera con tolerancias de precisión.', after: 'Hago muebles que una arquitecta dibujó y nadie más quiso construir.', name: 'Samuel Obando', job: 'Ingeniero que fundó su propio taller', start: 'Su web hablaba de procesos y tolerancias. Quien encargaba muebles no sabía si estaba en el lugar correcto.', goals: 'Atraer encargos de estudios de arquitectura.', plan: 'Cambiar el catálogo por el relato de cada pieza y enseñar el taller en lugar de la maquinaria.', result: 'En el ejemplo, los estudios empiezan a pedirle que participe desde el diseño, no solo en la fabricación.' },
+  { pic: 'caso3', before: 'Exsocia de un despacho de referencia, experta en derecho mercantil.', after: 'Leo los contratos que los artistas firman sin leer.', name: 'Lucía Arce', job: 'Abogada que abría despacho con su nombre', start: 'Venía de una firma grande y todo el mundo la presentaba por su antiguo cargo.', goals: 'Que su nombre se asociara a una especialidad concreta.', plan: 'Un solo tema, los contratos de artistas, y una carta quincenal que lo explica con casos cotidianos.', result: 'En el ejemplo, las consultas que recibe ya llegan con la pregunta adecuada.' },
 ];
 export const quotes = [
   ['Llegué con doce páginas sobre mí y me fui con una frase. Es la única que la gente repite.', 'Nuria, arquitecta'],
@@ -47,3 +47,34 @@ export const faqs = [
   ['¿Escribes tú mis publicaciones?', 'Las trabajamos mano a mano al principio y después las reviso. El objetivo es que dejes de necesitarme para eso.'],
   ['¿Trabajas con empresas?', 'Sí, cuando hay personas concretas que hablan en su nombre: fundadores, portavoces o equipos directivos.'],
 ] as const;
+
+/** Diagnóstico del nivel Premium: cada respuesta suma a uno o dos servicios (w) y, si pesa en el resultado, explica por qué (why). */
+export interface Choice { l: string; w: Partial<Record<'marca' | 'comunicacion' | 'posicionamiento' | 'mentoria', number>>; why: string }
+export const diagnosis: { q: string; o: Choice[] }[] = [
+  { q: '¿Qué pasa cuando alguien te pregunta a qué te dedicas?', o: [
+    { l: 'Me enredo y acabo diciendo mi cargo', w: { marca: 3 }, why: 'Te falta una frase propia que puedas decir sin pensar.' },
+    { l: 'Lo explico bien, pero nadie lo recuerda', w: { marca: 2, comunicacion: 1 }, why: 'Se te entiende, pero falta algo que se quede.' },
+    { l: 'En persona bien. Por escrito, no', w: { posicionamiento: 3 }, why: 'Lo que cuentas en persona todavía no está en tu perfil ni en tu web.' },
+    { l: 'Lo tengo claro y funciona', w: { mentoria: 2, comunicacion: 1 }, why: 'El mensaje ya lo tienes. Ahora toca sostenerlo.' } ] },
+  { q: '¿Quién te gustaría que te entendiera mejor?', o: [
+    { l: 'Clientes que aún no me conocen', w: { posicionamiento: 2, marca: 1 }, why: 'Quien no te conoce te buscará antes de escribirte.' },
+    { l: 'Mi equipo o mi empresa', w: { comunicacion: 2, mentoria: 1 }, why: 'Dentro de una empresa, lo que cuenta es cómo lo dices en voz alta.' },
+    { l: 'Medios o público de eventos', w: { comunicacion: 3 }, why: 'Un micrófono pide ideas cortas y respuestas preparadas.' },
+    { l: 'Gente de mi sector', w: { marca: 1, posicionamiento: 2 }, why: 'Tu sector ya te lee: conviene que siempre lea lo mismo.' } ] },
+  { q: '¿Qué tienes por delante?', o: [
+    { l: 'Un cambio de etapa', w: { marca: 3 }, why: 'Un cambio de etapa es el mejor momento para decidir qué quieres que se diga de ti.' },
+    { l: 'Una charla, una entrevista o una presentación', w: { comunicacion: 4 }, why: 'Tienes una fecha y conviene llegar con ensayos hechos.' },
+    { l: 'Nada urgente. Quiero que me encuentren', w: { posicionamiento: 3 }, why: 'Sin prisa se puede ordenar bien todo lo que ya existe sobre ti.' },
+    { l: 'Mantener lo que ya he empezado', w: { mentoria: 4 }, why: 'Lo difícil no es empezar, sino no soltar el hilo.' } ] },
+  { q: '¿Cómo prefieres trabajar?', o: [
+    { l: 'Intenso y corto', w: { comunicacion: 1, marca: 1 }, why: 'Te va un trabajo concentrado, con principio y final.' },
+    { l: 'Poco a poco, con revisiones', w: { mentoria: 3 }, why: 'Prefieres avanzar entre encuentros y corregir sobre la marcha.' },
+    { l: 'Que me ayudes a escribirlo', w: { posicionamiento: 2 }, why: 'Quieres ver tus textos terminados, no solo consejos.' } ] },
+];
+/** Primer paso que cada persona puede dar por su cuenta, según el servicio recomendado. */
+export const firstStep: Record<string, string> = {
+  marca: 'Pregunta a tres personas de confianza qué dirían de ti en una cena. Apunta solo las palabras que se repitan.',
+  comunicacion: 'Grábate un minuto contando tu idea. Escúchalo sin imagen y anota dónde dejas de atender.',
+  posicionamiento: 'Busca tu nombre y abre los tres primeros resultados. Comprueba si los tres cuentan lo mismo.',
+  mentoria: 'Elige un solo tema para el próximo mes y di que no a todo lo que no encaje en él.',
+};

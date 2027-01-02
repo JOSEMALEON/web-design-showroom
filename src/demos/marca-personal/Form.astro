@@ -1,0 +1,10 @@
+---
+/** Formulario de contacto de Elena, común a los tres niveles. Valida y no envía nada. */
+---
+<form data-demo-form><div data-field><label for="k-n">Nombre</label><input id="k-n" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div><div data-field><label for="k-e">Correo electrónico</label><input id="k-e" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo." /></div>
+        <div data-field><label for="k-m">¿Qué te gustaría que se entendiera mejor de ti?</label><textarea id="k-m" name="mensaje" rows="4" minlength="10" required data-required="Una frase es suficiente para empezar."></textarea></div>
+        <div data-field class="ok"><label><input type="checkbox" id="k-ok" name="acepto" required data-required="Marca la casilla para continuar." /><span>Entiendo que es una demostración y que nadie recibirá este mensaje.</span></label></div>
+        <button class="btn" type="submit">Enviar a Elena</button><p class="result" data-form-result role="status" tabindex="-1" hidden></p></form>
+<script>
+  import '@/scripts/demo-form';
+</script>

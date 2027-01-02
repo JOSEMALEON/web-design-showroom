@@ -1,0 +1,22 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro'; import LangLink from '@/components/demo/LangLink.astro'; import Pic from '@/components/demo/Pic.astro';
+import Form from '@/demos/marca-personal/Form.astro'; import Ways from '@/demos/marca-personal/Ways.astro';
+import { elena as e, demoNotice, story, values, services } from '@/data/marca-personal/elena'; import { url } from '@/lib/url';
+import '@/styles/fonts-elena.css'; import '@/demos/marca-personal/essential/essential.css';
+import text from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+const links = [['sobre-mi', 'Sobre mí'], ['servicios', 'Servicios'], ['contacto', 'Contacto']] as const;
+---
+<DemoLayout sector="marca-personal" level="essential" siteName={e.name} icon="/marcas/elena.svg" themeColor="#dbe3d8" preloadFonts={[text]} title="Elena Martín, estrategia y marca personal | Demostración Essential" description="Elena Martín, consultora ficticia de comunicación y marca personal, se presenta en una carta: quién es, qué hace y cómo escribirle."
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfessionalService', name: e.name, description: e.role, url: new URL(url('/marca-personal/essential/'), Astro.site).href, email: e.email, areaServed: 'ES' }}>
+  <header class="top"><nav aria-label="Principal">{links.map(([id, l]) => <a href={`#${id}`}>{l}</a>)}</nav><LangLink class="lang" /></header>
+  <main id="contenido">
+    <section class="letter" id="sobre-mi" aria-labelledby="t"><div class="pic"><Pic name="marca-personal/elena" sizes="(max-width: 56rem) 150vw, 75vw" eager /></div>
+      <div class="txt"><h1 id="t">Hola, soy Elena</h1><p class="big">Ayudo a profesionales con mucha experiencia a contar lo que hacen con sus propias palabras.</p><p class="go"><a class="btn" href="#contacto">Escríbeme</a><a class="link" href="#servicios">Ver en qué puedo ayudarte</a></p>
+        {story.map((p) => <p>{p}</p>)}<ul class="vals" role="list">{values.map(([t, d]) => <li><strong>{t}.</strong> {d}</li>)}</ul><p class="sign" translate="no">Elena Martín</p><p class="role">{e.role}</p></div></section>
+
+    <section class="serv" id="servicios" aria-labelledby="s-t"><h2 id="s-t">En qué puedo ayudarte</h2><ul role="list">{services.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p><p class="who">{s.who}</p></li>)}</ul></section>
+
+    <section class="contact" id="contacto" aria-labelledby="k-t"><div><h2 id="k-t">Ahora te toca a ti</h2><p class="big">Cuéntamelo con tus palabras. No hace falta que esté bien escrito: para eso estoy yo.</p><Ways /></div><Form /></section>
+  </main>
+  <footer><p>{demoNotice}</p></footer>
+</DemoLayout>
