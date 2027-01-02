@@ -27,5 +27,17 @@
  "{n} escalones": "{n} steps",
  "Sin escalones": "No steps",
  "{n} minutos más que el camino más corto": "{n} minutes longer than the shortest route",
- "por el camino más corto": "on the shortest route"
+ "por el camino más corto": "on the shortest route",
+ "El problema, en pocas palabras": "The problem, in a few words",
+ "Qué falla en lo que ya tienes": "What's wrong with what you already have",
+ "Qué idea quieres probar y con quién": "Which idea you want to test, and with whom",
+ "Cuéntame qué tienes en mente": "Tell me what you have in mind",
+ "{n} etapas": "{n} stages",
+ "Nada con «{q}». Prueba con «ayuda».": "Nothing for “{q}”. Try “help”.",
+ "1 resultado": "1 result",
+ "{n} resultados": "{n} results",
+ "Escribe una orden y pulsa Intro.": "Type a command and press Enter.",
+ "Hecho.": "Done.",
+ "Descargando el currículum.": "Downloading the CV.",
+ "Correo copiado: {s}": "Email copied: {s}"
 }

@@ -1,0 +1,10 @@
+---
+/** Formulario de contacto de Daniel, común a los tres niveles. Valida y no envía nada. */
+---
+<form data-demo-form><div data-field><label for="f-n">Tu nombre</label><input id="f-n" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div><div data-field><label for="f-e">Tu correo</label><input id="f-e" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo." /></div>
+      <div data-field><label for="f-t">Qué necesitas</label><select id="f-t" name="tipo"><option>Una herramienta a medida</option><option>Mejorar algo que ya existe</option><option>Un prototipo para probar una idea</option><option>Otra cosa</option></select></div>
+      <div data-field><label for="f-m">El problema, en pocas palabras</label><textarea id="f-m" name="mensaje" rows="5" minlength="15" required data-required="Cuéntame algo del problema."></textarea></div>
+      <button class="btn" type="submit">Enviar mensaje de prueba</button><p class="soft">Formulario de demostración: no se envía ni se guarda nada.</p><p class="result" data-form-result role="status" tabindex="-1" hidden></p></form>
+<script>
+  import '@/scripts/demo-form';
+</script>

@@ -1,0 +1,9 @@
+---
+import Layout from '@/demos/portfolio/professional/Layout.astro'; import Filters from '@/demos/portfolio/Filters.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images';
+import { projects, categories } from '@/data/portfolio/projects'; import { url } from '@/lib/url'; const root = url('/portfolio/professional/');
+---
+<Layout title="Proyectos | Daniel Vega, demostración Professional" description="Los seis casos de estudio de Daniel Vega, con filtros por tipo de proyecto y tecnología." page="list"
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: projects.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: new URL(`${root}proyectos/${x.id}/`, Astro.site).href })) }}>
+  <section class="p-h"><h1>Proyectos</h1><p class="lead">Seis encargos ficticios, contados desde el problema hasta lo que aprendí.</p></section>
+  <section class="p-l" aria-label="Casos de estudio"><Filters><ul class="grid" role="list" data-works>{projects.map((x, i) => <li data-cat={String(categories.indexOf(x.category) + 1)} data-tec={x.tech.join('|')}><a href={`${root}proyectos/${x.id}/`}><span class="s" style={`background:${x.bg}`}><Pic name={`portfolio/${x.id}-pantalla` as PicKey} sizes="(max-width: 48rem) 88vw, 44vw" alt="" widths={[360, 640, 960]} eager={i < 2} /></span><strong translate="no">{x.name}</strong><span>{x.line}</span><span class="t" translate="no">{x.tech.join(', ')}</span></a></li>)}</ul></Filters></section>
+</Layout>

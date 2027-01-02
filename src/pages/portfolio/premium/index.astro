@@ -1,10 +1,11 @@
 ---
-import Layout from '@/demos/portfolio/Layout.astro'; import Name from '@/demos/portfolio/Name.astro'; import Card from '@/demos/portfolio/Card.astro'; import Pic from '@/components/demo/Pic.astro';
+import Layout from '@/demos/portfolio/premium/Layout.astro'; import Name from '@/demos/portfolio/premium/Name.astro'; import Card from '@/demos/portfolio/premium/Card.astro'; import Pic from '@/components/demo/Pic.astro';
+import Form from '@/demos/portfolio/Form.astro'; import Nets from '@/demos/portfolio/Nets.astro'; import Filters from '@/demos/portfolio/Filters.astro'; import { cvHref } from '@/demos/portfolio/cv';
 import { person as p, bio, philosophy, strengths, interests, stages, from, to, skillGroups, soft } from '@/data/portfolio/person'; import { projects, categories } from '@/data/portfolio/projects';
-import { isEnglish } from '@/i18n'; import { url } from '@/lib/url';
-const root = url('/portfolio/premium/'); const cv = url(`/portfolio/cv-daniel-vega-${isEnglish(Astro.url.pathname) ? 'en' : 'es'}.pdf`);
-const used = (t: string) => projects.filter((x) => x.tech.includes(t)); const techs = [...new Set(projects.flatMap((x) => x.tech))].sort((a, b) => a.localeCompare(b));
-const pct = (y: number) => ((y - from) / (to - from)) * 100; const nets = ['GitHub', 'LinkedIn', 'Mastodon'];
+import { url } from '@/lib/url';
+const root = url('/portfolio/premium/'); const cv = cvHref(Astro.url.pathname);
+const used = (t: string) => projects.filter((x) => x.tech.includes(t));
+const pct = (y: number) => ((y - from) / (to - from)) * 100;
 ---
 <Layout title="Daniel Vega, desarrollador y diseñador digital | Demostración Premium" description="Portfolio ficticio de Daniel Vega: seis proyectos que se pueden probar en la propia página, recorrido, habilidades y contacto." page="home"
   jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: p.name, jobTitle: p.role, url: new URL(root, Astro.site).href, address: { '@type': 'PostalAddress', addressLocality: p.city }, knowsAbout: interests } }}>
@@ -17,10 +18,9 @@ const pct = (y: number) => ((y - from) / (to - from)) * 100; const nets = ['GitH
   </section>
 
   <section class="sec" id="proyectos" aria-labelledby="p-t"><div class="sec-h"><h2 id="p-t">Seis proyectos que puedes probar</h2><p>Son encargos ficticios, pero cada uno tiene dentro una pieza que funciona.</p></div>
-    <form class="filters" data-filters><fieldset><legend class="sr-only">Tipo de proyecto</legend>{['Todos', ...categories].map((c, i) => <label><input type="radio" name="cat" value={i ? String(i) : ''} checked={!i} /><span>{c}</span></label>)}</fieldset>
-      <label class="sel"><span>Tecnología</span><select name="tec"><option value="">Cualquiera</option>{techs.map((t) => <option value={t} translate="no">{t}</option>)}</select></label><p role="status" data-count></p></form>
+    <Filters>
     <ul class="works" role="list" data-works>{projects.map((x, i) => <li data-cat={String(categories.indexOf(x.category) + 1)} data-tec={x.tech.join('|')}><Card p={x} eager={i === 0} /></li>)}</ul>
-    <div class="none" data-none hidden><p>Ningún proyecto de este tipo usa esa tecnología.</p><button type="button" class="btn" data-reset>Ver todos</button></div>
+    </Filters>
   </section>
 
   <section class="sec about" id="sobre-mi" aria-labelledby="a-t"><h2 id="a-t">Me gusta estar donde está el problema</h2>
@@ -43,19 +43,11 @@ const pct = (y: number) => ((y - from) / (to - from)) * 100; const nets = ['GitH
 
   <section class="sec contact" id="contacto" aria-labelledby="c-t"><div><h2 id="c-t">Cuéntame qué no funciona</h2><p class="big-p">Con un par de frases me basta para saber si puedo ayudarte.</p>
       <p class="mail"><span translate="no">{p.email}</span><button type="button" class="btn line" data-copy={p.email}>Copiar correo</button></p>
-      <ul class="nets" role="list">{nets.map((n) => <li><button type="button" data-t-note={`En una web real se abriría el perfil de ${n}. Daniel es un personaje ficticio y no tiene uno.`}><span translate="no">{n}</span></button></li>)}</ul></div>
-    <form data-demo-form><div data-field><label for="f-n">Tu nombre</label><input id="f-n" name="nombre" autocomplete="name" required data-required="Escribe tu nombre." /></div><div data-field><label for="f-e">Tu correo</label><input id="f-e" name="correo" type="email" autocomplete="email" required data-required="Escribe tu correo." /></div>
-      <div data-field><label for="f-t">Qué necesitas</label><select id="f-t" name="tipo"><option>Una herramienta a medida</option><option>Mejorar algo que ya existe</option><option>Un prototipo para probar una idea</option><option>Otra cosa</option></select></div>
-      <div data-field><label for="f-m">El problema, en pocas palabras</label><textarea id="f-m" name="mensaje" rows="5" minlength="15" required data-required="Cuéntame algo del problema."></textarea></div>
-      <button class="btn" type="submit">Enviar mensaje de prueba</button><p class="soft">Formulario de demostración: no se envía ni se guarda nada.</p><p class="result" data-form-result role="status" tabindex="-1" hidden></p></form>
+      <Nets /></div>
+    <Form />
   </section>
 </Layout>
 <script>
-  import '@/scripts/demo-form'; import { swap } from '@/scripts/portfolio/ui'; import { t } from '@/scripts/i18n';
-  const f = document.querySelector<HTMLFormElement>('[data-filters]')!; const list = document.querySelector<HTMLElement>('[data-works]')!; const items = [...list.children] as HTMLElement[]; const none = document.querySelector<HTMLElement>('[data-none]')!; const sel = f.elements.namedItem('tec') as HTMLSelectElement;
-  const paint = () => { const d = new FormData(f), cat = d.get('cat'), tec = String(d.get('tec')); let n = 0; items.forEach((li) => { const ok = (!cat || li.dataset.cat === cat) && (!tec || li.dataset.tec!.split('|').includes(tec)); li.hidden = !ok; if (ok) n++; }); list.classList.toggle('some', n < items.length); none.hidden = n > 0; document.querySelector('[data-count]')!.textContent = n === 1 ? t('1 proyecto') : t('{n} proyectos', { n }); const u = new URL(location.href); tec ? u.searchParams.set('tec', tec) : u.searchParams.delete('tec'); cat ? u.searchParams.set('tipo', String(cat)) : u.searchParams.delete('tipo'); history.replaceState(history.state, '', u); };
-  f.addEventListener('change', () => swap(paint)); f.addEventListener('submit', (e) => e.preventDefault()); document.querySelector('[data-reset]')!.addEventListener('click', () => { f.reset(); sel.value = ''; (f.querySelector('input') as HTMLInputElement).checked = true; swap(paint); f.querySelector('input')!.focus(); });
-  const q = new URLSearchParams(location.search), want = q.get('tec'); if (want && [...sel.options].some((o) => o.value === want)) sel.value = want; const c = f.querySelector<HTMLInputElement>(`[name=cat][value="${CSS.escape(q.get('tipo') ?? '')}"]`); if (c) c.checked = true; paint();
   const s = document.querySelector<HTMLElement>('[data-skills]')!; const pick = (n: string) => { s.querySelectorAll<HTMLElement>('[data-skill]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.skill === n))); s.querySelectorAll<HTMLElement>('[data-use]').forEach((d) => (d.hidden = d.dataset.use !== n)); };
   s.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-skill]'); if (b) pick(b.dataset.skill!); }); pick('TypeScript');
 </script>

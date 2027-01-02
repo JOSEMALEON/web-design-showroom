@@ -1,0 +1,53 @@
+---
+/** Buscador global y consola: se escribe lo que se busca o una orden («tema claro», «abrir telar»). Se abre con el botón o con la tecla «/». */
+import { person as p, stages, skillGroups } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
+interface Props { cv: string } const { cv } = Astro.props; const root = url('/portfolio/premium/');
+const groups = [
+  ['Proyectos', projects.map((x) => ({ l: x.name, d: x.line, k: x.tech.join(' '), h: `${root}proyectos/${x.id}/`, n: true }))],
+  ['Secciones', [['Sobre mí', 'sobre-mi'], ['Recorrido', 'recorrido'], ['Habilidades', 'habilidades'], ['Contacto', 'contacto']].map(([l, id]) => ({ l: l!, d: '', k: '', h: `${root}#${id}`, n: false })).concat({ l: 'Currículum', d: '', k: 'cv', h: `${root}cv/`, n: false })],
+  ['Recorrido', stages.map((s) => ({ l: s.title, d: `${s.place}. ${s.years}`, k: '', h: `${root}#recorrido`, n: false }))],
+  ['Herramientas', skillGroups.flatMap((g) => g.items).filter(([n]) => projects.some((x) => x.tech.includes(n))).map(([n, u]) => ({ l: n, d: u, k: '', h: `${root}?tec=${encodeURIComponent(n)}#proyectos`, n: true }))],
+] as const;
+const orders = [
+  ['ayuda', 'Lista todas las órdenes', 'help', { help: '' }], ['quién eres', 'Me presento en una línea', 'quien who', { 'data-t-say': `${p.name}. ${p.role}.` }], ['disponibilidad', '¿Tengo hueco?', '', { 'data-t-say': `${p.available}. Es un dato de demostración.` }],
+  ['tema claro', 'Cambia los colores', 'light', { theme: 'claro' }], ['tema oscuro', 'Cambia los colores', 'dark', { theme: 'oscuro' }], ['descargar cv', 'Currículum en PDF', 'pdf curriculum', { cv: '' }], ['copiar correo', p.email, 'email', { mail: p.email }], ['cambiar idioma', 'Español o inglés', 'english language ingles', { lang: '' }],
+] as const;
+---
+<button type="button" class="ico find-b" data-find-go aria-label="Buscar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z" /></svg></button>
+<dialog id="buscar" class="find" aria-label="Buscador y consola">
+  <form data-find><label for="q" class="sr-only">Busca un proyecto o escribe una orden</label><span aria-hidden="true">/</span><input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="telar, canvas, tema claro…" aria-describedby="q-h" /><button type="button" class="menu-b" data-close>Cerrar</button></form>
+  <p class="f-h" id="q-h">Busca un proyecto, una herramienta o una etapa. También entiende órdenes: escribe «ayuda» para verlas.</p>
+  <p class="f-out" data-out role="status"></p>
+  <div class="f-res" data-results>
+    {groups.map(([t, items]) => <section data-g><h2>{t}</h2><ul role="list">{items.map((x) => <li data-i data-k={x.k}><a href={x.h}><strong translate={x.n ? 'no' : undefined}>{x.l}</strong>{x.d && <span>{x.d}</span>}</a></li>)}</ul></section>)}
+    <section data-g data-orders><h2>Órdenes</h2><ul role="list">{orders.map(([l, d, k, a]) => <li data-i data-k={k}><button type="button" {...Object.fromEntries(Object.entries(a).map(([n, v]) => [n.startsWith('data-') ? n : `data-do-${n}`, v]))}><strong>{l}</strong><span translate={d === p.email ? 'no' : undefined}>{d}</span></button></li>)}</ul></section>
+  </div>
+  <a hidden href={cv} download data-cv-go tabindex="-1">CV</a>
+</dialog>
+<script>
+  import { t } from '@/scripts/i18n'; import { copy } from '@/scripts/demo-note'; import { track } from '@/scripts/analytics';
+  const d = document.querySelector<HTMLDialogElement>('#buscar')!, q = d.querySelector<HTMLInputElement>('#q')!, out = d.querySelector<HTMLElement>('[data-out]')!; const groups = [...d.querySelectorAll<HTMLElement>('[data-g]')], items = [...d.querySelectorAll<HTMLElement>('[data-i]')];
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); const text = new Map(items.map((i) => [i, plain(`${i.textContent} ${i.dataset.k}`)])); const title = new Map(items.map((i) => [i, plain(i.querySelector('strong')!.textContent!)]));
+  const shown = () => items.filter((i) => !i.hidden); const go = (i: HTMLElement) => i.querySelector<HTMLElement>('a, button')!;
+  const paint = (all = false) => {
+    /* «abrir telar» y «open telar» buscan «telar». */
+    const s = plain(q.value).trim().replace(/^(abrir|abre|ver|ir a|buscar|open|see|go to|find)\s+/, ''), words = s.split(/\s+/).filter(Boolean);
+    items.forEach((i) => (i.hidden = all ? !i.closest('[data-orders]') : !words.every((w) => text.get(i)!.includes(w)))); if (!words.length && !all) groups.slice(1, 4).forEach((g) => g.querySelectorAll<HTMLElement>('[data-i]').forEach((i) => (i.hidden = true)));
+    groups.forEach((g) => (g.hidden = !g.querySelector('[data-i]:not([hidden])'))); const n = shown().length; out.textContent = !words.length || all ? '' : n === 0 ? t('Nada con «{q}». Prueba con «ayuda».', { q: q.value.trim() }) : n === 1 ? t('1 resultado') : t('{n} resultados', { n });
+    /* Lo que se abre con Intro: primero quien empieza por lo escrito. */
+    d.querySelector('.first')?.classList.remove('first'); const top = words.length && !all ? shown().find((i) => title.get(i)!.startsWith(s)) ?? shown()[0] : undefined; top?.classList.add('first'); return top;
+  };
+  const open = () => { if (d.open) return; d.showModal(); q.value = ''; paint(); q.focus(); track('demo_action', { sector: 'portfolio', action: 'buscador' }); };
+  document.querySelector('[data-find-go]')!.addEventListener('click', open);
+  addEventListener('keydown', (e) => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !document.querySelector('dialog[open]') && !(e.target as Element).closest?.('input, textarea, select')) { e.preventDefault(); open(); } });
+  q.addEventListener('input', () => paint()); d.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); const top = paint(); if (top) go(top).click(); });
+  d.addEventListener('keydown', (e) => { const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!step) return; e.preventDefault(); const list = shown(), at = list.findIndex((i) => i.contains(document.activeElement)) + step; at < 0 ? q.focus() : go(list[Math.min(at, list.length - 1)]!)?.focus(); });
+  const dark = () => document.documentElement.dataset.theme !== 'claro'; const say = (s: string) => { out.textContent = s; };
+  d.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('.f-res a'); if (a) { d.close(); return; } const b = (e.target as Element).closest<HTMLElement>('.f-res button'); if (!b) return; const o = b.dataset;
+    if (o.tSay) say(o.tSay); else if (o.doHelp !== undefined) { paint(true); say(t('Escribe una orden y pulsa Intro.')); q.select(); q.focus(); }
+    else if (o.doTheme) { if ((o.doTheme === 'oscuro') !== dark()) document.querySelector<HTMLElement>('[data-theme-go]')!.click(); say(t('Hecho.')); }
+    else if (o.doCv !== undefined) { d.querySelector<HTMLElement>('[data-cv-go]')!.click(); say(t('Descargando el currículum.')); }
+    else if (o.doMail) { d.close(); copy(o.doMail, t('Correo copiado: {s}', { s: o.doMail })); } else if (o.doLang !== undefined) document.querySelector<HTMLElement>('header [data-lang-link]')!.click();
+  });
+</script>

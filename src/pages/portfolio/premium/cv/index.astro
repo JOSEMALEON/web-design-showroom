@@ -1,7 +1,7 @@
 ---
 /** Currículum en página. scripts/cv.mjs lo imprime en PDF en los dos idiomas. */
-import Layout from '@/demos/portfolio/Layout.astro'; import { person as p, stages, skillGroups, strengths, demoNotice } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { isEnglish } from '@/i18n'; import { url } from '@/lib/url';
-const cv = url(`/portfolio/cv-daniel-vega-${isEnglish(Astro.url.pathname) ? 'en' : 'es'}.pdf`);
+import Layout from '@/demos/portfolio/premium/Layout.astro'; import { person as p, stages, skillGroups, strengths, demoNotice } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { cvHref } from '@/demos/portfolio/cv';
+const cv = cvHref(Astro.url.pathname);
 ---
 <Layout title="Currículum | Daniel Vega, demostración Premium" description="Currículum ficticio de Daniel Vega: trabajo, formación, herramientas y proyectos en una sola página." page="cv">
   <article class="paper"><header><h1 translate="no">{p.name}</h1><p>{p.role}</p><p><span translate="no">{p.email}</span><br />{p.city}</p></header>

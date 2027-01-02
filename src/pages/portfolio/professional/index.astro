@@ -1,0 +1,17 @@
+---
+import Layout from '@/demos/portfolio/professional/Layout.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images'; import { cvHref } from '@/demos/portfolio/cv';
+import { person as p, bio, strengths, interests } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
+const root = url('/portfolio/professional/');
+---
+<Layout title="Daniel Vega, desarrollador y diseñador digital | Demostración Professional" description="Portfolio ficticio de Daniel Vega con seis casos de estudio, trayectoria, habilidades y contacto." page="home"
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: p.name, jobTitle: p.role, url: new URL(root, Astro.site).href, address: { '@type': 'PostalAddress', addressLocality: p.city }, knowsAbout: interests } }}>
+  <section class="hero"><h1>Menos pantallas, mejor pensadas</h1><div class="h-b"><p class="lead">Soy <span translate="no">Daniel Vega</span>, desarrollador de software y diseñador de experiencias digitales en Valencia.</p><p class="go"><a class="btn" href={`${root}proyectos/`}>Ver los casos</a><a class="btn line" href={cvHref(Astro.url.pathname)} download>Descargar CV</a></p></div></section>
+
+  <section class="index" aria-labelledby="i-t"><h2 id="i-t">Seis casos de estudio</h2>
+    <ol role="list">{projects.map((x) => <li><a href={`${root}proyectos/${x.id}/`}><span class="y">{x.year}</span><strong translate="no">{x.name}</strong><span class="k">{x.category}</span><span class="l">{x.line}</span><span class="p" style={`background:${x.bg}`}><Pic name={`portfolio/${x.id}` as PicKey} sizes="(max-width: 64rem) 30vw, 34vw" alt="" widths={[240, 480, 800]} /></span></a></li>)}</ol></section>
+
+  <section class="who" aria-labelledby="w-t"><div class="w-pic"><Pic name="portfolio/daniel" sizes="(max-width: 56rem) 90vw, 34vw" widths={[360, 640, 960, 1152]} /></div>
+    <div><h2 id="w-t">Un trabajo de escuchar</h2>{bio.map((t) => <p class="lead">{t}</p>)}<dl>{strengths.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl><p class="go"><a class="btn line" href={`${root}trayectoria/`}>Ver mi trayectoria</a></p></div></section>
+
+  <section class="call" aria-labelledby="c-t"><h2 id="c-t">¿Qué no funciona?</h2><p class="lead">Con un par de frases me basta para saber si puedo ayudarte.</p><a class="btn" href={`${root}contacto/`}>Contármelo</a></section>
+</Layout>

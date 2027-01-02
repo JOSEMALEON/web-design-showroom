@@ -1,0 +1,23 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro'; import LangLink from '@/components/demo/LangLink.astro'; import { cvHref } from '../cv';
+import { person as p, demoNotice } from '@/data/portfolio/person'; import { url } from '@/lib/url';
+import '@/styles/fonts-vega.css'; import './professional.css';
+import display from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url'; import text from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+interface Props { title: string; description: string; jsonLd?: object; page?: string; ogType?: 'website' | 'article' }
+const { title, description, jsonLd, page = '', ogType } = Astro.props; const root = url('/portfolio/professional/'); const cv = cvHref(Astro.url.pathname);
+const links = [['proyectos/', 'Proyectos'], ['trayectoria/', 'Trayectoria'], ['contacto/', 'Contacto']] as const; const here = Astro.url.pathname;
+/** Como en Premium, el tema se decide antes de pintar. Aquí el claro es el de partida. */
+const boot = `(function(d){try{d=localStorage.getItem('dv-tema')}catch(e){}document.documentElement.dataset.theme=d==='oscuro'?'oscuro':'claro'})()`;
+---
+<DemoLayout sector="portfolio" level="professional" siteName={p.name} icon="/marcas/vega.svg" themeColor="#ffc9d6" preloadFonts={[display, text]} title={title} description={description} jsonLd={jsonLd} boot={boot} bodyClass={page} ogType={ogType}>
+  <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <header class="top"><a class="brand" href={root}><span translate="no">{p.name}</span></a>
+    <nav aria-label="Principal" class="links">{links.map(([h, l]) => <a href={`${root}${h}`} aria-current={here.includes(`professional/${h}`) ? 'page' : undefined}>{l}</a>)}</nav>
+    <div class="acts"><button type="button" class="ico" data-theme-go data-claro="#ffc9d6" data-oscuro="#2d0a19" aria-label="Modo claro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" /></svg></button><LangLink class="lang" /><button type="button" class="menu-b" data-open="menu" aria-haspopup="dialog">Menú</button></div></header>
+  <dialog id="menu" class="menu" aria-label="Menú"><button type="button" class="menu-b" data-close>Cerrar</button><nav aria-label="Páginas"><a href={root}>Inicio</a>{links.map(([h, l]) => <a href={`${root}${h}`}>{l}</a>)}</nav><a class="btn" href={cv} download>Descargar CV en PDF</a></dialog>
+  <main id="contenido"><slot /></main>
+  <footer class="foot"><p>{demoNotice}</p><nav aria-label="Pie"><a href={`${root}proyectos/`}>Proyectos</a><a href={`${root}trayectoria/`}>Trayectoria</a><a href={cv} download>Descargar CV</a></nav></footer>
+</DemoLayout>
+<script>
+  import '@/scripts/dialogs'; import '@/scripts/demo-note'; import '@/scripts/portfolio/ui';
+</script>

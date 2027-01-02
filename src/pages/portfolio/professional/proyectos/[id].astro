@@ -1,0 +1,26 @@
+---
+import Layout from '@/demos/portfolio/professional/Layout.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images'; import { projects, type Project } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
+export const getStaticPaths = () => projects.map((p, i) => ({ params: { id: p.id }, props: { p, prev: projects.at(i - 1)!, next: projects[(i + 1) % projects.length]! } }));
+const { p, prev, next } = Astro.props as { p: Project; prev: Project; next: Project }; const root = url('/portfolio/professional/'); const k = (v = '') => `portfolio/${p.id}${v}` as PicKey;
+const parts = [['problema', 'El problema'], ['proceso', 'El proceso'], ['solucion', 'La solución'], ['imagenes', 'Imágenes'], ['aprendido', 'Lo que aprendí']] as const;
+---
+<Layout title={`${p.name}, caso de estudio | Daniel Vega, demostración Professional`} description={`${p.line} Problema, proceso y solución de un proyecto ficticio.`} page="case" ogType="article"
+  jsonLd={{ '@context': 'https://schema.org', '@graph': [{ '@type': 'CreativeWork', name: p.name, abstract: p.line, dateCreated: p.year, keywords: p.tech.join(', '), creator: { '@type': 'Person', name: 'Daniel Vega' } }, { '@type': 'BreadcrumbList', itemListElement: [['Proyectos', `${root}proyectos/`], [p.name, `${root}proyectos/${p.id}/`]].map(([name, h], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(h!, Astro.site).href })) }] }}>
+  <article>
+    <header class="c-h" style={`background:${p.bg};color:${p.ink}`}><nav aria-label="Ruta de navegación"><a href={`${root}proyectos/`}>Proyectos</a></nav><h1 translate="no">{p.name}</h1><p>{p.line}</p></header>
+    <div class="c-b"><aside><nav aria-label="En este caso"><ol role="list">{parts.map(([id, l]) => <li><a href={`#${id}`} data-sec={id}>{l}</a></li>)}</ol></nav>
+        <dl><div><dt>Año</dt><dd>{p.year}</dd></div><div><dt>Tipo</dt><dd>{p.category}</dd></div><div><dt>Mi trabajo</dt><dd>{p.role}</dd></div><div><dt>Tecnologías</dt><dd>{p.tech.map((t) => <a href={`${root}proyectos/?tec=${encodeURIComponent(t)}`} translate="no">{t}</a>)}</dd></div></dl></aside>
+      <div class="c-t">
+        <section id="problema"><h2>El problema</h2><p class="lead">{p.problem}</p></section>
+        <section id="proceso"><h2>El proceso</h2><ol class="steps" role="list">{p.steps.map(([t, d], i) => <li><span aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}</ol></section>
+        <section id="solucion"><h2>La solución</h2><p class="lead">{p.solution}</p><dl class="feat">{p.features.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+        <section id="imagenes"><h2>Imágenes</h2><div class="gal" data-gal><button type="button" aria-label="Ampliar la fotografía"><Pic name={k()} sizes="(max-width: 64rem) 92vw, 64vw" /></button><button type="button" aria-label="Ampliar la vista de ordenador"><Pic name={k('-pantalla')} sizes="(max-width: 64rem) 66vw, 46vw" /></button><button type="button" aria-label="Ampliar la vista de teléfono"><Pic name={k('-movil')} sizes="(max-width: 64rem) 26vw, 18vw" widths={[360, 640, 780]} /></button></div></section>
+        <section id="aprendido"><h2>Lo que aprendí</h2><p class="lead">{p.learned}</p></section>
+      </div></div>
+  </article>
+  <nav class="c-n" aria-label="Más casos">{[[prev, 'Caso anterior'], [next, 'Caso siguiente']].map(([x, l]) => { const q = x as Project; return <a href={`${root}proyectos/${q.id}/`} style={`background:${q.bg};color:${q.ink}`}><span>{l as string}</span><strong translate="no">{q.name}</strong></a>; })}</nav>
+  <dialog class="zoom" data-zoom-dlg aria-label="Imagen ampliada"><div data-slot></div><p><button type="button" data-go="-1">Anterior</button><span data-pos></span><button type="button" data-go="1">Siguiente</button><button type="button" data-x>Cerrar</button></p></dialog>
+</Layout>
+<script>
+  import { gallery } from '@/scripts/gallery'; gallery(document.querySelector<HTMLElement>('[data-gal]')!, document.querySelector<HTMLDialogElement>('[data-zoom-dlg]')!);
+</script>

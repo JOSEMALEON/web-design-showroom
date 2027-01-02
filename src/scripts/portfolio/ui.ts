@@ -2,10 +2,14 @@ import { track } from '@/scripts/analytics';
 /** Tema claro u oscuro: se recuerda en el navegador y cambia con un fundido donde se puede. */
 const root = document.documentElement, b = document.querySelector<HTMLElement>('[data-theme-go]')!, meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const paint = () => { const light = root.dataset.theme === 'claro'; b.setAttribute('aria-pressed', String(light)); meta.content = light ? '#dcebed' : '#072a36'; };
+const paint = () => { const light = root.dataset.theme === 'claro'; b.setAttribute('aria-pressed', String(light)); meta.content = b.dataset[light ? 'claro' : 'oscuro']!; };
 /** Una transición interrumpida por otra no es un error: el cambio se hace igual. */
-const hush = (v?: ViewTransition | null) => { v?.ready.catch(() => {}); v?.finished.catch(() => {}); };
-for (const e of ['pageswap', 'pagereveal']) addEventListener(e, (ev) => hush((ev as Event & { viewTransition?: ViewTransition | null }).viewTransition));
+const hush = (v?: ViewTransition | null) => { v?.ready.catch(() => {}); v?.finished.catch(() => {}); v?.updateCallbackDone.catch(() => {}); };
+type Turn = Event & { viewTransition?: ViewTransition | null; activation?: { entry?: { url?: string | null } } };
+const level = /^.*?\/portfolio\/[a-z]+\//.exec(location.pathname)?.[0] ?? location.pathname;
+addEventListener('pagereveal', (ev) => hush((ev as Turn).viewTransition));
+/* Al salir hacia otra web del catálogo no hay transición: la página de destino no la espera. */
+addEventListener('pageswap', (ev) => { const { viewTransition: v, activation: a } = ev as Turn; hush(v); if (v && !(a?.entry?.url && new URL(a.entry.url).pathname.startsWith(level))) v.skipTransition(); });
 /** Cambio con transición de vista si el navegador la tiene; si no, directo. */
 export const swap = (f: () => void) => { if (still.matches || !document.startViewTransition) f(); else hush(document.startViewTransition(f)); };
 b.addEventListener('click', () => swap(() => { root.dataset.theme = root.dataset.theme === 'claro' ? 'oscuro' : 'claro'; paint(); try { localStorage.setItem('dv-tema', root.dataset.theme); } catch { /* solo en esta página */ } })); paint();

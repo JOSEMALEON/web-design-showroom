@@ -1,0 +1,37 @@
+---
+import DemoLayout from '@/layouts/DemoLayout.astro'; import LangLink from '@/components/demo/LangLink.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images';
+import Form from '@/demos/portfolio/Form.astro'; import Nets from '@/demos/portfolio/Nets.astro'; import { cvHref } from '@/demos/portfolio/cv';
+import { person as p, demoNotice, bio, stages, skillGroups } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
+import '@/styles/fonts-vega.css'; import '@/demos/portfolio/essential/essential.css';
+import text from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'; import display from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
+const links = [['proyectos', 'Proyectos'], ['sobre-mi', 'Sobre mí'], ['contacto', 'Contacto']] as const; const cv = cvHref(Astro.url.pathname);
+const chosen = ['marea', 'telar', 'umbral'].map((id) => projects.find((x) => x.id === id)!);
+---
+<DemoLayout sector="portfolio" level="essential" siteName={p.name} icon="/marcas/vega.svg" themeColor="#e6f0f1" preloadFonts={[text, display]} title="Daniel Vega, desarrollador y diseñador digital | Demostración Essential" description="Portfolio ficticio de Daniel Vega en una sola página: quién es, tres proyectos, experiencia, currículum y contacto."
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'Person', name: p.name, jobTitle: p.role, url: new URL(url('/portfolio/essential/'), Astro.site).href, address: { '@type': 'PostalAddress', addressLocality: p.city } }}>
+  <div class="half">
+    <div class="face" role="region" aria-label="Retrato"><Pic name="portfolio/daniel" sizes="(max-width: 56rem) 100vw, 40vw" eager widths={[360, 640, 960, 1152]} /></div>
+    <div class="col">
+      <header class="top"><nav aria-label="Principal">{links.map(([id, l]) => <a href={`#${id}`}>{l}</a>)}</nav><LangLink class="lang" /></header>
+      <main id="contenido">
+        <section class="hello"><h1 translate="no">{p.name}</h1><p class="role">{p.role}</p><p class="value">{p.value}</p><p class="go"><a class="btn" href={cv} download>Descargar CV</a><a class="link" href="#contacto">Escribirme</a></p></section>
+
+        <section id="proyectos" aria-labelledby="p-t"><h2 id="p-t">Tres proyectos recientes</h2><p class="lead">Son encargos ficticios. Toca una imagen para verla grande.</p>
+          <div class="works" data-gal>{chosen.map((x) => <article style={`--bg-p:${x.bg};--ink-p:${x.ink}`}><button type="button" aria-label={`Ampliar ${x.name}`}><Pic name={`portfolio/${x.id}-pantalla` as PicKey} sizes="(max-width: 56rem) 88vw, 50vw" widths={[360, 640, 960, 1600]} /></button><h3 translate="no">{x.name}</h3><p>{x.solution}</p><p class="tec" translate="no">{x.tech.join(', ')}</p></article>)}</div></section>
+
+        <section id="sobre-mi" aria-labelledby="a-t"><h2 id="a-t">Sobre mí</h2>{bio.map((t) => <p class="lead">{t}</p>)}
+          <h3>Con qué trabajo</h3><dl class="tools">{skillGroups.map((g) => <div><dt>{g.title}</dt><dd translate="no">{g.items.map(([n]) => n).join(', ')}</dd></div>)}</dl>
+          <h3>Experiencia y formación</h3><ul class="path" role="list">{stages.filter((s) => s.kind !== 'Certificado de ejemplo').map((s) => <li><span>{s.years}</span><div><strong>{s.title}</strong><span>{s.place}</span></div></li>)}</ul></section>
+
+        <section id="contacto" aria-labelledby="c-t"><h2 id="c-t">¿Hablamos?</h2><p class="lead">Escríbeme con un par de frases y te digo si puedo ayudarte.</p><p class="mail"><span translate="no">{p.email}</span><button type="button" class="link" data-copy={p.email}>Copiar correo</button></p><Nets /><Form /></section>
+      </main>
+      <footer>{demoNotice}</footer>
+    </div>
+  </div>
+  <dialog class="zoom" data-zoom-dlg aria-label="Imagen ampliada"><div data-slot></div><p><button type="button" data-go="-1">Anterior</button><span data-pos></span><button type="button" data-go="1">Siguiente</button><button type="button" data-x>Cerrar</button></p></dialog>
+</DemoLayout>
+<script>
+  import { gallery } from '@/scripts/gallery'; import { track } from '@/scripts/analytics';
+  gallery(document.querySelector<HTMLElement>('[data-gal]')!, document.querySelector<HTMLDialogElement>('[data-zoom-dlg]')!);
+  document.querySelector('a[download]')!.addEventListener('click', () => track('demo_action', { sector: 'portfolio', action: 'cv' }));
+</script>

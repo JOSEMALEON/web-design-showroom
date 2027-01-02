@@ -2,10 +2,11 @@
 import DemoLayout from '@/layouts/DemoLayout.astro';
 import LangLink from '@/components/demo/LangLink.astro';
 import { person as p, demoNotice } from '@/data/portfolio/person';
-import { isEnglish } from '@/i18n';
+import { cvHref } from '../cv';
+import Search from './Search.astro';
 import { url } from '@/lib/url';
 import '@/styles/fonts-vega.css';
-import './portfolio.css';
+import './premium.css';
 import display from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
 import text from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 interface Props { title: string; description: string; jsonLd?: object; page?: string; ogType?: 'website' | 'article' }
@@ -14,14 +15,14 @@ const root = url('/portfolio/premium/');
 const links = [['proyectos', 'Proyectos'], ['sobre-mi', 'Sobre mí'], ['recorrido', 'Recorrido'], ['habilidades', 'Habilidades'], ['contacto', 'Contacto']] as const;
 /** Recupera el tema elegido antes de pintar para que no haya destello. */
 const boot = `(function(d){try{d=localStorage.getItem('dv-tema')}catch(e){}document.documentElement.dataset.theme=d==='claro'?'claro':'oscuro'})()`;
-const cv = url(`/portfolio/cv-daniel-vega-${isEnglish(Astro.url.pathname) ? 'en' : 'es'}.pdf`);
+const cv = cvHref(Astro.url.pathname);
 ---
 <DemoLayout sector="portfolio" level="premium" siteName={p.name} icon="/marcas/vega.svg" themeColor="#072a36" preloadFonts={[display, text]} title={title} description={description} jsonLd={jsonLd} boot={boot} bodyClass={page} ogType={ogType}>
   {/* En línea: si el navegador pinta antes de leer la hoja de estilos, la transición entre páginas falla. */}
   <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <header class="top"><a class="brand" href={root} aria-label="DV, Daniel Vega, inicio"><span aria-hidden="true">DV</span></a>
     <nav aria-label="Principal" class="links">{links.map(([id, l]) => <a href={`${root}#${id}`} data-sec={id}>{l}</a>)}</nav>
-    <div class="acts"><button type="button" class="ico" data-theme-go aria-label="Modo claro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" /></svg></button><LangLink class="lang" /><button type="button" class="menu-b" data-open="menu" aria-haspopup="dialog">Menú</button></div></header>
+    <div class="acts"><Search cv={cv} /><button type="button" class="ico" data-theme-go data-claro="#dcebed" data-oscuro="#072a36" aria-label="Modo claro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" /></svg></button><LangLink class="lang" /><button type="button" class="menu-b" data-open="menu" aria-haspopup="dialog">Menú</button></div></header>
   <dialog id="menu" class="menu" aria-label="Menú"><button type="button" class="menu-b" data-close>Cerrar</button><nav aria-label="Secciones">{links.map(([id, l]) => <a href={`${root}#${id}`} data-close>{l}</a>)}</nav><a class="btn" href={cv} download>Descargar CV en PDF</a></dialog>
   <main id="contenido"><slot /></main>
   <footer class="foot"><p>{demoNotice}</p><p><a href={`${root}cv/`}>Ver el currículum</a><a href="#contenido">Volver arriba</a></p></footer>

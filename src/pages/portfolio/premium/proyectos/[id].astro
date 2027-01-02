@@ -1,6 +1,6 @@
 ---
-import Layout from '@/demos/portfolio/Layout.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images'; import { projects, type Project } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
-import Marea from '@/demos/portfolio/minis/Marea.astro'; import Anden from '@/demos/portfolio/minis/Anden.astro'; import Telar from '@/demos/portfolio/minis/Telar.astro'; import Compas from '@/demos/portfolio/minis/Compas.astro'; import Faro from '@/demos/portfolio/minis/Faro.astro'; import Umbral from '@/demos/portfolio/minis/Umbral.astro';
+import Layout from '@/demos/portfolio/premium/Layout.astro'; import Pic from '@/components/demo/Pic.astro'; import type { PicKey } from '@/data/images'; import { projects, type Project } from '@/data/portfolio/projects'; import { url } from '@/lib/url';
+import Marea from '@/demos/portfolio/premium/minis/Marea.astro'; import Anden from '@/demos/portfolio/premium/minis/Anden.astro'; import Telar from '@/demos/portfolio/premium/minis/Telar.astro'; import Compas from '@/demos/portfolio/premium/minis/Compas.astro'; import Faro from '@/demos/portfolio/premium/minis/Faro.astro'; import Umbral from '@/demos/portfolio/premium/minis/Umbral.astro';
 export const getStaticPaths = () => projects.map((p, i) => ({ params: { id: p.id }, props: { p, next: projects[(i + 1) % projects.length]! } }));
 const { p, next } = Astro.props as { p: Project; next: Project }; const root = url('/portfolio/premium/'); const k = (v = '') => `portfolio/${p.id}${v}` as PicKey;
 ---

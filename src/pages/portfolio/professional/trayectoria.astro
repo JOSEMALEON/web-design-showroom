@@ -1,0 +1,23 @@
+---
+import Layout from '@/demos/portfolio/professional/Layout.astro'; import { stages, skillGroups, soft, interests } from '@/data/portfolio/person'; import { projects } from '@/data/portfolio/projects'; import { cvHref } from '@/demos/portfolio/cv';
+const kinds = [['', 'Todo'], ['Trabajo', 'Trabajo'], ['Formación', 'Formación'], ['Certificado de ejemplo', 'Certificados']] as const;
+---
+<Layout title="Trayectoria y habilidades | Daniel Vega, demostración Professional" description="Recorrido profesional ficticio de Daniel Vega: empleos, estudios, certificados y las herramientas que usa en cada proyecto." page="path">
+  <section class="p-h"><h1>Trayectoria</h1><div><p class="lead">Empresas, centros y certificados son ficticios.</p><p class="go"><a class="btn line" href={cvHref(Astro.url.pathname)} download>Descargar CV</a></p></div></section>
+  <section class="time" aria-label="Recorrido profesional"><form class="filters" data-kinds><fieldset><legend class="sr-only">Qué etapas ver</legend>{kinds.map(([v, l], i) => <label><input type="radio" name="tipo" value={v} checked={!i} /><span>{l}</span></label>)}</fieldset><p role="status" data-k-count></p></form>
+    <ol role="list" data-stages>{stages.map((s) => <li data-kind={s.kind} class={s.kind === 'Trabajo' ? 'job' : ''}><span class="y" aria-hidden="true">{s.a}</span><div><h2>{s.title}</h2><p class="w">{s.place}. {s.years}</p><p>{s.text}</p>{s.did && <ul>{s.did.map((d) => <li>{d}</li>)}</ul>}</div></li>)}</ol></section>
+
+  <section class="mat" aria-labelledby="m-t"><div class="sec-h"><h2 id="m-t">Qué uso en cada proyecto</h2><p class="lead">Toca un proyecto para quedarte solo con sus herramientas.</p></div>
+    <table data-matrix><caption class="sr-only">Herramientas empleadas en cada proyecto</caption><thead><tr><td></td>{projects.map((x) => <th scope="col"><button type="button" data-p={x.id} aria-pressed="false" translate="no">{x.name}</button></th>)}</tr></thead>
+      {skillGroups.map((g) => <tbody><tr class="g"><th colspan="7" scope="colgroup">{g.title}</th></tr>{g.items.map(([n, u]) => <tr data-row><th scope="row"><span translate="no">{n}</span><small>{u}</small></th>{projects.map((x) => <td data-c={x.id}>{x.tech.includes(n) && <span class="dot" style={`background:${x.bg}`}><span class="sr-only">Sí</span></span>}</td>)}</tr>)}</tbody>)}</table></section>
+
+  <section class="extra"><div><h2>Cómo trabajo con otras personas</h2><dl>{soft.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div><div><h2>Lo que me quita el sueño</h2><ul role="list">{interests.map((t) => <li>{t}</li>)}</ul></div></section>
+</Layout>
+<script>
+  import { t } from '@/scripts/i18n'; import { swap } from '@/scripts/portfolio/ui';
+  const f = document.querySelector<HTMLFormElement>('[data-kinds]')!, rows = [...document.querySelectorAll<HTMLElement>('[data-stages] > li')];
+  const paint = () => { const k = new FormData(f).get('tipo'); let n = 0; rows.forEach((r) => { r.hidden = !!k && r.dataset.kind !== k; if (!r.hidden) n++; }); document.querySelector('[data-k-count]')!.textContent = t('{n} etapas', { n }); };
+  f.addEventListener('change', () => swap(paint)); paint();
+  const m = document.querySelector<HTMLElement>('[data-matrix]')!;
+  m.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-p]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true', id = b.dataset.p!; m.querySelectorAll<HTMLElement>('[data-p]').forEach((x) => x.setAttribute('aria-pressed', String(on && x === b))); m.querySelectorAll<HTMLElement>('[data-c]').forEach((c) => c.classList.toggle('off', on && c.dataset.c !== id)); m.querySelectorAll<HTMLElement>('tbody').forEach((g) => { const r = [...g.querySelectorAll<HTMLElement>('[data-row]')]; r.forEach((x) => (x.hidden = on && !x.querySelector(`[data-c="${id}"] .dot`))); g.hidden = r.every((x) => x.hidden); }); });
+</script>

@@ -1,0 +1,16 @@
+---
+/** Filtros del catálogo de proyectos. Dentro va la lista: un <ul data-works> cuyos <li> llevan data-cat y data-tec. */
+import { projects, categories } from '@/data/portfolio/projects';
+const techs = [...new Set(projects.flatMap((x) => x.tech))].sort((a, b) => a.localeCompare(b));
+---
+<form class="filters" data-filters><fieldset><legend class="sr-only">Tipo de proyecto</legend>{['Todos', ...categories].map((c, i) => <label><input type="radio" name="cat" value={i ? String(i) : ''} checked={!i} /><span>{c}</span></label>)}</fieldset>
+      <label class="sel"><span>Tecnología</span><select name="tec"><option value="">Cualquiera</option>{techs.map((t) => <option value={t} translate="no">{t}</option>)}</select></label><p role="status" data-count></p></form>
+<slot />
+<div class="none" data-none hidden><p>Ningún proyecto de este tipo usa esa tecnología.</p><button type="button" class="btn" data-reset>Ver todos</button></div>
+<script>
+  import { swap } from '@/scripts/portfolio/ui'; import { t } from '@/scripts/i18n';
+  const f = document.querySelector<HTMLFormElement>('[data-filters]')!; const list = document.querySelector<HTMLElement>('[data-works]')!; const items = [...list.children] as HTMLElement[]; const none = document.querySelector<HTMLElement>('[data-none]')!; const sel = f.elements.namedItem('tec') as HTMLSelectElement;
+  const paint = () => { const d = new FormData(f), cat = d.get('cat'), tec = String(d.get('tec')); let n = 0; items.forEach((li) => { const ok = (!cat || li.dataset.cat === cat) && (!tec || li.dataset.tec!.split('|').includes(tec)); li.hidden = !ok; if (ok) n++; }); list.classList.toggle('some', n < items.length); none.hidden = n > 0; document.querySelector('[data-count]')!.textContent = n === 1 ? t('1 proyecto') : t('{n} proyectos', { n }); const u = new URL(location.href); tec ? u.searchParams.set('tec', tec) : u.searchParams.delete('tec'); cat ? u.searchParams.set('tipo', String(cat)) : u.searchParams.delete('tipo'); history.replaceState(history.state, '', u); };
+  f.addEventListener('change', () => swap(paint)); f.addEventListener('submit', (e) => e.preventDefault()); document.querySelector('[data-reset]')!.addEventListener('click', () => { f.reset(); sel.value = ''; (f.querySelector('input') as HTMLInputElement).checked = true; swap(paint); f.querySelector('input')!.focus(); });
+  const q = new URLSearchParams(location.search), want = q.get('tec'); if (want && [...sel.options].some((o) => o.value === want)) sel.value = want; const c = f.querySelector<HTMLInputElement>(`[name=cat][value="${CSS.escape(q.get('tipo') ?? '')}"]`); if (c) c.checked = true; paint();
+</script>

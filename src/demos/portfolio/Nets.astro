@@ -1,0 +1,8 @@
+---
+/** Perfiles profesionales de demostración: explican qué se abriría en una web real. */
+const nets = ['GitHub', 'LinkedIn', 'Mastodon'];
+---
+<ul class="nets" role="list">{nets.map((n) => <li><button type="button" data-t-note={`En una web real se abriría el perfil de ${n}. Daniel es un personaje ficticio y no tiene uno.`}><span translate="no">{n}</span></button></li>)}</ul>
+<script>
+  import '@/scripts/demo-note';
+</script>

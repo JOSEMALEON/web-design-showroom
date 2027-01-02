@@ -1,0 +1,12 @@
+---
+import Layout from '@/demos/portfolio/professional/Layout.astro'; import Form from '@/demos/portfolio/Form.astro'; import Nets from '@/demos/portfolio/Nets.astro'; import { person as p } from '@/data/portfolio/person';
+---
+<Layout title="Contacto | Daniel Vega, demostración Professional" description="Escribe a Daniel Vega con un formulario que cambia según lo que necesites. Es una demostración: no se envía nada." page="ask" jsonLd={{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contacto', mainEntity: { '@type': 'Person', name: p.name, email: p.email } }}>
+  <section class="talk"><div><h1>Cuéntame qué no funciona</h1><p class="lead">{p.available}. Es un dato de demostración.</p><p class="mail"><span translate="no">{p.email}</span><button type="button" class="btn line" data-copy={p.email}>Copiar correo</button></p><Nets /></div><div><Form /></div></section>
+</Layout>
+<script>
+  import { t } from '@/scripts/i18n';
+  /* La pregunta final se adapta al tipo de encargo. */
+  const sel = document.querySelector<HTMLSelectElement>('#f-t')!, label = document.querySelector<HTMLElement>('label[for="f-m"]')!; const asks = [t('El problema, en pocas palabras'), t('Qué falla en lo que ya tienes'), t('Qué idea quieres probar y con quién'), t('Cuéntame qué tienes en mente')];
+  sel.addEventListener('change', () => (label.textContent = asks[sel.selectedIndex]!));
+</script>
