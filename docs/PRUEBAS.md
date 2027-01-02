@@ -1,13 +1,13 @@
 # Pruebas
 
-Resultados del 2 de enero de 2027, con las dieciocho demostraciones. Todo se ejecutó sobre la compilación local.
+Resultados del 2 de enero de 2027, con las dieciocho demostraciones. Todo se ejecutó sobre la compilación de una copia recién descargada del repositorio. Tras publicar se repitió `portfolio-y-marca.spec.ts` en la web pública, en escritorio y móvil: 97 superadas.
 
 | Prueba | Resultado |
 | --- | --- |
 | `astro check` | 0 errores, 0 avisos |
 | Enlaces, anclas y recursos internos | 335 páginas, 33606 referencias, 0 errores |
 | Textos sin traducir | Ninguno en 168 páginas |
-| Playwright en escritorio, tableta y móvil | 2157 pruebas distintas, todas superadas. Otras 1500 combinaciones se omiten porque ya se recorren en escritorio. Once fallaron en la pasada completa: ocho se corrigieron y tres fueron ajenas a la web (máquina cargada o compilación en curso); se repitieron y pasaron |
+| Playwright en escritorio, tableta y móvil | 2157 superadas en una sola pasada, sin fallos. Otras 1500 combinaciones se omiten porque ya se recorren en escritorio. |
 | Página original de Elena frente a la publicada | Idéntica, píxel a píxel, a 1440 y 390 |
 | Portfolio original de Daniel frente al publicado | Sin más cambios que el botón de búsqueda en la cabecera |
 | Valdecal antes y después | 36 capturas sin diferencias visibles, con el botón flotante y la maqueta 3D ocultos |
@@ -62,7 +62,7 @@ El comparador y el simulador bajan porque la web que muestran se coloca mientras
 
 ## Sin comprobar
 
-- **Safari real.** Las pruebas emulan el tamaño y el tacto de iPad y iPhone con Chromium, no con el motor de Safari. Conviene recorrer la web en un iPad.
+- **Safari real.** Las pruebas emulan el tamaño y el tacto de iPad y iPhone con Chromium, no con el motor de Safari. El titular la ha recorrido en su iPad.
 - **Entrega real de una solicitud.** Las pruebas comprueban que se abre el enlace correcto de WhatsApp o correo con el texto completo, no que el mensaje llegue.
 - **Lector de pantalla** con una persona usuaria.
 

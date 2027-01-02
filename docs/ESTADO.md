@@ -43,16 +43,16 @@ El detalle de cada función está en [ARQUITECTURA.md](ARQUITECTURA.md); el dise
 
 ### Decide el titular
 
-- **Alojamiento y dominio.** GitHub Pages no admite alojar un negocio en línea. Antes de usar la web como canal comercial habitual, valorar otro alojamiento y un dominio propio.
-- **Datos legales** en `legal`, dentro de `src/config/site.ts`, y revisión de la privacidad por un profesional.
+- **Datos legales.** Los completará el titular más adelante: `legal`, dentro de `src/config/site.ts`, y revisión de la privacidad por un profesional.
 - **Analítica.** Elegir servicio y activarla ([ANALITICA.md](ANALITICA.md)).
 - **Envío automático de formularios**, si se prefiere a WhatsApp y correo.
 - **Fotografía y trayectoria del fundador.** Solo se muestran nombre y función, que son los datos facilitados.
 
-### Por comprobar
+### Dado por hecho por el titular (2 de enero de 2027)
 
-- Recorrido en un iPad y un iPhone reales con Safari. Lo primero: Elena Premium hasta la cita y el buscador de Daniel Premium.
-- Revisión del inglés por una persona nativa.
+- Recorrido de las webs en su iPad.
+- Revisión del inglés.
+- Decisión sobre alojamiento y dominio. No ha indicado ningún cambio: la web sigue en GitHub Pages. Los límites de ese servicio están en [ARQUITECTURA.md](ARQUITECTURA.md#límites).
 
 ### Mantenimiento
 
@@ -86,4 +86,4 @@ El detalle de cada función está en [ARQUITECTURA.md](ARQUITECTURA.md); el dise
 
 ## Siguiente paso
 
-Recorrer las dieciocho webs desde el iPad y anotar cambios. No hay ningún desarrollo en curso.
+Completar los datos legales cuando el titular los facilite. No hay ningún desarrollo en curso.
