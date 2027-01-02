@@ -13,7 +13,7 @@ interface Props { sector: string; title?: string } const { sector, title = 'Qué
   </div>
   <table class="tbl" role="table" aria-labelledby={id}>
     <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Característica</th>{levels.map((l) => <th role="columnheader" scope="col" class={`w-${l.id}`}><a href={url(demoPath(sector, l.id))}>{l.name}</a></th>)}</tr></thead>
-    {catalog[sector]!.comparison!.map((g) => (
+    {catalog[sector]!.comparison.map((g) => (
       <tbody role="rowgroup" class:list={{ shared: g.shared }}>
         <tr class="group" role="row"><th role="rowheader" scope="rowgroup" colspan="4">{g.title}{g.note && <span>{g.note}</span>}</th></tr>
         {g.rows.map((r) => (

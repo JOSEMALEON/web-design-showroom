@@ -4,7 +4,7 @@ import { sectors, demoPath } from '@/config/sectors'; import { levels } from '@/
 ---
 <Layout tool title={`Ver en cada pantalla | ${site.brand.name} — ${site.brand.fullName}`} description="Comprueba cómo se ve cada demostración en ordenador, tablet y móvil, con la web real funcionando dentro.">
   <div class="sim" data-sim><div class="sim-bar"><h1 class="sr-only">Ver en cada pantalla</h1>
-      <label><span>Web</span><select data-demo>{sectors.map((s) => <optgroup label={s.name}>{levels.filter((l) => s.available.includes(l.id)).map((l) => <option value={`${s.id}/${l.id}`} data-page={url(demoPath(s.id, l.id))}>{`${s.company} ${l.name}`}</option>)}</optgroup>)}</select></label>
+      <label><span>Web</span><select data-demo>{sectors.map((s) => <optgroup label={s.name}>{levels.map((l) => <option value={`${s.id}/${l.id}`} data-page={url(demoPath(s.id, l.id))}>{`${s.company} ${l.name}`}</option>)}</optgroup>)}</select></label>
       <div class="seg" role="group" aria-label="Pantalla">{[['ordenador', 'Ordenador'], ['tablet', 'Tablet'], ['movil', 'Móvil']].map(([v, l]) => <button type="button" data-dev={v} aria-pressed="false">{l}</button>)}</div>
       <button type="button" class="plain-b" data-turn>Girar</button><p data-size role="status"></p><a class="btn gold" data-open href={url('/')}>Abrir a pantalla completa</a></div>
     <div class="sim-stage"><div class="fr" data-frame></div></div></div>

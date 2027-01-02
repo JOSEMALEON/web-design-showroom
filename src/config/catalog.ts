@@ -4,12 +4,12 @@
  */
 import { levels, comparison, type FeatureRow, type LevelId } from './levels';
 
-type Show = Partial<Record<LevelId, { summary: string; features: string[] }>>;
+type Show = Record<LevelId, { summary: string; features: string[] }>;
 export type Group = (typeof comparison)[number];
 const row = (name: string, essential: FeatureRow['values'][LevelId], professional: FeatureRow['values'][LevelId], premium: FeatureRow['values'][LevelId]): FeatureRow => ({ name, values: { essential, professional, premium } });
 const base = comparison.find((g) => g.shared)!;
 
-export const catalog: Record<string, { intro: string; tone: string; levels: Show; /** Solo en categorías con varios niveles. */ comparison?: Group[] }> = {
+export const catalog: Record<string, { intro: string; tone: string; levels: Show; comparison: Group[] }> = {
   arquitectura: {
     intro: 'Un estudio que vive de su portfolio. La web tiene que enseñar obra, explicar el método y conseguir la primera reunión.',
     tone: '#1c2f7a',
@@ -55,14 +55,24 @@ export const catalog: Record<string, { intro: string; tone: string; levels: Show
     intro: 'Una persona que vive de su trabajo y necesita enseñarlo. La web tiene que demostrar lo que sabe hacer, no solo contarlo.',
     tone: '#0b4357',
     levels: {
-      premium: { summary: 'Un portfolio que se toca: seis proyectos con una pieza que funciona dentro, modo claro y oscuro y un nombre que reacciona al dedo.', features: ['Seis proyectos con página, galería y demostración interactiva', 'Filtros por tipo de proyecto y tecnología', 'Recorrido profesional que se despliega', 'Habilidades conectadas con los proyectos donde se usan', 'Modo claro y oscuro', 'Currículum en PDF, en español y en inglés'] },
+      essential: { summary: 'Una página a dos mitades: el retrato siempre a la vista y, al lado, lo justo para decidir si escribirle.', features: ['Presentación, biografía y retrato', 'Tres proyectos con imagen ampliable', 'Herramientas, experiencia y estudios resumidos', 'Currículum en PDF, en español y en inglés', 'Formulario validado y correo para copiar'] },
+      professional: { summary: 'Un portfolio por páginas, con seis casos de estudio que cuentan el problema, el proceso y lo aprendido.', features: ['Seis casos de estudio con página propia y galería', 'Filtros por tipo de proyecto y tecnología', 'Línea temporal con empleos, estudios y certificados', 'Tabla que cruza herramientas y proyectos', 'Modo claro y oscuro', 'Formulario que cambia según el encargo'] },
+      premium: { summary: 'Un portfolio que se toca: seis proyectos con una pieza que funciona dentro, buscador con consola y un nombre que reacciona al dedo.', features: ['Seis proyectos con demostración interactiva dentro', 'Buscador global que también es una consola de órdenes', 'Recorrido profesional que se despliega', 'Habilidades conectadas con los proyectos donde se usan', 'La imagen continúa de una página a otra', 'Modo claro y oscuro'] },
     },
+    comparison: [base, { title: 'Proyectos', rows: [row('Cantidad', 'Tres, en la misma página', 'Seis, cada uno con su página', 'Seis, cada uno con su página'), row('Presentación', 'Imagen ampliable y resumen', 'Caso de estudio con proceso y galería', 'Pieza interactiva que se prueba'), row('Filtros', false, 'Por tipo y tecnología', 'Por tipo y tecnología'), row('Buscador', false, false, 'Proyectos, herramientas y etapas, con órdenes escritas')] },
+      { title: 'Sobre la persona', rows: [row('Trayectoria', 'Lista breve', 'Línea temporal con filtros', 'Gráfico de etapas que se despliegan'), row('Habilidades', 'Lista por grupos', 'Tabla que cruza herramientas y proyectos', 'Palabras que se ensanchan según su uso'), row('Currículum', 'PDF', 'PDF', 'PDF y versión en página')] },
+      { title: 'Experiencia', rows: [row('Páginas', 'Una', 'Inicio, proyectos, casos, trayectoria y contacto', 'Inicio, proyectos y currículum'), row('Modo claro y oscuro', false, true, true), row('Animaciones', 'Una, al cargar', 'Entre páginas y al filtrar', 'Letra que reacciona al dedo e imagen que continúa'), row('Formulario', 'Contacto directo', 'Cambia según el encargo', 'Contacto directo')] }],
   },
   'marca-personal': {
     intro: 'Una profesional que vende confianza. La web tiene que presentarla, explicar su método y conseguir la primera consulta.',
     tone: '#4a342a',
     levels: {
-      premium: { summary: 'Una página editorial que convierte: retrato, servicios, un método que se ve funcionar sobre un texto y agenda para reservar.', features: ['Agenda de prueba con día, hora y confirmación', 'Método explicado corrigiendo un texto en cinco fases', 'Casos y testimonios ilustrativos', 'Cada servicio abre la agenda con su tema elegido', 'Formulario de contacto y mensaje de WhatsApp preparado', 'Datos estructurados para servicios profesionales'] },
+      essential: { summary: 'Una carta de presentación: retrato, historia, servicios y una forma sencilla de escribirle.', features: ['Presentación escrita como una carta', 'Cuatro servicios explicados en una frase', 'Formulario validado', 'Mensaje de WhatsApp preparado y editable', 'Retrato siempre a la vista en pantallas grandes'] },
+      professional: { summary: 'Una página editorial que convierte: servicios a fondo, un método que se ve funcionar sobre un texto y agenda para reservar.', features: ['Agenda de prueba con día, hora y confirmación', 'Método explicado corrigiendo un texto en cinco fases', 'Casos y testimonios ilustrativos', 'Cada servicio abre la agenda con su tema elegido', 'Preguntas frecuentes desplegables', 'Datos estructurados para servicios profesionales'] },
+      premium: { summary: 'La visita empieza trabajando: escribes cómo te presentas, la web te corrige a lápiz y termina recomendándote por dónde empezar.', features: ['Corrector que marca las frases hechas de tu presentación', 'Diagnóstico de cuatro preguntas con servicio recomendado', 'Casos que enseñan el antes y el después', 'Relato fotográfico ligado al desplazamiento', 'Reserva por pasos con zona horaria y archivo para tu calendario', 'Todo lo que respondes llega resumido a la cita'] },
     },
+    comparison: [base, { title: 'Presentación', rows: [row('Estilo', 'Carta en una columna', 'Página editorial con fotografía', 'Blanco y negro corregido a lápiz azul'), row('Servicios', 'Una frase cada uno', 'Qué incluye y para quién es', 'Ordenados según tu diagnóstico'), row('Casos', false, 'Tres fichas ilustrativas', 'Antes y después que se recorre'), row('Testimonios y preguntas', false, true, true), row('Método', false, 'Cinco fases sobre un texto', 'Cinco fases a toda pantalla')] },
+      { title: 'Captación', rows: [row('Formulario y WhatsApp', true, true, 'Con tu diagnóstico ya escrito'), row('Agenda', false, 'Día, hora y tema', 'Por pasos, con zona horaria y calendario'), row('Diagnóstico', false, false, 'Cuatro preguntas y un servicio recomendado'), row('Corrector de textos', false, false, 'Marca las frases hechas al momento')] },
+      { title: 'Experiencia', rows: [row('Navegación', 'Enlaces a cada sección', 'Barra que se esconde al bajar', 'Hilo de tres pasos que recuerda por dónde vas'), row('Animaciones', 'Una, al cargar', 'Al cambiar de fase y al reservar', 'Trazos de lápiz y escenas ligadas al desplazamiento')] }],
   },
 };

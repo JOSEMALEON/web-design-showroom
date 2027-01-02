@@ -1,13 +1,13 @@
 ---
 import Layout from '@/layouts/ShowroomLayout.astro'; import CompareTable from '@/components/showroom/CompareTable.astro';
-import { comparable as sectors, demoPath } from '@/config/sectors'; import { levels } from '@/config/levels'; import { catalog } from '@/config/catalog'; import { url } from '@/lib/url'; import { site } from '@/config/site';
+import { sectors, demoPath } from '@/config/sectors'; import { levels } from '@/config/levels'; import { catalog } from '@/config/catalog'; import { url } from '@/lib/url'; import { site } from '@/config/site';
 const sides = [['a', 'Primera web', 'essential'], ['b', 'Segunda web', 'premium']] as const;
 ---
 <Layout quiet title={`Comparar niveles | ${site.brand.name} — ${site.brand.fullName}`} description="Dos demostraciones abiertas a la vez para comparar su diseño y sus funciones.">
   <section class="duel" data-duel><div class="duel-bar"><h1>Comparar</h1><label><span>Sector</span><select data-s>{sectors.map((s) => <option value={s.id}>{s.name}</option>)}</select></label><div class="seg" role="group" aria-label="Pantalla">{[['ordenador', 'Ordenador'], ['tablet', 'Tablet'], ['movil', 'Móvil']].map(([v, l]) => <button type="button" data-dev={v} aria-pressed={v === 'ordenador' ? 'true' : 'false'}>{l}</button>)}</div></div>
     <div class="duel-tabs" role="tablist" aria-label="Web visible">{sides.map(([k, l, d], i) => <button type="button" role="tab" id={`dt-${k}`} aria-controls={`dp-${k}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={k}><span class="sr-only">{l}: </span><span data-tab-name>{levels.find((x) => x.id === d)!.name}</span></button>)}</div>
     <div class="duel-in">{sides.map(([k, l, d]) => <div class="side-w" id={`dp-${k}`} data-side={k}><div class="side-h"><label><span class="sr-only">Nivel de la {l.toLowerCase()}</span><select data-l>{levels.map((x) => <option value={x.id} selected={x.id === d}>{x.name}</option>)}</select></label><a data-open href={url('/')}>Abrir</a></div><div class="fr" data-frame></div>
-      <div data-feats>{sectors.map((s, i) => levels.map((x) => <ul data-for={`${s.id}/${x.id}`} data-page={url(demoPath(s.id, x.id))} data-t-name={`${s.company} ${x.name}`} hidden={i > 0 || x.id !== d}>{catalog[s.id]!.levels[x.id]!.features.map((f) => <li>{f}</li>)}</ul>))}</div></div>)}</div></section>
+      <div data-feats>{sectors.map((s, i) => levels.map((x) => <ul data-for={`${s.id}/${x.id}`} data-page={url(demoPath(s.id, x.id))} data-t-name={`${s.company} ${x.name}`} hidden={i > 0 || x.id !== d}>{catalog[s.id]!.levels[x.id].features.map((f) => <li>{f}</li>)}</ul>))}</div></div>)}</div></section>
   <section class="sec cmpr"><div class="wrap">{sectors.map((s, i) => <div data-table={s.id} hidden={i > 0}><CompareTable sector={s.id} title="Todas las diferencias" /></div>)}</div></section>
 </Layout>
 <script>

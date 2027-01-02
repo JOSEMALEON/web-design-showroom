@@ -30,9 +30,7 @@ const shoot = async (path, view, out) => {
   else await sharp(png).webp({ quality: 88 }).toFile(out);
   console.log(out);
 };
-/** Categorías con una sola demostración. */
-const single = ['portfolio', 'marca-personal'];
-for (const sector of sectors) for (const level of single.includes(sector) ? ['premium'] : ['essential', 'professional', 'premium']) {
+for (const sector of sectors) for (const level of ['essential', 'professional', 'premium']) {
   await Promise.all(['hoja', 'escritorio', 'movil'].map((v) => shoot(`/${sector}/${level}/`, v, `src/assets/previews/${sector}-${level}-${v}.webp`)));
   await shoot(`/${sector}/${level}/`, 'og', `public/og/${sector}-${level}.jpg`);
 }
